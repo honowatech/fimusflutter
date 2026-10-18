@@ -384,13 +384,13 @@ class DatabaseService {
     await db.transaction(_deleteAllRows);
   }
 
-  /// Purge les tables de test de la base locale de développement
+  /// Purge les tables de la base locale de préproduction (ou de test)
   Future<void> clearDevDatabase() async {
     // Jamais une base de production (partagée ou par compte) ; toute autre
-    // base (dev, mémoire, nom imposé par une suite de tests) est purgeable.
+    // base (préprod, mémoire, nom imposé par une suite de tests) est purgeable.
     final isProductionDb = _currentDbName == AppEnvironment.production.sharedDbName ||
         (_currentDbName.startsWith(AppEnvironment.production.dbPrefix) &&
-            !_currentDbName.startsWith(AppEnvironment.local().dbPrefix));
+            !_currentDbName.startsWith(AppEnvironment.preproduction.dbPrefix));
     if (isProductionDb) return;
     final db = await database;
     await db.transaction(_deleteAllRows);

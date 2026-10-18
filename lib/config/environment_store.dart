@@ -1,80 +1,68 @@
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app_environment.dart';
 
 /// Chargement et persistance de l'environnement.
 ///
-/// Priorité (debug uniquement — hors debug, toujours la production) :
-/// 1. surcharge choisie via le basculeur du profil, tant que le profil de
-///    lancement n'a pas changé depuis ;
-/// 2. profil de lancement (`--dart-define`, cf. `.vscode/launch.json`) ;
+/// Priorité :
+/// 1. choix enregistré via le basculeur du profil (compte administrateur ou
+///    debug), tant que le profil de lancement n'a pas changé depuis ;
+/// 2. profil de lancement (`--dart-define=FIMUS_ENV=preprod`, cf.
+///    `.vscode/launch.json`) ;
 /// 3. production.
+///
+/// Les deux environnements étant des serveurs HTTPS, le choix est honoré
+/// aussi en release : c'est ce qui permet à l'administrateur de basculer sur
+/// la préprod depuis l'application publiée.
 class EnvironmentStore {
   EnvironmentStore._();
 
-  static const _keyIsDevMode = 'app_config_is_dev_mode';
-  static const _keyDevHost = 'app_config_dev_host_type';
-  static const _keyCustomUrl = 'app_config_custom_dev_url';
+  static const _keyEnvironment = 'app_config_environment';
   static const _keyLaunchProfile = 'app_config_launch_profile';
-  static const _legacyKeyIsolate = 'app_config_isolate_database';
+
+  /// Clés de l'ancien basculeur « serveur local », purgées à la première
+  /// écriture. Un mode dev enregistré pointait vers un serveur local qui
+  /// n'existe plus : il est ignoré au chargement.
+  static const _legacyKeys = [
+    'app_config_is_dev_mode',
+    'app_config_dev_host_type',
+    'app_config_custom_dev_url',
+    'app_config_isolate_database',
+  ];
 
   static const _envDefine = String.fromEnvironment('FIMUS_ENV');
-  static const _hostDefine = String.fromEnvironment('FIMUS_DEV_HOST');
-  static const _urlDefine = String.fromEnvironment('FIMUS_API_URL');
 
   /// Environnement imposé par les `--dart-define` du lancement.
-  static AppEnvironment get launchDefault {
-    if (_envDefine != 'local') return AppEnvironment.production;
-    final host = DevHost.tryParse(_hostDefine) ??
-        (_urlDefine.isNotEmpty ? DevHost.custom : DevHost.vhost);
-    return AppEnvironment.local(
-      host: host,
-      customUrl: _urlDefine.isEmpty ? null : _urlDefine,
-    );
-  }
+  static AppEnvironment get launchDefault =>
+      _envDefine == 'preprod' || _envDefine == 'local'
+          ? AppEnvironment.preproduction
+          : AppEnvironment.production;
 
-  static AppEnvironment load(
-    SharedPreferences? prefs, {
-    bool debug = kDebugMode,
-    AppEnvironment? launch,
-  }) {
-    if (!debug) return AppEnvironment.production;
+  static AppEnvironment load(SharedPreferences? prefs, {AppEnvironment? launch}) {
     launch ??= launchDefault;
-    if (prefs == null || !prefs.containsKey(_keyIsDevMode)) return launch;
+    final saved = AppEnvironment.tryParse(prefs?.getString(_keyEnvironment));
+    if (saved == null) return launch;
 
-    // Surcharge enregistrée sous un autre profil de lancement : le nouveau
-    // profil l'emporte. Les préférences antérieures à ce mécanisme valent
-    // pour le lancement sans dart-define (comportement historique).
+    // Choix enregistré sous un autre profil de lancement : le nouveau profil
+    // l'emporte.
     final savedLaunch =
-        prefs.getString(_keyLaunchProfile) ?? AppEnvironment.production.id;
+        prefs!.getString(_keyLaunchProfile) ?? AppEnvironment.production.id;
     if (savedLaunch != launch.id) return launch;
-
-    return launch.copyWith(
-      isDev: prefs.getBool(_keyIsDevMode),
-      host: DevHost.tryParse(prefs.getString(_keyDevHost)),
-      customUrl: prefs.getString(_keyCustomUrl),
-    );
+    return saved;
   }
 
   static Future<void> save(AppEnvironment env, {AppEnvironment? launch}) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_keyIsDevMode, env.isDev);
-    await prefs.setString(_keyDevHost, env.host.name);
-    await prefs.setString(_keyCustomUrl, env.customUrl);
+    await prefs.setString(_keyEnvironment, env.id);
     await prefs.setString(_keyLaunchProfile, (launch ?? launchDefault).id);
-    await prefs.remove(_legacyKeyIsolate);
+    for (final key in _legacyKeys) {
+      await prefs.remove(key);
+    }
   }
 
-  /// Efface la surcharge et retourne le profil de lancement.
+  /// Efface le choix et retourne le profil de lancement.
   static Future<AppEnvironment> reset() async {
     final prefs = await SharedPreferences.getInstance();
-    for (final key in [
-      _keyIsDevMode,
-      _keyDevHost,
-      _keyCustomUrl,
-      _keyLaunchProfile,
-      _legacyKeyIsolate,
-    ]) {
+    for (final key in [_keyEnvironment, _keyLaunchProfile, ..._legacyKeys]) {
       await prefs.remove(key);
     }
     return launchDefault;

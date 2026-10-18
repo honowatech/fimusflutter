@@ -727,7 +727,7 @@ class AuthService {
     // [kDebugMode] est élagué à la compilation, la branche et les identifiants
     // qu'elle référence ne subsistent pas dans le binaire de production.
     if (kDebugMode &&
-        ApiConfig.isDevMode &&
+        ApiConfig.isPreprod &&
         TestAccount.matches(email, password)) {
       final token = 'test-local-token';
       final user = <String, dynamic>{
@@ -1048,50 +1048,8 @@ class AuthService {
     }
   }
 
-  /// Liste restreinte des 3 pays pour le mode test / développement
-  static const List<Map<String, dynamic>> testCountries = [
-    {
-      'id': 39,
-      'name': 'Cameroun',
-      'code': 'CM',
-      'currency': 'XAF',
-      'flag': '🇨🇲',
-    },
-    {
-      'id': 40,
-      'name': 'Canada',
-      'code': 'CA',
-      'currency': 'CAD',
-      'flag': '🇨🇦',
-    },
-    {
-      'id': 163,
-      'name': 'Royaume-Uni',
-      'code': 'GB',
-      'currency': 'GBP',
-      'flag': '🇬🇧',
-    },
-  ];
 
   Future<List<dynamic>> getCountries() async {
-    if (ApiConfig.isDevMode) {
-      try {
-        final response = await _dio.get(ApiConfig.countries).timeout(const Duration(seconds: 3));
-        if (response.data is List) {
-          final list = response.data as List;
-          const testNames = {'Cameroun', 'Canada', 'Royaume-Uni', 'United Kingdom'};
-          final filtered = list.where((item) {
-            final name = item is Map ? (item['name']?.toString() ?? '') : '';
-            return testNames.contains(name);
-          }).toList();
-          if (filtered.isNotEmpty) {
-            return filtered;
-          }
-        }
-      } catch (_) {}
-      return testCountries;
-    }
-
     try {
       final response = await _dio.get(ApiConfig.countries);
       return response.data;

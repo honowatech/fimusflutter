@@ -48,6 +48,14 @@ class AuthProvider extends ChangeNotifier {
   bool get _isLocalTestAccount =>
       _user != null && AuthService.isTestAccount(_user!);
 
+  /// Vrai si le compte connecté est un administrateur de la plateforme
+  /// (`type = super_admin` côté backend) : seul à pouvoir basculer entre
+  /// production et préproduction depuis l'application.
+  bool get isSuperAdmin {
+    final type = _user?['type'] ?? _user?['user_type'];
+    return type?.toString().trim().toLowerCase() == 'super_admin';
+  }
+
   String? get userPseudo {
     if (_user == null) return null;
     final p = _user!['pseudo'] ?? _user!['user_code'] ?? _user!['username'];

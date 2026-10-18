@@ -1,48 +1,35 @@
 {
   // Profils de lancement : l'environnement par défaut vient des --dart-define
-  // (cf. lib/config/environment_store.dart). Le basculeur du profil reste
-  // disponible en debug pour changer à chaud.
+  // (cf. lib/config/environment_store.dart). Le basculeur du profil
+  // (compte admin ou debug) reste disponible pour changer à chaud.
   // Compte de test local : définir la variable d'environnement
   // FIMUS_TEST_PASSWORD avant d'ouvrir VS Code.
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Fimus · Production",
+      "name": "Fimus · Production (fimus.honowa.com)",
       "type": "dart",
       "request": "launch",
       "program": "lib/main.dart"
     },
     {
-      "name": "Fimus · Local (fimus.local)",
+      "name": "Fimus · Préproduction (prefimus.honowa.com)",
       "type": "dart",
       "request": "launch",
       "program": "lib/main.dart",
       "args": [
-        "--dart-define=FIMUS_ENV=local",
-        "--dart-define=FIMUS_DEV_HOST=vhost",
+        "--dart-define=FIMUS_ENV=preprod",
         "--dart-define=FIMUS_TEST_PASSWORD=${env:FIMUS_TEST_PASSWORD}"
       ]
     },
     {
-      "name": "Fimus · Local (émulateur Android)",
-      "type": "dart",
-      "request": "launch",
-      "program": "lib/main.dart",
-      "args": [
-        "--dart-define=FIMUS_ENV=local",
-        "--dart-define=FIMUS_DEV_HOST=emulator",
-        "--dart-define=FIMUS_TEST_PASSWORD=${env:FIMUS_TEST_PASSWORD}"
-      ]
-    },
-    {
-      "name": "Fimus · Local (web)",
+      "name": "Fimus · Préproduction (web)",
       "type": "dart",
       "request": "launch",
       "program": "lib/main.dart",
       "deviceId": "chrome",
       "args": [
-        "--dart-define=FIMUS_ENV=local",
-        "--dart-define=FIMUS_DEV_HOST=web",
+        "--dart-define=FIMUS_ENV=preprod",
         "--dart-define=FIMUS_TEST_PASSWORD=${env:FIMUS_TEST_PASSWORD}"
       ]
     }

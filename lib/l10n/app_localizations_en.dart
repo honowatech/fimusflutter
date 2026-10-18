@@ -1666,69 +1666,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinRequired => 'PIN code required';
 
   @override
-  String get environmentDevMode => 'Environment & Dev Mode';
+  String get environmentDevMode => 'Environment';
 
   @override
-  String get devModeLocalDb => 'Developer Mode (Local DB)';
+  String get devModeLocalDb => 'Pre-production';
 
   @override
-  String get productionMode => 'Production Mode (PlayStore)';
+  String get productionMode => 'Production';
 
   @override
   String connectedToLocalDb(String url) {
-    return 'Connected to local database: $url';
+    return 'Connected to pre-production: $url';
   }
 
   @override
-  String get connectedToOnlineServer =>
-      'Connected to the secure online server (PlayStore)';
-
-  @override
-  String get enableDevModeTitle => 'Enable Dev Mode?';
-
-  @override
-  String get enableDevModeBody =>
-      'In Dev Mode, the app connects to your local database (local Laravel) and isolates data in monitrack_dev.db.\n\nYou can switch back to Production Mode at any time before PlayStore publication.';
-
-  @override
-  String get enableDevModeBtn => 'Enable Dev Mode';
-
-  @override
-  String localDbInfo(String db, String url) {
-    return 'Local database active: $db\nAPI URL: $url';
+  String connectedToOnlineServer(String host) {
+    return 'Connected to production: $host';
   }
-
-  @override
-  String get localEnvType => 'Local environment type:';
-
-  @override
-  String get hostVhost => 'Host fimus.local (Recommended)';
-
-  @override
-  String get hostEmulator => 'Android Emulator (10.0.2.2)';
-
-  @override
-  String get hostWeb => 'Localhost / Web';
-
-  @override
-  String get hostCustom => 'Custom IP / URL';
-
-  @override
-  String get localApiUrlLabel => 'Local API URL (Laravel Server)';
-
-  @override
-  String get localApiUrlHint =>
-      'http://fimus.local/api or http://192.168.1.50:8000/api';
-
-  @override
-  String get localApiUrlHelper =>
-      'Enter your local server address (e.g. http://fimus.local/api or WiFi IP).';
 
   @override
   String get testConnection => 'Test connection';
-
-  @override
-  String get devHostApply => 'Apply';
 
   @override
   String get resetToLaunchProfile => 'Back to launch profile';
@@ -1749,7 +1706,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionTestRefused =>
-      'Connection refused. Is the local server running?';
+      'Connection refused. Is the server reachable?';
 
   @override
   String connectionTestError(String error) {
@@ -1757,17 +1714,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get purgeTestDbTitle => 'Purge the local test database?';
+  String get purgeTestDbTitle => 'Purge the local pre-production database?';
 
   @override
   String get purgeTestDbBody =>
-      'This action deletes the test data from monitrack_dev.db. Your production database will not be affected.';
+      'This action deletes the local pre-production data (monitrack_dev.db). Your production database will not be affected.';
 
   @override
   String get purge => 'Purge';
 
   @override
-  String get purgeTests => 'Purge tests';
+  String get purgeTests => 'Purge pre-prod';
 
   @override
   String get backToProduction => 'Back to Production';

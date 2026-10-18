@@ -10,7 +10,7 @@ class DevModeBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AppConfigProvider>(
       builder: (context, appConfig, child) {
-        if (!appConfig.isDevMode) {
+        if (!appConfig.isPreprod) {
           return const SizedBox.shrink();
         }
 
@@ -31,14 +31,14 @@ class DevModeBanner extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(
-                Icons.bug_report_rounded,
+                Icons.science_rounded,
                 color: Colors.white,
                 size: 16,
               ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  'MODE DEV : ${appConfig.activeBaseUrl} (${appConfig.activeDatabaseName})',
+                  'PRÉPROD : ${appConfig.environment.host} (${appConfig.activeDatabaseName})',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 11,

@@ -5,104 +5,105 @@ import 'package:monitrack/utils/api_config.dart';
 
 void main() {
   group('AppEnvironment', () {
-    test('URL résolue pour chaque hôte', () {
-      expect(AppEnvironment.production.apiBaseUrl, AppEnvironment.prodBaseUrl);
-      expect(AppEnvironment.local(host: DevHost.vhost).apiBaseUrl,
-          'http://fimus.local/api');
-      expect(AppEnvironment.local(host: DevHost.emulator).apiBaseUrl,
-          'http://10.0.2.2/api');
-      expect(AppEnvironment.local(host: DevHost.web).apiBaseUrl,
-          'http://localhost/api');
-      expect(
-          AppEnvironment.local(host: DevHost.custom, customUrl: '192.168.1.50:8000/')
-              .apiBaseUrl,
-          'http://192.168.1.50:8000/api');
-    });
-
-    test('normalizeUrl', () {
-      expect(AppEnvironment.normalizeUrl('fimus.local'), 'http://fimus.local/api');
-      expect(AppEnvironment.normalizeUrl(' https://x.dev/api/ '), 'https://x.dev/api');
+    test('URL HTTPS pour chaque environnement', () {
+      expect(AppEnvironment.production.apiBaseUrl,
+          'https://fimus.honowa.com/api');
+      expect(AppEnvironment.preproduction.apiBaseUrl,
+          'https://prefimus.honowa.com/api');
+      for (final env in AppEnvironment.values) {
+        expect(env.apiBaseUrl, startsWith('https://'));
+      }
+      expect(AppEnvironment.production.host, 'fimus.honowa.com');
+      expect(AppEnvironment.preproduction.host, 'prefimus.honowa.com');
     });
 
     test('clés de stockage et bases identiques aux noms historiques', () {
-      final dev = AppEnvironment.local();
-      expect(dev.scoped('auth_token'), 'auth_token_dev');
-      expect(dev.scoped('db_legacy_owner'), 'db_legacy_owner_dev');
+      const preprod = AppEnvironment.preproduction;
+      expect(preprod.scoped('auth_token'), 'auth_token_dev');
+      expect(preprod.scoped('db_legacy_owner'), 'db_legacy_owner_dev');
       expect(AppEnvironment.production.scoped('auth_token'), 'auth_token');
-      expect(dev.sharedDbName, 'monitrack_dev.db');
+      expect(preprod.sharedDbName, 'monitrack_dev.db');
+      expect(preprod.dbPrefix, 'monitrack_dev_');
       expect(AppEnvironment.production.sharedDbName, 'monitrack.db');
     });
 
-    test("l'identité ne change qu'avec l'API effective", () {
-      final dev = AppEnvironment.local();
-      expect(dev.copyWith(customUrl: '10.0.0.1').id, dev.id);
-      expect(dev.copyWith(host: DevHost.emulator).id, isNot(dev.id));
-      expect(dev.copyWith(isDev: false), AppEnvironment.production);
+    test('identité persistée', () {
+      expect(AppEnvironment.tryParse('prod'), AppEnvironment.production);
+      expect(AppEnvironment.tryParse('preprod'), AppEnvironment.preproduction);
+      expect(AppEnvironment.tryParse('dev|http://x'), isNull);
+      expect(AppEnvironment.tryParse(null), isNull);
     });
   });
 
   group('EnvironmentStore.load', () {
-    final launchLocal = AppEnvironment.local(host: DevHost.emulator);
+    const launchPreprod = AppEnvironment.preproduction;
 
-    test('hors debug : toujours la production', () async {
-      SharedPreferences.setMockInitialValues({'app_config_is_dev_mode': true});
+    test('sans choix enregistré : profil de lancement', () async {
+      SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      expect(EnvironmentStore.load(prefs, debug: false, launch: launchLocal),
+      expect(EnvironmentStore.load(prefs, launch: launchPreprod), launchPreprod);
+      expect(EnvironmentStore.load(prefs, launch: AppEnvironment.production),
+          AppEnvironment.production);
+      expect(EnvironmentStore.load(null, launch: AppEnvironment.production),
           AppEnvironment.production);
     });
 
-    test('sans surcharge : profil de lancement', () async {
+    test('le choix enregistré vaut pour le même profil de lancement', () async {
       SharedPreferences.setMockInitialValues({});
+      await EnvironmentStore.save(AppEnvironment.preproduction,
+          launch: AppEnvironment.production);
       final prefs = await SharedPreferences.getInstance();
-      expect(EnvironmentStore.load(prefs, launch: launchLocal), launchLocal);
+      expect(EnvironmentStore.load(prefs, launch: AppEnvironment.production),
+          AppEnvironment.preproduction);
     });
 
-    test('la surcharge vaut pour le même profil de lancement', () async {
+    test("un nouveau profil de lancement écarte l'ancien choix", () async {
       SharedPreferences.setMockInitialValues({});
-      await EnvironmentStore.save(AppEnvironment.production, launch: launchLocal);
+      await EnvironmentStore.save(AppEnvironment.production,
+          launch: AppEnvironment.production);
       final prefs = await SharedPreferences.getInstance();
-      expect(EnvironmentStore.load(prefs, launch: launchLocal),
-          AppEnvironment.production);
+      expect(EnvironmentStore.load(prefs, launch: launchPreprod), launchPreprod);
     });
 
-    test("un nouveau profil de lancement écarte l'ancienne surcharge", () async {
-      SharedPreferences.setMockInitialValues({});
-      await EnvironmentStore.save(AppEnvironment.production, launch: launchLocal);
-      final prefs = await SharedPreferences.getInstance();
-      final launchWeb = AppEnvironment.local(host: DevHost.web);
-      expect(EnvironmentStore.load(prefs, launch: launchWeb), launchWeb);
-    });
-
-    test('préférences historiques : valables sans dart-define', () async {
+    test("l'ancien mode dev (serveur local) est ignoré puis purgé", () async {
       SharedPreferences.setMockInitialValues({
         'app_config_is_dev_mode': true,
         'app_config_dev_host_type': 'emulator',
+        'app_config_custom_dev_url': 'http://192.168.1.50:8000/api',
       });
       final prefs = await SharedPreferences.getInstance();
       expect(EnvironmentStore.load(prefs, launch: AppEnvironment.production),
-          AppEnvironment.local(host: DevHost.emulator));
+          AppEnvironment.production);
+
+      await EnvironmentStore.save(AppEnvironment.preproduction);
+      expect(prefs.containsKey('app_config_is_dev_mode'), isFalse);
+      expect(prefs.containsKey('app_config_dev_host_type'), isFalse);
+      expect(prefs.containsKey('app_config_custom_dev_url'), isFalse);
+      expect(prefs.getString('app_config_environment'), 'preprod');
+    });
+
+    test('reset : retour au profil de lancement', () async {
+      SharedPreferences.setMockInitialValues({});
+      await EnvironmentStore.save(AppEnvironment.preproduction);
+      expect(await EnvironmentStore.reset(), EnvironmentStore.launchDefault);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey('app_config_environment'), isFalse);
     });
   });
 
-  group('ApiConfig.mapImageUrl', () {
+  group('ApiConfig', () {
     tearDown(() => ApiConfig.configure(AppEnvironment.production));
 
-    test("redirige les hôtes locaux vers l'origine de l'API", () {
-      ApiConfig.configure(AppEnvironment.local(host: DevHost.emulator));
-      expect(ApiConfig.mapImageUrl('http://localhost:8000/storage/x.png?v=2'),
-          'http://10.0.2.2/storage/x.png?v=2');
+    test("les endpoints suivent l'environnement actif", () {
+      ApiConfig.configure(AppEnvironment.preproduction);
+      expect(ApiConfig.isPreprod, isTrue);
+      expect(ApiConfig.isProduction, isFalse);
+      expect(ApiConfig.login, 'https://prefimus.honowa.com/api/login');
+      expect(ApiConfig.storageUrl, 'https://prefimus.honowa.com/storage');
 
-      ApiConfig.configure(AppEnvironment.local(
-          host: DevHost.custom, customUrl: 'http://192.168.1.50:8000/api'));
-      expect(ApiConfig.mapImageUrl('http://127.0.0.1/storage/x.png'),
-          'http://192.168.1.50:8000/storage/x.png');
-      expect(ApiConfig.mapImageUrl('https://cdn.example.com/x.png'),
-          'https://cdn.example.com/x.png');
-    });
-
-    test('production : URL inchangée', () {
-      expect(ApiConfig.mapImageUrl('http://localhost:8000/x.png'),
-          'http://localhost:8000/x.png');
+      ApiConfig.configure(AppEnvironment.production);
+      expect(ApiConfig.isProduction, isTrue);
+      expect(ApiConfig.login, 'https://fimus.honowa.com/api/login');
     });
   });
 }

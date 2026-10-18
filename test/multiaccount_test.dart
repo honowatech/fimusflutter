@@ -8,7 +8,7 @@ import 'package:monitrack/services/database_service.dart';
 import 'package:monitrack/utils/api_config.dart';
 
 void main() {
-  final dev = AppEnvironment.local();
+  const dev = AppEnvironment.preproduction;
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('AuthService — sessions multicompte', () {

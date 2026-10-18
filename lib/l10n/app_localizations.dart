@@ -3176,116 +3176,38 @@ abstract class AppLocalizations {
   /// No description provided for @environmentDevMode.
   ///
   /// In fr, this message translates to:
-  /// **'Environnement & Mode Dev'**
+  /// **'Environnement'**
   String get environmentDevMode;
 
   /// No description provided for @devModeLocalDb.
   ///
   /// In fr, this message translates to:
-  /// **'Mode Développeur (BD Locale)'**
+  /// **'Préproduction'**
   String get devModeLocalDb;
 
   /// No description provided for @productionMode.
   ///
   /// In fr, this message translates to:
-  /// **'Mode Production (PlayStore)'**
+  /// **'Production'**
   String get productionMode;
 
   /// No description provided for @connectedToLocalDb.
   ///
   /// In fr, this message translates to:
-  /// **'Connecté à la base locale : {url}'**
+  /// **'Connecté à la préproduction : {url}'**
   String connectedToLocalDb(String url);
 
   /// No description provided for @connectedToOnlineServer.
   ///
   /// In fr, this message translates to:
-  /// **'Connecté au serveur en ligne sécurisé (PlayStore)'**
-  String get connectedToOnlineServer;
-
-  /// No description provided for @enableDevModeTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Activer le mode Dev ?'**
-  String get enableDevModeTitle;
-
-  /// No description provided for @enableDevModeBody.
-  ///
-  /// In fr, this message translates to:
-  /// **'En mode Dev, l\'application se connecte à votre base de données locale (Laravel local) et isole les données dans monitrack_dev.db.\n\nVous pourrez repasser en mode Production à tout moment avant la publication PlayStore.'**
-  String get enableDevModeBody;
-
-  /// No description provided for @enableDevModeBtn.
-  ///
-  /// In fr, this message translates to:
-  /// **'Activer Mode Dev'**
-  String get enableDevModeBtn;
-
-  /// No description provided for @localDbInfo.
-  ///
-  /// In fr, this message translates to:
-  /// **'Base locale active: {db}\nURL API: {url}'**
-  String localDbInfo(String db, String url);
-
-  /// No description provided for @localEnvType.
-  ///
-  /// In fr, this message translates to:
-  /// **'Type d\'environnement local :'**
-  String get localEnvType;
-
-  /// No description provided for @hostVhost.
-  ///
-  /// In fr, this message translates to:
-  /// **'Host fimus.local (Recommandé)'**
-  String get hostVhost;
-
-  /// No description provided for @hostEmulator.
-  ///
-  /// In fr, this message translates to:
-  /// **'Émulateur Android (10.0.2.2)'**
-  String get hostEmulator;
-
-  /// No description provided for @hostWeb.
-  ///
-  /// In fr, this message translates to:
-  /// **'Localhost / Web'**
-  String get hostWeb;
-
-  /// No description provided for @hostCustom.
-  ///
-  /// In fr, this message translates to:
-  /// **'IP / URL personnalisée'**
-  String get hostCustom;
-
-  /// No description provided for @localApiUrlLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'URL de l\'API Locale (Serveur Laravel)'**
-  String get localApiUrlLabel;
-
-  /// No description provided for @localApiUrlHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'http://fimus.local/api ou http://192.168.1.50:8000/api'**
-  String get localApiUrlHint;
-
-  /// No description provided for @localApiUrlHelper.
-  ///
-  /// In fr, this message translates to:
-  /// **'Indiquez l\'adresse de votre serveur local (ex: http://fimus.local/api ou IP WiFi).'**
-  String get localApiUrlHelper;
+  /// **'Connecté à la production : {host}'**
+  String connectedToOnlineServer(String host);
 
   /// No description provided for @testConnection.
   ///
   /// In fr, this message translates to:
   /// **'Tester la connexion'**
   String get testConnection;
-
-  /// No description provided for @devHostApply.
-  ///
-  /// In fr, this message translates to:
-  /// **'Appliquer'**
-  String get devHostApply;
 
   /// No description provided for @resetToLaunchProfile.
   ///
@@ -3314,7 +3236,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectionTestRefused.
   ///
   /// In fr, this message translates to:
-  /// **'Connexion refusée. Le serveur local est-il démarré ?'**
+  /// **'Connexion refusée. Le serveur est-il joignable ?'**
   String get connectionTestRefused;
 
   /// No description provided for @connectionTestError.
@@ -3326,13 +3248,13 @@ abstract class AppLocalizations {
   /// No description provided for @purgeTestDbTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Purger la base locale de test ?'**
+  /// **'Purger la base locale de préprod ?'**
   String get purgeTestDbTitle;
 
   /// No description provided for @purgeTestDbBody.
   ///
   /// In fr, this message translates to:
-  /// **'Cette action supprime les données de test de monitrack_dev.db. Votre base de production ne sera pas affectée.'**
+  /// **'Cette action supprime les données locales de préproduction (monitrack_dev.db). Votre base de production ne sera pas affectée.'**
   String get purgeTestDbBody;
 
   /// No description provided for @purge.
@@ -3344,7 +3266,7 @@ abstract class AppLocalizations {
   /// No description provided for @purgeTests.
   ///
   /// In fr, this message translates to:
-  /// **'Purger tests'**
+  /// **'Purger préprod'**
   String get purgeTests;
 
   /// No description provided for @backToProduction.

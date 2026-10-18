@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show ChangeNotifier, immutable;
 import '../config/environment_store.dart';
 import '../services/auth_service.dart';
 import '../services/database_service.dart';
@@ -24,7 +24,7 @@ class ConnectionTestResult {
   bool get isSuccess => status == ConnectionTestStatus.success;
 }
 
-/// Environnement actif (production / serveur local).
+/// Environnement actif (production / préproduction).
 ///
 /// Fourni au-dessus d'`EnvironmentScope` : tout changement de [scopeKey]
 /// redémarre l'arbre applicatif, de sorte que chaque provider repart de la
@@ -39,7 +39,7 @@ class AppConfigProvider extends ChangeNotifier {
   ConnectionTestResult? _lastConnectionTest;
 
   AppEnvironment get environment => _environment;
-  bool get isDevMode => _environment.isDev;
+  bool get isPreprod => _environment.isPreprod;
   String get activeBaseUrl => _environment.apiBaseUrl;
   String get activeDatabaseName => DatabaseService.currentDbName;
   bool get isTestingConnection => _isTestingConnection;
@@ -51,11 +51,10 @@ class AppConfigProvider extends ChangeNotifier {
   /// Profil de lancement (`--dart-define`) auquel [resetToLaunchDefault] revient.
   AppEnvironment get launchDefault => EnvironmentStore.launchDefault;
 
+  /// Bascule et mémorise l'environnement. Les deux cibles sont des serveurs
+  /// HTTPS : l'accès au basculeur est restreint par l'interface (compte
+  /// administrateur ou debug), pas ici.
   Future<void> switchTo(AppEnvironment next) async {
-    // Le basculeur d'environnement est un outil de développement : hors debug,
-    // aucun chemin de code ne doit pouvoir ramener l'application sur une API
-    // locale (main.dart reverrouille déjà la production au démarrage).
-    if (!kDebugMode && next.isDev) return;
     await EnvironmentStore.save(next);
     await _apply(next);
   }
@@ -147,9 +146,9 @@ class AppConfigProvider extends ChangeNotifier {
     return result;
   }
 
-  /// Purge la base locale de dev puis redémarre l'application sur la base vide
-  Future<void> clearDevDatabase() async {
-    if (!isDevMode) return;
+  /// Purge la base locale de préprod puis redémarre l'application sur la base vide
+  Future<void> clearPreprodDatabase() async {
+    if (!isPreprod) return;
     await DatabaseService.instance.clearDevDatabase();
     _restart();
   }

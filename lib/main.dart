@@ -136,15 +136,9 @@ void main() async {
   } catch (e) {
     debugPrint("Initialization error: $e");
   }
-  // Défense en profondeur : hors debug, l'environnement est TOUJOURS la
-  // production (API HTTPS, base partagée `monitrack.db`), quel que soit le
-  // contenu des préférences — un build release installé par-dessus un build
-  // debug ne doit jamais repartir sur un serveur local. EnvironmentStore
-  // l'impose déjà, on le reverrouille ici avant tout usage.
-  if (kReleaseMode) {
-    environment = AppEnvironment.production;
-  }
-  // Environnement (Dev/Prod) résolu une seule fois, avant tout accès API ou DB
+  // Environnement (préprod/prod, tous deux HTTPS) résolu une seule fois, avant
+  // tout accès API ou DB. Le choix enregistré par l'administrateur est honoré
+  // aussi en release (cf. EnvironmentStore).
   ApiConfig.configure(environment);
   DatabaseService.setDefaultDbName(environment);
 
@@ -302,9 +296,9 @@ class FimusApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       onGenerateRoute: AppRoutes.onGenerateRoute,
       builder: (context, child) {
-        // Hors debug, EnvironmentStore impose la production : la bannière
-        // DEV ne peut donc apparaître qu'en debug
-        final showDevBanner = context.watch<AppConfigProvider>().isDevMode;
+        // Bannière PRÉPROD : visible dès que l'application pointe sur
+        // prefimus.honowa.com, pour que personne ne confonde avec la prod.
+        final showDevBanner = context.watch<AppConfigProvider>().isPreprod;
         // Ce `context` est situé sous le Theme du MaterialApp : sa luminosité
         // est donc celle du thème réellement appliqué (themeMode résolu, y
         // compris ThemeMode.system).

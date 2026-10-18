@@ -12,11 +12,11 @@ class ApiConfig {
   /// Environnement actif (URL de l'API, clés de stockage, noms de bases)
   static AppEnvironment get env => _env;
 
-  /// Indique si l'application est en production
-  static bool get isProduction => !_env.isDev;
+  /// Indique si l'application est en production (fimus.honowa.com)
+  static bool get isProduction => _env.isProduction;
 
-  /// Indique si l'application est en mode développement (BD / API locale)
-  static bool get isDevMode => _env.isDev;
+  /// Indique si l'application est en préproduction (prefimus.honowa.com)
+  static bool get isPreprod => _env.isPreprod;
 
   static void configure(AppEnvironment env) => _env = env;
 
@@ -55,27 +55,4 @@ class ApiConfig {
   static String get announcements  => '$baseUrl/announcements';
 
   static String get storageUrl     => baseUrl.replaceAll('/api', '/storage');
-
-  static const _localHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
-
-  /// En dev, les URLs produites par Laravel (`asset()`) pointent vers un hôte
-  /// local (localhost, 127.0.0.1:8000…) : on les redirige vers l'origine de
-  /// l'API active, joignable depuis l'appareil.
-  static String mapImageUrl(String? url) {
-    if (url == null || url.isEmpty) return '';
-    if (isProduction) return url;
-
-    final uri = Uri.tryParse(url);
-    if (uri == null || !_localHosts.contains(uri.host)) return url;
-
-    final api = Uri.parse(baseUrl);
-    return Uri(
-      scheme: api.scheme,
-      host: api.host,
-      port: api.hasPort ? api.port : null,
-      path: uri.path,
-      query: uri.hasQuery ? uri.query : null,
-      fragment: uri.hasFragment ? uri.fragment : null,
-    ).toString();
-  }
 }

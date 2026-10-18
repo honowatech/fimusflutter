@@ -1676,69 +1676,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pinRequired => 'Code PIN requis';
 
   @override
-  String get environmentDevMode => 'Environnement & Mode Dev';
+  String get environmentDevMode => 'Environnement';
 
   @override
-  String get devModeLocalDb => 'Mode Développeur (BD Locale)';
+  String get devModeLocalDb => 'Préproduction';
 
   @override
-  String get productionMode => 'Mode Production (PlayStore)';
+  String get productionMode => 'Production';
 
   @override
   String connectedToLocalDb(String url) {
-    return 'Connecté à la base locale : $url';
+    return 'Connecté à la préproduction : $url';
   }
 
   @override
-  String get connectedToOnlineServer =>
-      'Connecté au serveur en ligne sécurisé (PlayStore)';
-
-  @override
-  String get enableDevModeTitle => 'Activer le mode Dev ?';
-
-  @override
-  String get enableDevModeBody =>
-      'En mode Dev, l\'application se connecte à votre base de données locale (Laravel local) et isole les données dans monitrack_dev.db.\n\nVous pourrez repasser en mode Production à tout moment avant la publication PlayStore.';
-
-  @override
-  String get enableDevModeBtn => 'Activer Mode Dev';
-
-  @override
-  String localDbInfo(String db, String url) {
-    return 'Base locale active: $db\nURL API: $url';
+  String connectedToOnlineServer(String host) {
+    return 'Connecté à la production : $host';
   }
-
-  @override
-  String get localEnvType => 'Type d\'environnement local :';
-
-  @override
-  String get hostVhost => 'Host fimus.local (Recommandé)';
-
-  @override
-  String get hostEmulator => 'Émulateur Android (10.0.2.2)';
-
-  @override
-  String get hostWeb => 'Localhost / Web';
-
-  @override
-  String get hostCustom => 'IP / URL personnalisée';
-
-  @override
-  String get localApiUrlLabel => 'URL de l\'API Locale (Serveur Laravel)';
-
-  @override
-  String get localApiUrlHint =>
-      'http://fimus.local/api ou http://192.168.1.50:8000/api';
-
-  @override
-  String get localApiUrlHelper =>
-      'Indiquez l\'adresse de votre serveur local (ex: http://fimus.local/api ou IP WiFi).';
 
   @override
   String get testConnection => 'Tester la connexion';
-
-  @override
-  String get devHostApply => 'Appliquer';
 
   @override
   String get resetToLaunchProfile => 'Revenir au profil de lancement';
@@ -1759,7 +1716,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connectionTestRefused =>
-      'Connexion refusée. Le serveur local est-il démarré ?';
+      'Connexion refusée. Le serveur est-il joignable ?';
 
   @override
   String connectionTestError(String error) {
@@ -1767,17 +1724,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get purgeTestDbTitle => 'Purger la base locale de test ?';
+  String get purgeTestDbTitle => 'Purger la base locale de préprod ?';
 
   @override
   String get purgeTestDbBody =>
-      'Cette action supprime les données de test de monitrack_dev.db. Votre base de production ne sera pas affectée.';
+      'Cette action supprime les données locales de préproduction (monitrack_dev.db). Votre base de production ne sera pas affectée.';
 
   @override
   String get purge => 'Purger';
 
   @override
-  String get purgeTests => 'Purger tests';
+  String get purgeTests => 'Purger préprod';
 
   @override
   String get backToProduction => 'Retour Production';
