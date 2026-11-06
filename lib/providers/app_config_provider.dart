@@ -51,15 +51,23 @@ class AppConfigProvider extends ChangeNotifier {
   /// Profil de lancement (`--dart-define`) auquel [resetToLaunchDefault] revient.
   AppEnvironment get launchDefault => EnvironmentStore.launchDefault;
 
+  /// Vrai quand l'environnement est imposé par l'origine de la page (web
+  /// servi par `fimus.honowa.com` ou `prefimus.honowa.com`) : la carte du
+  /// profil devient une simple information, aucune bascule n'est possible.
+  bool get isLockedByOrigin => EnvironmentStore.lockedByOrigin != null;
+
   /// Bascule et mémorise l'environnement. Les deux cibles sont des serveurs
   /// HTTPS : l'accès au basculeur est restreint par l'interface (compte
-  /// administrateur ou debug), pas ici.
+  /// administrateur ou debug), pas ici — sauf verrou d'origine, qui est une
+  /// garantie et non une restriction d'interface.
   Future<void> switchTo(AppEnvironment next) async {
+    if (isLockedByOrigin) return;
     await EnvironmentStore.save(next);
     await _apply(next);
   }
 
   Future<void> resetToLaunchDefault() async {
+    if (isLockedByOrigin) return;
     await _apply(await EnvironmentStore.reset());
   }
 

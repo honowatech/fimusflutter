@@ -80,32 +80,45 @@ class EnvironmentSwitchCard extends StatelessWidget {
     final appConfig = context.watch<AppConfigProvider>();
     final env = appConfig.environment;
     final testResult = appConfig.lastConnectionTest;
+    // Web servi par l'un des deux serveurs : l'environnement est celui de
+    // l'origine, la carte n'offre plus que l'information et le test.
+    final locked = appConfig.isLockedByOrigin;
+    final envIcon = Icon(
+      env.isPreprod ? Icons.science_rounded : Icons.cloud_done_rounded,
+      color: env.isPreprod ? preprodAmber : okGreen,
+    );
+    final envTitle = Text(
+      env.isPreprod ? l10n.devModeLocalDb : l10n.productionMode,
+      style: const TextStyle(fontWeight: FontWeight.bold),
+    );
 
     return SettingsSectionCard(
       title: l10n.environmentDevMode,
       icon: Icons.swap_horiz_rounded,
       theme: theme,
       children: [
-        // Un seul clic : l'interrupteur bascule et redémarre l'application.
-        SwitchListTile(
-          secondary: Icon(
-            env.isPreprod ? Icons.science_rounded : Icons.cloud_done_rounded,
-            color: env.isPreprod ? preprodAmber : okGreen,
+        if (locked)
+          ListTile(
+            leading: envIcon,
+            title: envTitle,
+            subtitle: Text(l10n.environmentLockedByOrigin(env.host)),
+          )
+        else
+          // Un seul clic : l'interrupteur bascule et redémarre l'application.
+          SwitchListTile(
+            secondary: envIcon,
+            title: envTitle,
+            subtitle: Text(
+              env.isPreprod
+                  ? l10n.connectedToLocalDb(AppEnvironment.preproduction.host)
+                  : l10n.connectedToOnlineServer(
+                      AppEnvironment.production.host),
+            ),
+            value: env.isPreprod,
+            onChanged: (toPreprod) => appConfig.switchTo(toPreprod
+                ? AppEnvironment.preproduction
+                : AppEnvironment.production),
           ),
-          title: Text(
-            env.isPreprod ? l10n.devModeLocalDb : l10n.productionMode,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          subtitle: Text(
-            env.isPreprod
-                ? l10n.connectedToLocalDb(AppEnvironment.preproduction.host)
-                : l10n.connectedToOnlineServer(AppEnvironment.production.host),
-          ),
-          value: env.isPreprod,
-          onChanged: (toPreprod) => appConfig.switchTo(toPreprod
-              ? AppEnvironment.preproduction
-              : AppEnvironment.production),
-        ),
         const Divider(height: 1, indent: 16),
         Padding(
           padding: const EdgeInsets.all(16.0),
@@ -156,21 +169,22 @@ class EnvironmentSwitchCard extends StatelessWidget {
                       label: Text(l10n.purgeTests,
                           style: TextStyle(color: koRed)),
                     ),
-                    TextButton.icon(
-                      onPressed: () =>
-                          appConfig.switchTo(AppEnvironment.production),
-                      icon: Icon(Icons.cloud_done_outlined,
-                          size: 16, color: okGreen),
-                      label: Text(l10n.backToProduction,
-                          style: TextStyle(color: okGreen)),
-                    ),
+                    if (!locked)
+                      TextButton.icon(
+                        onPressed: () =>
+                            appConfig.switchTo(AppEnvironment.production),
+                        icon: Icon(Icons.cloud_done_outlined,
+                            size: 16, color: okGreen),
+                        label: Text(l10n.backToProduction,
+                            style: TextStyle(color: okGreen)),
+                      ),
                   ],
                 ),
               ],
             ],
           ),
         ),
-        if (env != appConfig.launchDefault) ...[
+        if (!locked && env != appConfig.launchDefault) ...[
           const Divider(height: 1, indent: 16),
           ListTile(
             leading: const Icon(Icons.restart_alt_rounded),

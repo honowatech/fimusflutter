@@ -1,0 +1,20 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fimus-web",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": [
+        "run",
+        "-d",
+        "web-server",
+        "--web-port",
+        "5000",
+        "--web-hostname",
+        "localhost",
+        "--dart-define=FIMUS_ENV=preprod"
+      ],
+      "port": 5000
+    }
+  ]
+}

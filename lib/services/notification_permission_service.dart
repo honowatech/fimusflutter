@@ -82,6 +82,14 @@ class NotificationPermissionService extends ChangeNotifier {
   /// passe à `true` et l'appelant doit proposer [openSettings].
   Future<bool> requestPermission() async {
     _hasRequestedThisSession = true;
+    // Web : Firebase n'est pas initialisé (pushs hors périmètre), la demande
+    // lèverait. Statut « refusé » sans boîte de dialogue, et sans marquer un
+    // refus définitif : il n'y a rien à ouvrir dans les réglages.
+    if (kIsWeb) {
+      _status = NotificationPermissionStatus.denied;
+      notifyListeners();
+      return false;
+    }
     try {
       final settings = await FirebaseMessaging.instance.requestPermission(
         alert: true,

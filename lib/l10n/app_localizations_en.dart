@@ -1685,6 +1685,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String environmentLockedByOrigin(String host) {
+    return 'On the web, the environment is the one of the site you opened: $host';
+  }
+
+  @override
   String get testConnection => 'Test connection';
 
   @override

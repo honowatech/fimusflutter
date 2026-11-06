@@ -227,6 +227,14 @@ class NotificationService {
   }
 
   Future<void> init() async {
+    // Web : ni notifications locales (`flutter_local_notifications` et
+    // `flutter_timezone` n'ont pas d'implémentation web) ni pushs (Firebase
+    // non configuré pour le web, hors périmètre v1). Le planificateur reste
+    // « non prêt », ce qui transforme chaque demande de rappel en non-opération
+    // journalisée ; la boîte de réception serveur, elle, fonctionne
+    // normalement (API). Voir docs/plan-compatibilite-web.md §0.2.
+    if (kIsWeb) return;
+
     // Langue enregistrée relue avant toute création de canal ou de texte :
     // `init()` peut s'exécuter avant que LocaleProvider n'ait fini son propre
     // chargement asynchrone (N14).
@@ -458,6 +466,9 @@ class NotificationService {
   Future<void>? _syncFcmFuture;
 
   Future<void> syncFcmToken() {
+    // Pas de jeton FCM sur web (Firebase non initialisé) : interroger le
+    // plugin lèverait avant d'être absorbé, à chaque connexion.
+    if (kIsWeb) return Future.value();
     return _syncFcmFuture ??= _performSyncFcmToken();
   }
 

@@ -3203,6 +3203,12 @@ abstract class AppLocalizations {
   /// **'Connecté à la production : {host}'**
   String connectedToOnlineServer(String host);
 
+  /// No description provided for @environmentLockedByOrigin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le web, l\'environnement est celui du site visité : {host}'**
+  String environmentLockedByOrigin(String host);
+
   /// No description provided for @testConnection.
   ///
   /// In fr, this message translates to:

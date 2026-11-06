@@ -555,6 +555,8 @@
   "@connectedToLocalDb": {"placeholders": {"url": {"type": "String"}}},
   "connectedToOnlineServer": "Connecté à la production : {host}",
   "@connectedToOnlineServer": {"placeholders": {"host": {"type": "String"}}},
+  "environmentLockedByOrigin": "Sur le web, l'environnement est celui du site visité : {host}",
+  "@environmentLockedByOrigin": {"placeholders": {"host": {"type": "String"}}},
   "testConnection": "Tester la connexion",
   "resetToLaunchProfile": "Revenir au profil de lancement",
   "connectionTestOk": "Connexion réussie ({ms} ms)",
