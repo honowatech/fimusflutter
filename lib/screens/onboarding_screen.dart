@@ -8,7 +8,6 @@ import '../services/auth_service.dart';
 import '../services/notification_permission_service.dart';
 import '../services/notification_service.dart';
 import '../widgets/searchable_country_dropdown.dart';
-import 'login_screen.dart';
 import '../utils/app_theme.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -133,10 +132,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     await prefs.setString('selected_profile_type', _selectedProfileType);
 
     if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
+      // Retour à la racine (`_AuthGate`), et non à un LoginScreen isolé : c'est
+      // elle qui affiche l'accueil dès que la connexion aboutit.
+      Navigator.pushReplacementNamed(context, Navigator.defaultRouteName);
     }
   }
 

@@ -12,9 +12,48 @@
         "5000",
         "--web-hostname",
         "localhost",
-        "--dart-define=FIMUS_ENV=preprod"
+        "--dart-define=FIMUS_ENV=preprod",
+        "--dart-define-from-file=.zcode/dart-defines.local.json"
       ],
       "port": 5000
+    },
+    {
+      "name": "fimus-web-recette",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": [
+        "run",
+        "-d",
+        "web-server",
+        "--web-port",
+        "5001",
+        "--web-hostname",
+        "localhost",
+        "--dart-define=FIMUS_ENV=preprod",
+        "--dart-define-from-file=.zcode/dart-defines.local.json"
+      ],
+      "port": 5001
+    },
+    {
+      "name": "fimus-web-admin",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": [
+        "run",
+        "-d",
+        "web-server",
+        "--web-port",
+        "5002",
+        "--web-hostname",
+        "localhost",
+        "--dart-define=FIMUS_ENV=preprod",
+        "--dart-define-from-file=.zcode/dart-defines.local.json"
+      ],
+      "port": 5002
+    },
+    {
+      "name": "fimus-backend",
+      "runtimeExecutable": "php",
+      "runtimeArgs": ["Backend/artisan", "serve", "--port=8000"],
+      "port": 8000
     }
   ]
 }

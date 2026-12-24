@@ -1,10 +1,11 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../providers/product_provider.dart';
 import '../providers/profile_provider.dart';
+import '../utils/formatters.dart';
+import '../widgets/product_photo.dart';
 import 'add_product_screen.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -197,8 +198,6 @@ class ProductsScreenState extends State<ProductsScreen> {
                           separatorBuilder: (_, __) => const SizedBox(height: 10),
                           itemBuilder: (context, index) {
                             final product = products[index];
-                            final hasPhoto = product.photoPath != null &&
-                                File(product.photoPath!).existsSync();
 
                             return Card(
                               elevation: 0.8,
@@ -229,16 +228,14 @@ class ProductsScreenState extends State<ProductsScreen> {
                                           width: 64,
                                           height: 64,
                                           color: theme.colorScheme.surfaceContainerHighest,
-                                          child: hasPhoto
-                                              ? Image.file(
-                                                  File(product.photoPath!),
-                                                  fit: BoxFit.cover,
-                                                )
-                                              : Icon(
-                                                  Icons.inventory_2_outlined,
-                                                  color: theme.colorScheme.primary,
-                                                  size: 30,
-                                                ),
+                                          child: ProductPhoto(
+                                            path: product.photoPath,
+                                            placeholder: Icon(
+                                              Icons.inventory_2_outlined,
+                                              color: theme.colorScheme.primary,
+                                              size: 30,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                       const SizedBox(width: 14),
@@ -270,7 +267,14 @@ class ProductsScreenState extends State<ProductsScreen> {
                                             ],
                                             const SizedBox(height: 6),
                                             Text(
-                                              '${product.price % 1 == 0 ? product.price.toInt() : product.price.toStringAsFixed(2)} $currency',
+                                              product.price.formatMoney(
+                                                product.currency,
+                                                profileCurrency: currency,
+                                                decimalPlaces:
+                                                    product.price % 1 == 0
+                                                        ? null
+                                                        : 2,
+                                              ),
                                               style: TextStyle(
                                                 color: theme.colorScheme.primary,
                                                 fontWeight: FontWeight.bold,

@@ -904,5 +904,21 @@
   "forceUpdateTitle": "Update required",
   "forceUpdateMessage": "A new version of FIMUS is available. Install it to keep using the app.",
   "forceUpdateButton": "Update",
-  "forceUpdateFailed": "The update did not start. Tap “Update” to try again."
+  "forceUpdateFailed": "The update did not start. Tap “Update” to try again.",
+  "ussdCopiedForManualDial": "Code {code} copied. Dial it on your phone.",
+  "@ussdCopiedForManualDial": {"placeholders": {"code": {"type": "String"}}},
+  "webNotificationsUnavailableTitle": "Notifications unavailable on the web",
+  "webNotificationsUnavailableDesc": "Reminders and alerts are delivered to your phone. Your preferences below apply there.",
+  "contactAdded": "Contact added",
+  "contactModeUser": "{app} user",
+  "@contactModeUser": {"placeholders": {"app": {"type": "String"}}},
+  "contactModeLabel": "Label only",
+  "contactLabelExplanation": "A local name to organise your expenses, with no linked account.",
+  "contactLabelName": "Label name",
+  "contactLabelHint": "E.g. Flatmate, Pharmacy...",
+  "deleteCategoryTitle": "Delete this category?",
+  "deleteCategoryConfirm": "Do you really want to delete the category \"{name}\"?",
+  "@deleteCategoryConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "currentBalance": "Current balance",
+  "scheduleSavedNoReminder": "Scheduled expense saved. The reminder will be sent to your phone."
 }

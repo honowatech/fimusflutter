@@ -1,12 +1,13 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
+import '../config/platform_capabilities.dart';
 import '../models/product.dart';
 import '../utils/app_theme.dart';
 import '../providers/product_provider.dart';
 import '../providers/profile_provider.dart';
+import '../widgets/product_photo.dart';
 
 class AddProductScreen extends StatefulWidget {
   final Product? productToEdit;
@@ -27,6 +28,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final ImagePicker _picker = ImagePicker();
 
   bool get isEditing => widget.productToEdit != null;
+
+  bool get _canPickPhotos =>
+      PlatformCapabilities.of(context).canPickLocalPhotos;
+
+  /// Image affichable pour le chemin courant (fichier local présent ou URL),
+  /// sinon `null`.
+  ImageProvider? get _photoProvider => ProductPhoto.imageProvider(_photoPath);
 
   @override
   void initState() {
@@ -149,6 +157,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
           price: price,
           photoPath: _photoPath,
           description: _descriptionController.text.trim(),
+          currency: context.read<ProfileProvider>().profile.currency,
         );
       }
 
@@ -181,7 +190,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final currency = context.watch<ProfileProvider>().profile.currency;
+    // Un produit existant garde la devise dans laquelle il a été saisi.
+    final profileCurrency = context.watch<ProfileProvider>().profile.currency;
+    final currency = widget.productToEdit?.currency ?? profileCurrency;
 
     return Scaffold(
       appBar: AppBar(
@@ -194,10 +205,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Photo picker card
+              // Photo picker card.
+              // Sur web, pas de fichier local où conserver une photo (et la
+              // colonne `photo_path` synchronisée est limitée à 255
+              // caractères) : la tuile ne sert qu'à montrer une photo déjà
+              // en ligne, et disparaît s'il n'y en a pas.
+              if (_canPickPhotos || _photoProvider != null)
               Center(
                 child: GestureDetector(
-                  onTap: _showImageSourceDialog,
+                  onTap: _canPickPhotos ? _showImageSourceDialog : null,
                   child: Container(
                     width: 140,
                     height: 140,
@@ -208,14 +224,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         color: theme.colorScheme.outlineVariant,
                         width: 1.5,
                       ),
-                      image: _photoPath != null && File(_photoPath!).existsSync()
+                      image: _photoProvider != null
                           ? DecorationImage(
-                              image: FileImage(File(_photoPath!)),
+                              image: _photoProvider!,
                               fit: BoxFit.cover,
                             )
                           : null,
                     ),
-                    child: _photoPath == null || !File(_photoPath!).existsSync()
+                    child: _photoProvider == null
                         ? Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -236,6 +252,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           )
                         : Stack(
                             children: [
+                              // Pastille « modifier » : seulement là où une
+                              // nouvelle photo peut être choisie.
+                              if (_canPickPhotos)
                               Positioned(
                                 right: 6,
                                 bottom: 6,

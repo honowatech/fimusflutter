@@ -6,6 +6,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../models/account.dart';
 import '../models/contact.dart';
 import '../providers/account_provider.dart';
+import '../providers/auth_provider.dart';
 import '../providers/contact_provider.dart';
 import '../providers/profile_provider.dart';
 import '../utils/app_theme.dart';
@@ -57,17 +58,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
     
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<ContactProvider>().fetchContacts().then((_) {
-          if (widget.existingAccount != null && widget.existingAccount!.ownerId != null && mounted) {
-            final contacts = context.read<ContactProvider>().contacts;
-            final matched = contacts.where((c) => c.id == widget.existingAccount!.ownerId).toList();
-            if (matched.isNotEmpty && !_selectedContacts.any((c) => c.id == matched.first.id)) {
-              setState(() {
-                _selectedContacts.add(matched.first);
-              });
-            }
-          }
-        });
+        context.read<ContactProvider>().fetchContacts();
       }
     });
   }
@@ -159,7 +150,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                   // Button add new contact
                   OutlinedButton.icon(
                     onPressed: () async {
-                      final result = await AddContactBottomSheet.show(context);
+                      final result = await AddContactBottomSheet.show(context, allowLabel: false);
                       if (result != null && result['contact'] != null && result['contact'] is Contact) {
                         final Contact newC = result['contact'];
                         await contactProvider.fetchContacts();
@@ -279,15 +270,20 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
 
       final accountProvider = Provider.of<AccountProvider>(context, listen: false);
       final selectedContactIds = _selectedContacts.map((c) => c.id).toList();
-      final firstContact = _selectedContacts.isNotEmpty ? _selectedContacts.first : null;
 
       if (widget.existingAccount == null) {
+        // Le créateur est le propriétaire ; les contacts choisis ne sont que
+        // des membres, ajoutés par le partage plus bas.
+        final owner = context.read<ProfileProvider>().profile;
+        final ownerName = '${owner.firstName} ${owner.lastName}'.trim();
+        final ownerId = int.tryParse(
+            '${context.read<AuthProvider>().user?['id'] ?? ''}');
         final newAccount = Account(
           id: const Uuid().v4(),
           name: newAccountName,
           balance: initialBalance,
-          ownerId: firstContact?.id,
-          ownerName: firstContact?.displayName,
+          ownerId: ownerId,
+          ownerName: ownerName.isNotEmpty ? ownerName : null,
           isShared: _selectedContacts.isNotEmpty,
         );
         
@@ -378,7 +374,9 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    final currency = Provider.of<ProfileProvider>(context, listen: false).profile.currency;
+    final profileCurrency = Provider.of<ProfileProvider>(context, listen: false).profile.currency;
+    // Un compte existant garde sa devise, quelle que soit celle d'affichage.
+    final currency = widget.existingAccount?.currency ?? profileCurrency;
 
     return Padding(
       padding: const EdgeInsets.all(24.0),
@@ -413,7 +411,9 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
             TextFormField(
               controller: _balanceController,
               decoration: InputDecoration(
-                labelText: l10n.initialBalance,
+                labelText: widget.existingAccount == null
+                    ? l10n.initialBalance
+                    : l10n.currentBalance,
                 prefixIcon: const Icon(Icons.attach_money),
                 suffixText: currency,
                 border: const OutlineInputBorder(),
@@ -463,7 +463,11 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6.0),
                       child: Text(
-                        'Aucun contact sélectionné (Compte personnel)',
+                        // Un compte déjà partagé n'est pas « personnel » : ses
+                        // membres se gèrent depuis le bouton de partage.
+                        widget.existingAccount?.isShared == true
+                            ? l10n.sharedAccountBadge
+                            : 'Aucun contact sélectionné (Compte personnel)',
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 12,

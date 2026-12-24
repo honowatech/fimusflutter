@@ -138,13 +138,22 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Contexte du navigateur racine, qui survit à l'écran appelant.
+  ///
+  /// L'écran de connexion est démonté dès que la session est active : avec son
+  /// propre contexte, le rechargement qui suit la première synchronisation
+  /// serait sauté et l'accueil resterait vide. À appeler avant tout `await`.
+  BuildContext _durableContext(BuildContext context) =>
+      Navigator.maybeOf(context, rootNavigator: true)?.context ?? context;
+
   Future<void> login(BuildContext context, String email, String password) async {
+    final appContext = _durableContext(context);
     final deviceId = await _authService.getDeviceId();
     // Sauvegarde des données locales de l'éventuel compte actif avant la
     // bascule (le push utilise encore son token).
     await _pushCurrentAccountData();
     final data = await _authService.login(email, password, deviceId: deviceId);
-    await _activateNewSession(context, data);
+    await _activateNewSession(appContext, data);
   }
 
   Future<void> loginWithGoogle(
@@ -155,6 +164,7 @@ class AuthProvider extends ChangeNotifier {
     int? countryId,
     String? pseudo,
   }) async {
+    final appContext = _durableContext(context);
     final deviceId = await _authService.getDeviceId();
     await _pushCurrentAccountData();
     final data = await _authService.loginWithGoogle(
@@ -165,7 +175,7 @@ class AuthProvider extends ChangeNotifier {
       pseudo: pseudo,
       deviceId: deviceId,
     );
-    await _activateNewSession(context, data);
+    await _activateNewSession(appContext, data);
   }
 
   Future<void> register(
@@ -177,6 +187,7 @@ class AuthProvider extends ChangeNotifier {
     required String type,
     required String pseudo,
   }) async {
+    final appContext = _durableContext(context);
     final deviceId = await _authService.getDeviceId();
     await _pushCurrentAccountData();
     final data = await _authService.register(
@@ -188,7 +199,7 @@ class AuthProvider extends ChangeNotifier {
       pseudo: pseudo,
       deviceId: deviceId,
     );
-    await _activateNewSession(context, data);
+    await _activateNewSession(appContext, data);
   }
 
   /// Enregistre la session du compte fraîchement authentifié (ajout ou

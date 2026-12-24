@@ -7,7 +7,9 @@ import 'add_expense_screen.dart';
 import 'add_debt_operation_screen.dart';
 import 'debt_screen.dart';
 import 'package:provider/provider.dart';
+import '../config/platform_capabilities.dart';
 import '../providers/auth_provider.dart';
+import '../providers/profile_provider.dart';
 import '../models/announcement.dart';
 import '../services/announcement_service.dart';
 import '../utils/api_config.dart';
@@ -35,6 +37,16 @@ class HomeScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
+    // Même règle que le 4e onglet de `MainScreen` : l'action rapide doit
+    // annoncer l'écran qu'elle ouvre.
+    final (hasProducts, hasStaff) = context.select<ProfileProvider, (bool, bool)>(
+        (p) => (p.profile.hasProducts, p.profile.hasStaff));
+    final (specializedLabel, specializedIcon) = hasProducts
+        ? (l10n.navProducts, Icons.storefront_rounded)
+        : hasStaff
+            ? (l10n.navStaff, Icons.badge_rounded)
+            : (l10n.ussdMenu, Icons.dialpad_rounded);
+
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: () => _handleRefresh(context),
@@ -46,7 +58,12 @@ class HomeScreen extends StatelessWidget {
             children: [
               Consumer<NotificationPermissionService>(
                 builder: (context, permService, child) {
-                  if (!permService.isDenied) return const SizedBox.shrink();
+                  // Web : aucune notification possible, « Activer » serait
+                  // sans effet.
+                  if (!permService.isDenied ||
+                      !PlatformCapabilities.of(context).supportsNotifications) {
+                    return const SizedBox.shrink();
+                  }
                   return Container(
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.all(12),
@@ -187,8 +204,8 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: _buildActionCard(
                       context,
-                      title: l10n.ussdMenu,
-                      icon: Icons.dialpad_rounded,
+                      title: specializedLabel,
+                      icon: specializedIcon,
                       iconColor: theme.colorScheme.tone(
                         light: const Color(0xFF7C4DFF),
                         dark: const Color(0xFFB9A5FF),

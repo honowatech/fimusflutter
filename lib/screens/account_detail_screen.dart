@@ -808,7 +808,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().day}/${transaction.date.toLocal().month}/${transaction.date.toLocal().year}',
+                              '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().formatDayMonthYear()}',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),

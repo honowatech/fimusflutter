@@ -130,9 +130,9 @@ class ExpenseHistoryTab extends StatelessWidget {
 
                       final authProvider = Provider.of<AuthProvider>(context, listen: false);
                       final currentUserId = authProvider.user?['id']?.toString() ?? authProvider.user?['uuid']?.toString();
-                      String subtitleText = '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().day}/${transaction.date.toLocal().month}/${transaction.date.toLocal().year}';
+                      String subtitleText = '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().formatDayMonthYear()}';
                       if (transaction.creatorId != null && transaction.creatorId != currentUserId && transaction.creatorName != null && transaction.creatorName!.isNotEmpty) {
-                        subtitleText = '${l10n.translateCategory(transaction.category)} • ${l10n.createdBy(transaction.creatorName!)} • ${transaction.date.toLocal().day}/${transaction.date.toLocal().month}/${transaction.date.toLocal().year}';
+                        subtitleText = '${l10n.translateCategory(transaction.category)} • ${l10n.createdBy(transaction.creatorName!)} • ${transaction.date.toLocal().formatDayMonthYear()}';
                       }
 
                       return ListTile(

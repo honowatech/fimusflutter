@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/ussd_operation.dart';
 import '../models/ussd_history.dart';
 import '../services/ussd_service.dart';
+import '../config/platform_capabilities.dart';
 import '../providers/ussd_provider.dart';
 import '../providers/history_provider.dart';
 import '../providers/profile_provider.dart';
@@ -285,7 +286,17 @@ class _OperationScreenState extends State<OperationScreen> {
       final String builtCode = UssdFormatter.buildFinalCode(templateToUse, processedValues);
 
       try {
-        await UssdService.executeUssd(templateToUse, processedValues);
+        final execution =
+            await UssdService.executeUssd(templateToUse, processedValues);
+        if (execution == UssdExecution.copiedForManualDial && mounted) {
+          // Web : le code n'a pas été composé, l'utilisateur doit le faire
+          // lui-même ; il est déjà dans le presse-papiers.
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(AppLocalizations.of(context)!
+                .ussdCopiedForManualDial(builtCode)),
+            duration: const Duration(seconds: 6),
+          ));
+        }
 
         // Ajout à l'historique avec le code final réel exécuté
         historyProvider.addHistoryEntry(UssdHistory(
@@ -612,10 +623,12 @@ class _OperationScreenState extends State<OperationScreen> {
                           isAmount ? Icons.payments_outlined : Icons.phone_outlined,
                         ),
                         suffixIcon: _isPhoneField(field)
-                            ? IconButton(
-                                icon: Icon(Icons.contact_phone_outlined, color: _operatorAccentColor),
-                                onPressed: () => _pickContact(controller),
-                              )
+                            ? (PlatformCapabilities.of(context).canPickContact
+                                ? IconButton(
+                                    icon: Icon(Icons.contact_phone_outlined, color: _operatorAccentColor),
+                                    onPressed: () => _pickContact(controller),
+                                  )
+                                : null)
                             : _isMerchantCodeField(field)
                                 ? IconButton(
                                     icon: Icon(Icons.qr_code_scanner, color: _operatorAccentColor),
@@ -764,10 +777,13 @@ class _OperationScreenState extends State<OperationScreen> {
                             decoration: InputDecoration(
                               labelText: l10n.recipientNumber,
                               prefixIcon: const Icon(Icons.phone_outlined),
-                              suffixIcon: IconButton(
-                                icon: Icon(Icons.contact_phone_outlined, color: _operatorAccentColor),
-                                onPressed: () => _pickContact(_controllers['contact']!),
-                              ),
+                              // Pas de carnet d'adresses sur web : saisie manuelle.
+                              suffixIcon: PlatformCapabilities.of(context).canPickContact
+                                  ? IconButton(
+                                      icon: Icon(Icons.contact_phone_outlined, color: _operatorAccentColor),
+                                      onPressed: () => _pickContact(_controllers['contact']!),
+                                    )
+                                  : null,
                             ),
                             keyboardType: TextInputType.number,
                             inputFormatters: [FilteringTextInputFormatter.digitsOnly],

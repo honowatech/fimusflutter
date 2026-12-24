@@ -104,6 +104,12 @@ extension MoneyAmountFormatter on num {
       );
 }
 
+extension DateLabelFormatter on DateTime {
+  /// Date courte avec zéros : `05/01/2027`.
+  String formatDayMonthYear() =>
+      '${day.toString().padLeft(2, '0')}/${month.toString().padLeft(2, '0')}/$year';
+}
+
 extension AmountFormatter on num {
   String formatAmount() {
     final rounded = round();

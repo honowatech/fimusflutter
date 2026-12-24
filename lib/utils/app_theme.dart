@@ -1,79 +1,507 @@
+import 'dart:math' as math;
+
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// Échelle d'espacement commune (docs/plan-refonte-visuelle.md, phase 1).
+class AppSpacing {
+  const AppSpacing._();
+
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+}
+
+/// Les trois rayons autorisés : petit (puces, cases), moyen (champs, boutons),
+/// grand (cartes, dialogues, feuilles).
+class AppRadius {
+  const AppRadius._();
+
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+}
+
 /// Construction centralisée des thèmes de l'application.
 ///
-/// Les deux thèmes partent de la même couleur de marque (`seed`, choisie par
-/// l'utilisateur via `ThemeProvider.primaryColor`) et de la même base
-/// Material 3 : seuls les jetons qui dépendent de la luminosité diffèrent.
-///
-/// IMPORTANT : [AppTheme.light] doit rester strictement identique au thème
-/// historiquement construit dans `main.dart` (bordures d'`InputDecoration`,
-/// `GoogleFonts.outfitTextTheme()`, Material 3) — aucune régression visuelle
-/// n'est acceptable en mode clair.
+/// Les deux thèmes partent de la couleur de marque (`seed`, choisie par
+/// l'utilisateur via `ThemeProvider.primaryColor`), mais elle ne sert plus que
+/// d'**accent** : les fonds sont neutres, au lieu de la palette teintée que
+/// produit `ColorScheme.fromSeed`. Tous les composants Material sont thémés ici
+/// pour que les écrans n'aient pas l'allure du Material 3 par défaut
+/// (docs/plan-refonte-visuelle.md).
 class AppTheme {
   const AppTheme._();
 
-  /// Rayon commun à toutes les bordures de champs de saisie.
-  static const double _fieldRadius = 12.0;
+  static ThemeData light(Color seed) => _build(_scheme(seed, Brightness.light));
 
-  /// Thème clair (référence historique, ne pas modifier sans capture avant/après).
-  static ThemeData light(Color seed) => _build(
-        ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
-      );
+  static ThemeData dark(Color seed) => _build(_scheme(seed, Brightness.dark));
 
-  /// Thème sombre, dérivé de la même couleur de marque.
-  static ThemeData dark(Color seed) => _build(
-        ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
-      );
+  /// Accent lisible dans le mode demandé. La couleur de marque par défaut
+  /// (#07929C) passe telle quelle en clair ; une couleur trop claire (jaune…)
+  /// est assombrie, et en sombre l'accent est éclairci et un peu désaturé.
+  static Color _accent(Color seed, Brightness brightness) {
+    final hsl = HSLColor.fromColor(seed);
+    if (brightness == Brightness.light) {
+      return hsl.lightness <= 0.42 ? seed : hsl.withLightness(0.42).toColor();
+    }
+    return hsl
+        .withLightness(math.max(hsl.lightness, 0.50))
+        .withSaturation(math.min(hsl.saturation, 0.62))
+        .toColor();
+  }
 
-  static ThemeData _build(ColorScheme colorScheme) {
-    final isDark = colorScheme.brightness == Brightness.dark;
+  static ColorScheme _scheme(Color seed, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final accent = _accent(seed, brightness);
+    final onAccent =
+        ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
+            ? Colors.white
+            : const Color(0xFF0F1113);
 
-    // google_fonts applique la typographie par défaut du mode demandé quand on
-    // ne lui passe rien : en sombre, il faut explicitement partir du TextTheme
-    // sombre, sinon le texte reste noir sur fond noir.
-    final textTheme = isDark
-        ? GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme)
-        : GoogleFonts.outfitTextTheme();
+    final surface = isDark ? const Color(0xFF171A1D) : Colors.white;
+    final onSurface =
+        isDark ? const Color(0xFFECEFF1) : const Color(0xFF14181B);
+    final accentContainer = Color.alphaBlend(
+      accent.withValues(alpha: isDark ? 0.20 : 0.12),
+      surface,
+    );
+    final accentHsl = HSLColor.fromColor(accent);
+    final onAccentContainer = isDark
+        ? accentHsl.withLightness(math.max(accentHsl.lightness, 0.78)).toColor()
+        : accentHsl.withLightness(accentHsl.lightness * 0.72).toColor();
 
-    // En clair on conserve la valeur littérale d'origine (Colors.grey.shade400)
-    // pour garder un rendu au pixel près ; en sombre on passe par le jeton
-    // `outline`, seul contraste lisible sur une surface foncée.
-    final enabledBorderColor =
-        isDark ? colorScheme.outline : Colors.grey.shade400;
+    // `fromSeed` ne sert plus qu'à fournir les rôles non redéfinis (erreur,
+    // tertiaire…) ; tout ce qui se voit est remplacé ci-dessous.
+    return ColorScheme.fromSeed(seedColor: seed, brightness: brightness)
+        .copyWith(
+      primary: accent,
+      onPrimary: onAccent,
+      primaryContainer: accentContainer,
+      onPrimaryContainer: onAccentContainer,
+      secondary: accent,
+      onSecondary: onAccent,
+      secondaryContainer: accentContainer,
+      onSecondaryContainer: onAccentContainer,
+      surface: surface,
+      onSurface: onSurface,
+      onSurfaceVariant:
+          isDark ? const Color(0xFF9BA5AE) : const Color(0xFF5B6670),
+      surfaceDim: isDark ? const Color(0xFF0F1113) : const Color(0xFFE1E4E7),
+      surfaceBright:
+          isDark ? const Color(0xFF2C3237) : Colors.white,
+      surfaceContainerLowest:
+          isDark ? const Color(0xFF0B0D0E) : Colors.white,
+      surfaceContainerLow:
+          isDark ? const Color(0xFF1B1F22) : const Color(0xFFF1F3F4),
+      surfaceContainer:
+          isDark ? const Color(0xFF1F2327) : const Color(0xFFECEEF0),
+      surfaceContainerHigh:
+          isDark ? const Color(0xFF252A2E) : const Color(0xFFE7EAEC),
+      surfaceContainerHighest:
+          isDark ? const Color(0xFF2C3237) : const Color(0xFFE1E4E7),
+      outline: isDark ? const Color(0xFF4A535B) : const Color(0xFFB4BCC4),
+      outlineVariant:
+          isDark ? const Color(0xFF2A3035) : const Color(0xFFE3E6E9),
+      inverseSurface:
+          isDark ? const Color(0xFFECEFF1) : const Color(0xFF1C2024),
+      onInverseSurface:
+          isDark ? const Color(0xFF171A1D) : const Color(0xFFF2F4F5),
+      inversePrimary: _accent(
+        seed,
+        isDark ? Brightness.light : Brightness.dark,
+      ),
+      surfaceTint: Colors.transparent,
+    );
+  }
+
+  /// Fond de page : un cran sous `surface`, pour que cartes et champs s'en
+  /// détachent par un simple filet, sans ombre.
+  static Color _pageBackground(ColorScheme scheme) =>
+      scheme.brightness == Brightness.dark
+          ? const Color(0xFF0F1113)
+          : const Color(0xFFF6F7F8);
+
+  static TextTheme _textTheme(ColorScheme scheme) {
+    final base = GoogleFonts.outfitTextTheme().apply(
+      bodyColor: scheme.onSurface,
+      displayColor: scheme.onSurface,
+    );
+    return base.copyWith(
+      headlineSmall: base.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+      // Sert aussi de titre de barre supérieure.
+      titleLarge: base.titleLarge?.copyWith(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
+      ),
+      titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      titleSmall: base.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+      labelLarge: base.labelLarge?.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+      ),
+    );
+  }
+
+  static ThemeData _build(ColorScheme scheme) {
+    final isDark = scheme.brightness == Brightness.dark;
+    final textTheme = _textTheme(scheme);
+    final page = _pageBackground(scheme);
+
+    final fieldShape = BorderRadius.circular(AppRadius.md);
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+    );
+    final largeShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+    );
+    const buttonMinSize = Size(64, 48);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
 
     return ThemeData(
-      colorScheme: colorScheme,
+      colorScheme: scheme,
       useMaterial3: true,
       textTheme: textTheme,
+      scaffoldBackgroundColor: page,
+      canvasColor: scheme.surface,
+      // Même densité partout : par défaut Flutter resserre les composants sur
+      // ordinateur, ce qui donnait deux rendus différents entre mobile et web.
+      visualDensity: VisualDensity.standard,
+
+      // Retour d'appui : une surbrillance sobre plutôt que l'onde d'encre.
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: scheme.onSurface.withValues(alpha: 0.06),
+      hoverColor: scheme.onSurface.withValues(alpha: 0.04),
+      focusColor: scheme.primary.withValues(alpha: 0.12),
+
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          for (final platform in TargetPlatform.values)
+            platform: kIsWeb || platform != TargetPlatform.android
+                ? const _FadePageTransitionsBuilder()
+                : const _SlidePageTransitionsBuilder(),
+          if (!kIsWeb)
+            TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
+        },
+      ),
+
+      appBarTheme: AppBarTheme(
+        backgroundColor: page,
+        foregroundColor: scheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+      ),
+
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_fieldRadius),
-        ),
+        filled: true,
+        fillColor: scheme.surface,
+        border: OutlineInputBorder(borderRadius: fieldShape),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_fieldRadius),
-          borderSide: BorderSide(color: enabledBorderColor),
+          borderRadius: fieldShape,
+          borderSide: BorderSide(color: scheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_fieldRadius),
-          borderSide: BorderSide(color: colorScheme.primary, width: 2.0),
+          borderRadius: fieldShape,
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_fieldRadius),
-          borderSide: BorderSide(color: colorScheme.error, width: 1.0),
+          borderRadius: fieldShape,
+          borderSide: BorderSide(color: scheme.error, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_fieldRadius),
-          borderSide: BorderSide(color: colorScheme.error, width: 2.0),
+          borderRadius: fieldShape,
+          borderSide: BorderSide(color: scheme.error, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 16,
         ),
       ),
+
+      // `ElevatedButton` est le bouton d'action principal des écrans : plein,
+      // à plat, comme `FilledButton`.
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          disabledBackgroundColor: scheme.onSurface.withValues(alpha: 0.10),
+          disabledForegroundColor: scheme.onSurface.withValues(alpha: 0.38),
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          minimumSize: buttonMinSize,
+          padding: buttonPadding,
+          shape: buttonShape,
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: buttonMinSize,
+          padding: buttonPadding,
+          shape: buttonShape,
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          side: BorderSide(color: scheme.outline),
+          minimumSize: buttonMinSize,
+          padding: buttonPadding,
+          shape: buttonShape,
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primaryContainer,
+        foregroundColor: scheme.primary,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: largeShape,
+      ),
+
+      cardTheme: CardThemeData(
+        color: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: largeShape,
+        titleTextStyle: textTheme.titleLarge,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        modalBackgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        modalElevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: scheme.inverseSurface,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: scheme.onInverseSurface,
+        ),
+        actionTextColor: scheme.inversePrimary,
+        elevation: 0,
+        shape: buttonShape,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 3,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: largeShape,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: scheme.surface,
+        elevation: 0,
+        shape: largeShape,
+      ),
+
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: scheme.surface,
+        elevation: 0,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: scheme.primary,
+        unselectedItemColor: scheme.onSurfaceVariant,
+        selectedLabelStyle: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        dividerColor: Colors.transparent,
+        labelStyle: textTheme.titleSmall,
+        unselectedLabelStyle: textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+
+      listTileTheme: ListTileThemeData(
+        iconColor: scheme.onSurfaceVariant,
+        titleTextStyle: textTheme.bodyLarge,
+        subtitleTextStyle: textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        thickness: 1,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: scheme.surface,
+        side: BorderSide(color: scheme.outlineVariant),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        labelStyle: textTheme.labelLarge?.copyWith(fontSize: 13),
+      ),
+      // Interrupteur plein, sans le contour ni la pastille grise de Material 3.
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? scheme.surface.withValues(alpha: 0.7)
+              : Colors.white,
+        ),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return states.contains(WidgetState.disabled)
+                ? scheme.primary.withValues(alpha: 0.4)
+                : scheme.primary;
+          }
+          return isDark ? scheme.outline : scheme.surfaceContainerHighest;
+        }),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        thumbIcon: const WidgetStatePropertyAll(null),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+        side: BorderSide(color: scheme.outline, width: 1.5),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: scheme.primary,
+        linearTrackColor: scheme.surfaceContainerHighest,
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: const WidgetStatePropertyAll(6),
+        radius: const Radius.circular(3),
+        thumbColor: WidgetStatePropertyAll(
+          scheme.onSurface.withValues(alpha: 0.25),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: scheme.inverseSurface,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        textStyle: textTheme.bodySmall?.copyWith(
+          color: scheme.onInverseSurface,
+        ),
+      ),
     );
   }
+}
+
+/// Défilement sans l'effet d'étirement (ou de halo) d'Android en bout de
+/// liste, qui signe une application Flutter/Material.
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) =>
+      child;
+}
+
+/// Fondu court entre deux pages (web et ordinateur).
+class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _FadePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+      child: child,
+    );
+  }
+}
+
+/// Glissement horizontal léger avec fondu (Android), à la place du zoom
+/// Material.
+class _SlidePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _SlidePageTransitionsBuilder();
+
+  static final _offset = Tween<Offset>(
+    begin: const Offset(0.08, 0),
+    end: Offset.zero,
+  ).chain(CurveTween(curve: Curves.easeOutCubic));
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return SlideTransition(
+      position: animation.drive(_offset),
+      child: FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Styles de texte pour les montants : chiffres à chasse fixe, pour que les
+/// colonnes de nombres s'alignent.
+extension AppTextStyles on TextTheme {
+  TextStyle? get amountLarge => headlineMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.5,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  TextStyle? get amount => titleMedium?.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
 }
 
 /// Jetons de couleur sémantiques dérivés du [ColorScheme] courant.

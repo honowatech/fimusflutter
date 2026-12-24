@@ -181,6 +181,67 @@ source de vérité, injectable dans les tests (on ne peut pas basculer `kIsWeb` 
 Livrable : aucun `dart:io`, aucun appel de plugin natif non gardé dans `lib/` hors fichiers `_io.dart` ;
 `flutter analyze` à 0 erreur/0 avertissement ; tests existants verts (564).
 
+**État au 8 novembre 2026 — réalisé** (dépôt Flutter) :
+- `lib/config/platform_capabilities.dart` : objet `PlatformCapabilities` (`native` / `web`), fourni par
+  Provider dans `main.dart`, lu par `PlatformCapabilities.of(context)` avec repli sur la plateforme
+  courante hors Provider (tests) ;
+- USSD (§3.1) : `UssdService.executeUssd` rend un `UssdExecution` ; sur web il copie le code et tente
+  `tel:` (`#` encodé), sans demander `Permission.phone`, et les trois écrans appelants affichent
+  « Code … copié. Composez-le sur votre téléphone. » ; `dart:io` retiré du service ;
+- contacts (§3.2) : bouton du carnet d'adresses masqué si `!canPickContact` (deux champs de
+  `operation_screen.dart`) ;
+- biométrie (§3.3) : rien à faire, `SecurityProvider` n'interroge plus `local_auth` sur web (phase 1) et
+  l'interrupteur dépend déjà de `isBiometricsAvailable` ;
+- photos (§3.4) : widget `ProductPhoto` + `lib/services/platform/local_image*.dart` (import
+  conditionnel) ; `dart:io` retiré des deux écrans produit ; sur web la tuile ne sert qu'à montrer une
+  photo déjà en ligne (`photo_url`) et le sélecteur est masqué (la colonne synchronisée `photo_path`
+  est limitée à 255 caractères, une image encodée n'y tient pas — le téléversement vers l'API reste
+  une évolution à part, utile aussi au mobile) ;
+- Google (§3.5) : `lib/config/google_sign_in_config.dart` regroupe les identifiants ; sur web, bouton
+  Google Identity Services (`lib/widgets/google_web_sign_in_button*.dart`, import conditionnel de
+  `google_sign_in_web/web_only.dart`, dépendance déclarée) et connexion par
+  `authenticationEvents` ; `LoginScreen` scindé en `_loginWithGoogle` (mobile) et
+  `_completeGoogleLogin` (commun). **Tant que `--dart-define=FIMUS_GOOGLE_WEB_CLIENT_ID` n'est pas
+  fourni au build, la section Google (séparateur compris) est masquée sur web.** Reste à faire côté
+  console Google Cloud et serveurs (voir « Actions manuelles » ci-dessous) ;
+- notifications (§3.6) : sur web, la carte de permission est remplacée par une carte d'information et la
+  carte des alertes locales (budget, solde bas) est masquée ; les préférences serveur et l'heure de rappel
+  restent modifiables ;
+- tests : `test/platform_capabilities_test.dart` (capacités, `of()`, `ProductPhoto.imageProvider`).
+  `flutter analyze` : 0 erreur, 1 avertissement préexistant ; `flutter test` : 746/746.
+
+**Actions manuelles pour la connexion Google sur web** :
+1. Console Google Cloud, projet `60857387958` : créer un identifiant OAuth « Application Web »,
+   origines JavaScript autorisées `https://fimus.honowa.com` et `https://prefimus.honowa.com`
+   (et `http://localhost:5000` pour le développement) ;
+2. ajouter cet identifiant à `GOOGLE_CLIENT_IDS` (liste séparée par des virgules) dans le `.env` des
+   deux serveurs, puis `php artisan config:cache` si le cache de configuration est actif ;
+3. passer `--dart-define=FIMUS_GOOGLE_WEB_CLIENT_ID=<identifiant>` au `flutter build web` (à intégrer
+   au script de la phase 5).
+
+**État au 9 novembre 2026 — phase 4 en préproduction** :
+- `tool/build_web.ps1` (dépôt Flutter) : `flutter build web --release --base-href /app/
+  --no-web-resources-cdn`, puis vidage de `Backend/public/app/` (sauf `.htaccess`) et copie du build,
+  allégé des variantes jamais chargées par un build dart2js/CanvasKit (`skwasm*`, `wimp*`,
+  `webparagraph/`, `*.js.symbols`, `.last_build_id`) : 21,6 Mo au lieu de 45 ;
+- `Backend/public/app/.htaccess` : `no-cache, must-revalidate` partout (les noms du build ne portent
+  pas d'empreinte), un jour de cache sur `canvaskit/`, `icons/`, `assets/fonts/`, `assets/packages/`,
+  types MIME `wasm`, CSP (`wasm-unsafe-eval`, `unsafe-inline`, hôtes des polices Google en attendant
+  la §4.3, `accounts.google.com` car `google_sign_in_web` charge Google Identity dès le démarrage),
+  `nosniff`, `X-Frame-Options: DENY` ;
+- `routes/web.php` : `/app` → `/app/` en filet (Apache `mod_dir` le fait normalement avant Laravel) ;
+- vérifié en local (`php artisan serve`, `.claude/launch.json` → `fimus-backend`) : `/app/` sert
+  `index.html`, `application/wasm` sur les `.wasm`, écran d'accueil sans erreur console ;
+- commits `8bba12e` puis `1c955c6` (CSP Google) sur `fimusbackoffice`, publiés en préprod par
+  `/honowa-devops:deploy` ; `https://prefimus.honowa.com/app/` démarre, bannière PRÉPROD, en-têtes
+  conformes, `/app` → `/app/` en 301.
+- **Correction du plan** : depuis Flutter 3.3x, `flutter_service_worker.js` n'est plus qu'un talon qui
+  **se désinscrit** (plus de cache « offline-first », §4.4 et §5.2 à relire) : l'app web a besoin du
+  réseau pour démarrer ; la mise en cache repose sur HTTP seulement, d'où le `no-cache` + ETag.
+- Reste de la phase 4 : lien « Ouvrir l'application web » sur la vitrine (§5.4), `"/app/ 200"` dans
+  `sites.yaml` (§5.5), détection de nouvelle version (§5.3). Le build embarque le code de la phase 2
+  non encore commité dans le dépôt Flutter.
+
 ---
 
 ## 4. Phase 3 — Ergonomie navigateur (≈ 1 à 2 jours)

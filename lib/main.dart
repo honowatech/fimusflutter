@@ -36,6 +36,7 @@ import 'package:safe_device/safe_device.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/welcome_screen.dart';
 import 'config/environment_store.dart';
+import 'config/platform_capabilities.dart';
 import 'utils/api_config.dart';
 import 'utils/app_routes.dart';
 import 'utils/app_theme.dart';
@@ -187,6 +188,9 @@ void main() async {
       child: EnvironmentScope(
         builder: (_) => MultiProvider(
       providers: [
+        // Capacités de la plateforme (USSD, contacts, biométrie, notifications,
+        // photos) : les écrans s'y replient sur web au lieu de tester kIsWeb.
+        Provider<PlatformCapabilities>.value(value: PlatformCapabilities.current),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => SecurityProvider()),
         ChangeNotifierProvider(create: (_) => UssdProvider()),
@@ -303,6 +307,7 @@ class FimusApp extends StatelessWidget {
       theme: AppTheme.light(seed),
       darkTheme: AppTheme.dark(seed),
       themeMode: themeProvider.themeMode,
+      scrollBehavior: const AppScrollBehavior(),
       navigatorKey: navigatorKey,
       onGenerateRoute: AppRoutes.onGenerateRoute,
       builder: (context, child) {

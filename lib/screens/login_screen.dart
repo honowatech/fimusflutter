@@ -1,7 +1,10 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../config/google_sign_in_config.dart';
 import '../providers/auth_provider.dart';
 import '../providers/profile_provider.dart';
 import '../services/auth_service.dart';
@@ -10,6 +13,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import 'password_reset_screen.dart';
 import 'register_screen.dart';
 import '../utils/app_theme.dart';
+import '../widgets/google_web_sign_in_button.dart';
 
 class LoginScreen extends StatefulWidget {
   /// Mode « Ajouter un compte » (multicompte) : ouvert depuis le profil
@@ -46,6 +50,55 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isLoading = false;
   bool _obscurePassword = true;
+
+  /// Web : `authenticate()` n'existe pas, la connexion Google passe par le
+  /// bouton Google Identity Services et aboutit dans ce flux d'événements.
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _googleEvents;
+  bool _googleWebReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb && GoogleSignInConfig.isAvailable) _initGoogleWeb();
+  }
+
+  @override
+  void dispose() {
+    _googleEvents?.cancel();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initGoogleWeb() async {
+    try {
+      // Sur web, `serverClientId` est interdit (assert du plugin) : seul
+      // l'identifiant Web compte, et c'est lui que l'API doit accepter.
+      await GoogleSignIn.instance.initialize(
+        clientId: GoogleSignInConfig.webClientId,
+      );
+      _googleEvents = GoogleSignIn.instance.authenticationEvents.listen(
+        (event) {
+          if (event is GoogleSignInAuthenticationEventSignIn) {
+            _completeGoogleLogin(event.user);
+          }
+        },
+        onError: (Object error) {
+          debugPrint('LoginScreen: événement Google Sign-In en erreur : $error');
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.googleSignInGenericError),
+              backgroundColor: _snackError(context),
+            ),
+          );
+        },
+      );
+      if (mounted) setState(() => _googleWebReady = true);
+    } catch (e) {
+      debugPrint('LoginScreen: initialisation Google Sign-In web impossible : $e');
+    }
+  }
 
 
   String _sanitizePseudo(String input) {
@@ -465,8 +518,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final googleSignIn = GoogleSignIn.instance;
     try {
       await googleSignIn.initialize(
-        clientId: isIos ? '60857387958-c37ds66bcu99ejio7gp801lcomg4b38j.apps.googleusercontent.com' : null,
-        serverClientId: '60857387958-er15r76tt09pkco2fo5i3q6ti1c6pp9q.apps.googleusercontent.com',
+        clientId: isIos ? GoogleSignInConfig.iosClientId : null,
+        serverClientId: GoogleSignInConfig.serverClientId,
       );
     } catch (e) {
       // initialize() est la seule étape hors du try/catch principal : sans
@@ -485,54 +538,78 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
+    final GoogleSignInAccount googleUser;
     try {
-      final GoogleSignInAccount googleUser;
-      try {
-        final account = await googleSignIn.attemptLightweightAuthentication();
-        if (account != null) {
-          googleUser = account;
-        } else {
-          googleUser = await googleSignIn.authenticate();
-        }
-      } on GoogleSignInException catch (e) {
-        if (e.code == GoogleSignInExceptionCode.canceled) {
-          setState(() => _isLoading = false);
-          return;
-        }
-        
-        String errorMessage;
-        switch (e.code) {
-          case GoogleSignInExceptionCode.interrupted:
-            errorMessage = l10n.googleSignInInterrupted;
-            break;
-          case GoogleSignInExceptionCode.uiUnavailable:
-            errorMessage = l10n.googleSignInNoAccount;
-            break;
-          case GoogleSignInExceptionCode.clientConfigurationError:
-            errorMessage = l10n.googleSignInUnavailable;
-            break;
-          case GoogleSignInExceptionCode.providerConfigurationError:
-            errorMessage = l10n.googleSignInUpdatePlayServices;
-            break;
-          case GoogleSignInExceptionCode.userMismatch:
-            errorMessage = l10n.googleSignInAccountChanged;
-            break;
-          default:
-            debugPrint('LoginScreen: GoogleSignInException ${e.code} — ${e.description}');
-            errorMessage = l10n.googleSignInGenericError;
-        }
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(errorMessage),
-              backgroundColor: _snackError(context),
-            ),
-          );
-          setState(() => _isLoading = false);
-        }
+      final account = await googleSignIn.attemptLightweightAuthentication();
+      if (account != null) {
+        googleUser = account;
+      } else {
+        googleUser = await googleSignIn.authenticate();
+      }
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        setState(() => _isLoading = false);
         return;
       }
 
+      String errorMessage;
+      switch (e.code) {
+        case GoogleSignInExceptionCode.interrupted:
+          errorMessage = l10n.googleSignInInterrupted;
+          break;
+        case GoogleSignInExceptionCode.uiUnavailable:
+          errorMessage = l10n.googleSignInNoAccount;
+          break;
+        case GoogleSignInExceptionCode.clientConfigurationError:
+          errorMessage = l10n.googleSignInUnavailable;
+          break;
+        case GoogleSignInExceptionCode.providerConfigurationError:
+          errorMessage = l10n.googleSignInUpdatePlayServices;
+          break;
+        case GoogleSignInExceptionCode.userMismatch:
+          errorMessage = l10n.googleSignInAccountChanged;
+          break;
+        default:
+          debugPrint('LoginScreen: GoogleSignInException ${e.code} — ${e.description}');
+          errorMessage = l10n.googleSignInGenericError;
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: _snackError(context),
+          ),
+        );
+        setState(() => _isLoading = false);
+      }
+      return;
+    } catch (e) {
+      debugPrint('LoginScreen: authentification Google impossible : $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.googleSignInGenericError),
+            backgroundColor: _snackError(context),
+          ),
+        );
+        setState(() => _isLoading = false);
+      }
+      return;
+    }
+
+    await _completeGoogleLogin(googleUser);
+  }
+
+  /// Suite commune à toutes les plateformes une fois un compte Google obtenu
+  /// (bouton natif sur mobile, événement du SDK sur web) : jeton ID, appel de
+  /// l'API, complément d'inscription si le compte est nouveau.
+  Future<void> _completeGoogleLogin(GoogleSignInAccount googleUser) async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final googleSignIn = GoogleSignIn.instance;
+    setState(() => _isLoading = true);
+
+    try {
       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
       final String? idToken = googleAuth.idToken;
 
@@ -590,6 +667,10 @@ class _LoginScreenState extends State<LoginScreen> {
                setState(() => _isLoading = false);
                continue;
             } on InvalidGoogleTokenException catch (_) {
+               // Sur web, pas de ré-authentification silencieuse possible
+               // (`authenticate()` n'existe pas) : erreur générique, et
+               // l'utilisateur recliquera sur le bouton Google.
+               if (!googleSignIn.supportsAuthenticate()) rethrow;
                try {
                  final newGoogleUser = await googleSignIn.attemptLightweightAuthentication() ?? await googleSignIn.authenticate();
                  final newAuth = await newGoogleUser.authentication;
@@ -827,34 +908,50 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                   ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      const Expanded(child: Divider()),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          l10n.orSeparator,
-                          style: TextStyle(
-                            color: theme.colorScheme.onSurfaceVariant,
+                  // Connexion Google : bouton natif sur mobile ; sur web,
+                  // bouton Google Identity Services, et seulement si un
+                  // identifiant client Web a été fourni au build (sinon la
+                  // section entière disparaît, séparateur compris).
+                  if (GoogleSignInConfig.isAvailable) ...[
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            l10n.orSeparator,
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    if (kIsWeb)
+                      // Le bouton GIS n'apparaît qu'une fois le SDK
+                      // initialisé ; pendant le chargement, la place est
+                      // réservée pour éviter un saut de mise en page.
+                      _googleWebReady
+                          ? GoogleWebSignInButton(
+                              locale: Localizations.localeOf(context).languageCode,
+                            )
+                          : const SizedBox(height: 44)
+                    else
+                      OutlinedButton.icon(
+                        onPressed: _isLoading ? null : _loginWithGoogle,
+                        icon: Image.asset('assets/images/google_logo.png', height: 24, width: 24),
+                        label: Text(l10n.continueWithGoogle),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                       ),
-                      const Expanded(child: Divider()),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  OutlinedButton.icon(
-                    onPressed: _isLoading ? null : _loginWithGoogle,
-                    icon: Image.asset('assets/images/google_logo.png', height: 24, width: 24),
-                    label: Text(l10n.continueWithGoogle),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
+                  ],
                   const SizedBox(height: 24),
                   TextButton(
                     onPressed: () {
@@ -863,8 +960,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         MaterialPageRoute(builder: (_) => const RegisterScreen()),
                       );
                     },
-                    child: RichText(
-                      text: TextSpan(
+                    child: Text.rich(
+                      TextSpan(
                         text: l10n.noAccountQuestion,
                         style: TextStyle(color: theme.colorScheme.onSurface),
                         children: [

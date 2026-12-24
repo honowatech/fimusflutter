@@ -29,6 +29,8 @@ Widget buildExpenseLineChart(
       spots: List.generate(data.length, (i) => FlSpot(i.toDouble(), data[i]['income'] as double)),
       isCurved: true,
       curveSmoothness: 0.3,
+      // Sans cela, la courbe plonge sous zéro entre deux points.
+      preventCurveOverShooting: true,
       color: colorScheme.income,
       barWidth: 2.5,
       isStrokeCapRound: true,
@@ -53,6 +55,8 @@ Widget buildExpenseLineChart(
       spots: List.generate(data.length, (i) => FlSpot(i.toDouble(), data[i]['expense'] as double)),
       isCurved: true,
       curveSmoothness: 0.3,
+      // Sans cela, la courbe plonge sous zéro entre deux points.
+      preventCurveOverShooting: true,
       color: colorScheme.expense,
       barWidth: 2.5,
       isStrokeCapRound: true,

@@ -341,6 +341,8 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
         elevation: 0,
       ),
       body: Container(
+        // Sans cela, le dégradé s'arrête à la hauteur du contenu.
+        constraints: const BoxConstraints.expand(),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,

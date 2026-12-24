@@ -4,10 +4,14 @@ import 'package:provider/provider.dart';
 import '../providers/contact_provider.dart';
 
 class AddContactBottomSheet extends StatefulWidget {
-  const AddContactBottomSheet({super.key});
+  const AddContactBottomSheet({super.key, this.allowLabel = true});
+
+  /// Propose aussi le mode « simple libellé ». À désactiver là où seul un vrai
+  /// contact a un sens (liste des contacts, partage d'un compte).
+  final bool allowLabel;
 
   /// Displays the bottom sheet and returns the created Contact or a Map/String depending on mode.
-  static Future<dynamic> show(BuildContext context) {
+  static Future<dynamic> show(BuildContext context, {bool allowLabel = true}) {
     return showModalBottomSheet<dynamic>(
       context: context,
       isScrollControlled: true,
@@ -19,7 +23,7 @@ class AddContactBottomSheet extends StatefulWidget {
           bottom: MediaQuery.of(ctx).viewInsets.bottom +
               MediaQuery.of(ctx).padding.bottom,
         ),
-        child: const AddContactBottomSheet(),
+        child: AddContactBottomSheet(allowLabel: allowLabel),
       ),
     );
   }
@@ -36,6 +40,7 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
   
   String _selectedMode = 'fimus'; // 'fimus' or 'label'
   bool _isLoading = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -49,57 +54,37 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context)!;
 
-    setState(() { _isLoading = true; });
+    if (_selectedMode == 'label') {
+      // Un libellé est purement local : le serveur exige un code et refusait
+      // chaque appel en 422.
+      Navigator.pop(context,
+          {'mode': 'label', 'value': _labelNameController.text.trim()});
+      return;
+    }
 
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    final messenger = ScaffoldMessenger.of(context);
     try {
-      if (_selectedMode == 'fimus') {
-        final pseudo = _pseudoController.text.trim();
-        final alias = _aliasController.text.trim();
-        final newContact = await context.read<ContactProvider>().addContact(
-          pseudo,
-          alias: alias.isNotEmpty ? alias : null,
-        );
-        
-        if (mounted) {
-          Navigator.pop(context, {'mode': 'fimus', 'contact': newContact});
-        }
-      } else {
-        final label = _labelNameController.text.trim();
-        try {
-          // Attempt to create a contact without a code
-          final newContact = await context.read<ContactProvider>().addContact(
-            '', 
-            alias: label,
+      final alias = _aliasController.text.trim();
+      final newContact = await context.read<ContactProvider>().addContact(
+            _pseudoController.text.trim(),
+            alias: alias.isNotEmpty ? alias : null,
           );
-          if (mounted) {
-            Navigator.pop(context, {'mode': 'label', 'value': label, 'contact': newContact});
-          }
-        } catch (e) {
-          // If backend fails on empty code, fallback to just returning the label text
-          if (mounted) {
-            Navigator.pop(context, {'mode': 'label', 'value': label});
-          }
-        }
-      }
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.contactDeleted.replaceFirst('supprimé', 'ajouté'))),
-        );
-      }
+      if (!mounted) return;
+      Navigator.pop(context, {'mode': 'fimus', 'contact': newContact});
+      messenger.showSnackBar(SnackBar(content: Text(l10n.contactAdded)));
     } catch (e) {
+      // Affichée dans la feuille : une SnackBar passerait derrière elle.
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${l10n.errorOccurred} : ${e.toString().replaceFirst('Exception: ', '')}'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+        setState(() =>
+            _errorMessage = e.toString().replaceFirst('Exception: ', ''));
       }
     } finally {
-      if (mounted) {
-        setState(() { _isLoading = false; });
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -122,27 +107,32 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
-            SegmentedButton<String>(
-              segments: [
-                ButtonSegment(
-                  value: 'fimus',
-                  icon: const Icon(Icons.person),
-                  label: Text('Utilisateur ${l10n.appTitle}'),
-                ),
-                const ButtonSegment(
-                  value: 'label',
-                  icon: Icon(Icons.label),
-                  label: Text('Simple Label'),
-                ),
-              ],
-              selected: {_selectedMode},
-              onSelectionChanged: (Set<String> newSelection) {
-                setState(() {
-                  _selectedMode = newSelection.first;
-                });
-              },
-            ),
-            const SizedBox(height: 16),
+            if (widget.allowLabel) ...[
+              SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(
+                    value: 'fimus',
+                    icon: const Icon(Icons.person),
+                    label: Text(l10n.contactModeUser(l10n.appTitle)),
+                  ),
+                  ButtonSegment(
+                    value: 'label',
+                    icon: const Icon(Icons.label),
+                    label: Text(l10n.contactModeLabel),
+                  ),
+                ],
+                selected: {_selectedMode},
+                onSelectionChanged: _isLoading
+                    ? null
+                    : (Set<String> newSelection) {
+                        setState(() {
+                          _selectedMode = newSelection.first;
+                          _errorMessage = null;
+                        });
+                      },
+              ),
+              const SizedBox(height: 16),
+            ],
             if (_selectedMode == 'fimus') ...[
               Text(
                 l10n.addContactsExplanation,
@@ -177,7 +167,7 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
               ),
             ] else ...[
               Text(
-                'Un nom local pour organiser vos dépenses, sans compte associé.',
+                l10n.contactLabelExplanation,
                 style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
                 textAlign: TextAlign.center,
               ),
@@ -185,8 +175,8 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
               TextFormField(
                 controller: _labelNameController,
                 decoration: InputDecoration(
-                  labelText: l10n.categoryName,
-                  hintText: 'Ex: Coloc, Pharmacie...',
+                  labelText: l10n.contactLabelName,
+                  hintText: l10n.contactLabelHint,
                   prefixIcon: const Icon(Icons.label_outline),
                   border: const OutlineInputBorder(),
                 ),
@@ -197,6 +187,32 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                   }
                   return null;
                 },
+              ),
+            ],
+            if (_errorMessage != null) ...[
+              const SizedBox(height: 16),
+              Semantics(
+                liveRegion: true,
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: scheme.errorContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.error_outline,
+                          size: 20, color: scheme.onErrorContainer),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMessage!,
+                          style: TextStyle(color: scheme.onErrorContainer),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
             const SizedBox(height: 24),

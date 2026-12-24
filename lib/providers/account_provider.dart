@@ -368,7 +368,12 @@ class AccountProvider with ChangeNotifier {
 
   Future<void> shareAccountWithMultiple(String accountId, List<int> contactIds) async {
     if (contactIds.isEmpty) return;
-    
+
+    // Le partage exige que le compte existe déjà côté serveur (404 sinon) : on
+    // attend la fin de l'envoi lancé par `addAccount`. S'il n'y a plus rien à
+    // envoyer, `push` n'émet aucune requête.
+    await SyncService().push();
+
     final dio = ApiClient.instance;
 
     int successCount = 0;

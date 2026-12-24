@@ -36,7 +36,10 @@ class DatabaseService {
   /// du profil. Aucun remplissage rétroactif n'est tenté : deviner la devise
   /// d'un montant déjà enregistré reviendrait à inventer de la donnée
   /// financière.
-  static const int schemaVersion = 19;
+  ///
+  /// v20 = même règle pour `products.currency` : un prix se lit dans la devise
+  /// où il a été saisi, pas dans celle choisie pour l'affichage.
+  static const int schemaVersion = 20;
 
   /// Palier qui rattrape les écarts hérités du filet `onOpen`.
   static const int _reconciliationVersion = 18;
@@ -166,7 +169,8 @@ class DatabaseService {
         created_at TEXT,
         updated_at TEXT,
         is_synced INTEGER DEFAULT 0,
-        sync_action TEXT DEFAULT 'created'
+        sync_action TEXT DEFAULT 'created',
+        currency TEXT
       )
     ''',
     // Entreprise.
@@ -267,6 +271,7 @@ class DatabaseService {
     // que l'ordre physique d'une base migrée (`ALTER TABLE ADD COLUMN` ajoute
     // toujours à la fin) soit identique à celui d'une base neuve.
     19: ['expenses.currency', 'accounts.currency'],
+    20: ['products.currency'],
   };
 
   /// Anomalies de schéma relevées depuis la dernière ouverture : échec d'une

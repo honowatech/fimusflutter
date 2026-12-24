@@ -25,12 +25,13 @@ class ProfileSliverAppBar extends StatelessWidget {
     return SliverAppBar(
       pinned: true,
       expandedHeight: 180.0, // Reduced height (was ~230 previously)
-      backgroundColor: theme.colorScheme.primary,
-      foregroundColor: theme.colorScheme.onPrimary,
+      // En-tête neutre, sur le fond de page : l'avatar porte seul l'accent.
+      backgroundColor: theme.scaffoldBackgroundColor,
+      foregroundColor: theme.colorScheme.onSurface,
       elevation: 0,
       actions: [
         IconButton(
-          icon: const Icon(Icons.edit),
+          icon: const Icon(Icons.edit_outlined),
           onPressed: () => showEditNameDialog(context),
           tooltip: l10n.editProfileInfo,
         ),
@@ -40,19 +41,13 @@ class ProfileSliverAppBar extends StatelessWidget {
         title: Text(
           fullName,
           style: TextStyle(
-            color: theme.colorScheme.onPrimary,
-            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.onSurface,
+            fontWeight: FontWeight.w600,
             fontSize: 18,
           ),
         ),
         background: Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(30),
-              bottomRight: Radius.circular(30),
-            ),
-          ),
+          color: theme.scaffoldBackgroundColor,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -102,7 +97,7 @@ class ProfileTabBarSliver extends StatelessWidget {
         TabBar(
           controller: controller,
           labelColor: theme.colorScheme.primary,
-          unselectedLabelColor: Colors.grey,
+          unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
           indicatorColor: theme.colorScheme.primary,
           indicatorSize: TabBarIndicatorSize.tab,
           tabs: [

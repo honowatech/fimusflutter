@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
+import '../config/platform_capabilities.dart';
 import '../providers/expense_provider.dart';
 import '../providers/account_provider.dart';
 import '../providers/profile_provider.dart';
@@ -103,7 +104,13 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
       await expenseProvider.addExpense(expense);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.scheduleSaved)),
+          SnackBar(
+            content: Text(
+              PlatformCapabilities.of(context).canScheduleLocalReminders
+                  ? l10n.scheduleSaved
+                  : l10n.scheduleSavedNoReminder,
+            ),
+          ),
         );
         Navigator.pop(context);
       }
@@ -171,7 +178,7 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
   }
 
   String _formatDateTime(DateTime dt) {
-    final date = '${dt.day}/${dt.month}/${dt.year}';
+    final date = dt.formatDayMonthYear();
     final time = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
     return '$date à $time';
   }

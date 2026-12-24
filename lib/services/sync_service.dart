@@ -683,7 +683,7 @@ class SyncService {
     //
     // - `created_at` : date d'enregistrement locale (expenses, products,
     //   staff_members) ;
-    // - `currency` : devise de saisie (expenses, accounts). Une devise déjà
+    // - `currency` : devise de saisie (expenses, accounts, products). Une devise déjà
     //   posée n'est jamais effacée — c'est la règle « jamais réécrite » qui
     //   garantit un historique juste après un changement de pays.
     for (final column in preservable) {
@@ -740,7 +740,11 @@ class SyncService {
       'paymentMethod': r['payment_method'] ?? r['paymentMethod'] ?? '',
       'note': r['note'],
       'type': r['type'] ?? 'expense',
-      'accountId': r['account_uuid'] ?? r['accountId'],
+      // Le serveur range l'uuid du compte dans `account_id` ; `account_uuid`
+      // est présent dans sa réponse mais toujours nul. Ne lire que ce dernier
+      // détachait toutes les opérations de leur compte à chaque pull.
+      'accountId':
+          (r['account_uuid'] ?? r['account_id'] ?? r['accountId'])?.toString(),
       'debtTag': r['debt_tag'] ?? r['debtTag'],
       'debtorName': r['debtor_name'] ?? r['debtorName'] ?? '',
       'debtorPhoneNumber': r['debtor_phone_number'] ?? r['debtorPhoneNumber'] ?? '',
@@ -830,6 +834,9 @@ class SyncService {
             r['photo_url'] ??
             r['photoUrl'],
         'description': r['description'],
+        // Le serveur ne connaît pas encore la devise d'un produit : la valeur
+        // locale est alors conservée (voir [_preservableColumns]).
+        'currency': CurrencyConverter.normalizeCode(r['currency']),
         'created_at': r['created_at'] ?? r['createdAt'],
         'updated_at': r['updated_at'],
       };

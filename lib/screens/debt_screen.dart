@@ -1,3 +1,4 @@
+import '../widgets/segmented_tabs.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
@@ -174,22 +175,10 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 0,
-        backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: scheme.onPrimary,
-          unselectedLabelColor: scheme.onPrimary.withValues(alpha: 0.7),
-          indicatorColor: scheme.onPrimary,
-          tabs: [
-            Tab(text: l10n.dashboard),
-            Tab(text: l10n.history),
-          ],
-        ),
+      appBar: SegmentedTabs(
+        controller: _tabController,
+        labels: [l10n.dashboard, l10n.history],
       ),
       body: TabBarView(
         controller: _tabController,

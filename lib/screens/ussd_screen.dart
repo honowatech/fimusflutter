@@ -179,9 +179,10 @@ class UssdScreenState extends State<UssdScreen> {
       length: filteredOperators.length + 1,
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: 40,
           actions: [
             IconButton(
-              icon: Icon(_isEditing ? Icons.check : Icons.edit),
+              icon: Icon(_isEditing ? Icons.check : Icons.edit_outlined),
               tooltip: _isEditing ? l10n.finishReorder : l10n.reorderOperations,
               onPressed: () {
                 setState(() {
@@ -215,8 +216,7 @@ class UssdScreenState extends State<UssdScreen> {
                           icon: Icon(
                             Icons.delete_outline,
                             size: 18,
-                            // Pose sur l'AppBar coloree (primary).
-                            color: colorScheme.onPrimary,
+                            color: colorScheme.error,
                           ),
                           onPressed: () =>
                               _confirmDeleteOperator(context, provider, op),
@@ -232,7 +232,7 @@ class UssdScreenState extends State<UssdScreen> {
                           icon: Icon(
                             Icons.edit,
                             size: 14,
-                            color: colorScheme.onPrimary.withValues(alpha: 0.7),
+                            color: colorScheme.onSurfaceVariant,
                           ),
                           onPressed: () =>
                               _editOperatorDialog(context, provider, op),
@@ -244,12 +244,8 @@ class UssdScreenState extends State<UssdScreen> {
               ),
               const Tab(icon: Icon(Icons.add)),
             ],
-            indicatorColor: colorScheme.onPrimary,
-            labelColor: colorScheme.onPrimary,
-            unselectedLabelColor: colorScheme.onPrimary.withValues(alpha: 0.7),
+            tabAlignment: TabAlignment.start,
           ),
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
         ),
         body: TabBarView(
           children: [
@@ -850,7 +846,18 @@ class UssdProviderList extends StatelessWidget {
             : () async {
                 if (op.requiredFields.isEmpty) {
                   try {
-                    await UssdService.executeUssd(op.activeTemplate, {});
+                    final execution =
+                        await UssdService.executeUssd(op.activeTemplate, {});
+                    if (execution == UssdExecution.copiedForManualDial &&
+                        context.mounted) {
+                      // Web : code copié, à composer soi-même.
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(AppLocalizations.of(context)!
+                            .ussdCopiedForManualDial(op.activeTemplate)),
+                        duration: const Duration(seconds: 6),
+                      ));
+                    }
+                    if (!context.mounted) return;
 
                     final historyProvider = Provider.of<HistoryProvider>(
                       context,
