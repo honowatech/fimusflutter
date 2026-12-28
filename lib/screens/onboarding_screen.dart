@@ -7,6 +7,7 @@ import '../providers/locale_provider.dart';
 import '../services/auth_service.dart';
 import '../services/notification_permission_service.dart';
 import '../services/notification_service.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/searchable_country_dropdown.dart';
 import '../utils/app_theme.dart';
 
@@ -56,15 +57,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       setState(() => _isLoadingCountries = false);
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.genericErrorRetry),
-            // Orange d'origine conserve en clair, jeton `warning` en sombre.
-            backgroundColor: Theme.of(context).colorScheme.tone(
-                  light: Colors.orange,
-                  dark: Theme.of(context).colorScheme.warning,
-                ),
-          ),
+        showAppToast(
+          context,
+          l10n.genericErrorRetry,
+          kind: AppToastKind.warning,
         );
       }
     }
@@ -119,9 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _finishOnboarding() async {
     if (_selectedCountryId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.fieldRequired)),
-      );
+      showAppToast(context, AppLocalizations.of(context)!.fieldRequired);
       return;
     }
 

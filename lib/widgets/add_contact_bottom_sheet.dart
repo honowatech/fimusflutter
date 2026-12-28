@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/contact_provider.dart';
+import 'app_feedback.dart';
 
 class AddContactBottomSheet extends StatefulWidget {
   const AddContactBottomSheet({super.key, this.allowLabel = true});
@@ -76,7 +77,7 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
           );
       if (!mounted) return;
       Navigator.pop(context, {'mode': 'fimus', 'contact': newContact});
-      messenger.showSnackBar(SnackBar(content: Text(l10n.contactAdded)));
+      messenger.showAppToast(l10n.contactAdded);
     } catch (e) {
       // Affichée dans la feuille : une SnackBar passerait derrière elle.
       if (mounted) {

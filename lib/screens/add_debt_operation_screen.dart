@@ -15,6 +15,8 @@ import '../models/contact.dart';
 import '../models/expense.dart';
 import '../services/auth_service.dart';
 import '../widgets/add_contact_bottom_sheet.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_pickers.dart';
 import 'package:uuid/uuid.dart';
 
 class AddDebtOperationScreen extends StatefulWidget {
@@ -315,21 +317,14 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
         // Refus faute de taux : rien n'a été écrit, ni l'opération ni les
         // échéances. Le formulaire reste ouvert pour permettre un nouvel essai.
         if (!result.isSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                result.isRateUnavailable
-                    ? l10n.balanceRateUnavailable(
-                        result.missingFrom ?? '?', result.missingTo ?? '?')
-                    : l10n.operationNotFound,
-              ),
-              backgroundColor: Theme.of(context).colorScheme.error,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-              margin: const EdgeInsets.all(16),
-              duration: const Duration(seconds: 5),
-            ),
+          showAppToast(
+            context,
+            result.isRateUnavailable
+                ? l10n.balanceRateUnavailable(
+                    result.missingFrom ?? '?', result.missingTo ?? '?')
+                : l10n.operationNotFound,
+            kind: AppToastKind.error,
+            duration: const Duration(seconds: 5),
           );
           return;
         }
@@ -393,8 +388,8 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
   }
 
   Future<void> _pickDate() async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
+    final DateTime? picked = await showAppDatePicker(
+      context,
       initialDate: _selectedDate,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
@@ -407,8 +402,8 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
   }
 
   Future<void> _pickDueDate() async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
+    final DateTime? picked = await showAppDatePicker(
+      context,
       initialDate: _selectedDueDate ?? _selectedDate.add(const Duration(days: 30)),
       firstDate: _selectedDate,
       lastDate: DateTime(2100),

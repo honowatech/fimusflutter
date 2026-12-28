@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/contact_provider.dart';
 import '../providers/expense_provider.dart';
 import '../widgets/add_contact_bottom_sheet.dart';
+import '../widgets/app_feedback.dart';
 
 class ContactsScreen extends StatefulWidget {
   const ContactsScreen({super.key});
@@ -109,43 +110,28 @@ class _ContactsScreenState extends State<ContactsScreen> {
                             final hasActiveDebts = balance != 0 || hasPlannedDebts;
 
                             if (hasActiveDebts) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.contactHasActiveDebts(contact.displayName)),
-                                  backgroundColor: theme.colorScheme.error,
-                                ),
+                              showAppToast(
+                                context,
+                                l10n.contactHasActiveDebts(contact.displayName),
+                                kind: AppToastKind.error,
                               );
                               return;
                             }
 
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (_) => AlertDialog(
-                                title: Text(l10n.deleteContact),
-                                content: Text(l10n.deleteContactConfirm(contact.displayName)),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context, false),
-                                    child: Text(l10n.cancel),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context, true),
-                                    child: Text(
-                                      l10n.delete,
-                                      style: TextStyle(color: theme.colorScheme.error),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            final confirm = await showAppConfirm(
+                              context,
+                              title: l10n.deleteContact,
+                              message: l10n.deleteContactConfirm(contact.displayName),
+                              confirmLabel: l10n.delete,
+                              cancelLabel: l10n.cancel,
+                              destructive: true,
                             );
 
-                            if (confirm == true && mounted) {
+                            if (confirm && mounted) {
                               try {
                                 await context.read<ContactProvider>().deleteContact(contact.id);
                                 if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(l10n.contactDeleted)),
-                                  );
+                                  showAppToast(context, l10n.contactDeleted);
                                 }
                               } catch (e) {
                                 // Détail technique gardé dans les logs,
@@ -153,11 +139,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
                                 debugPrint(
                                     'ContactsScreen: suppression du contact impossible : $e');
                                 if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.genericErrorRetry),
-                                      backgroundColor: theme.colorScheme.error,
-                                    ),
+                                  showAppToast(
+                                    context,
+                                    l10n.genericErrorRetry,
+                                    kind: AppToastKind.error,
                                   );
                                 }
                               }

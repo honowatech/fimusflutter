@@ -8,6 +8,8 @@ import '../providers/profile_provider.dart';
 import '../providers/auth_provider.dart';
 import '../utils/formatters.dart';
 import '../models/expense.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_pickers.dart';
 import '../widgets/category_form_field.dart';
 import 'package:uuid/uuid.dart';
 
@@ -73,9 +75,7 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
       final updated = _buildExpenseFrom(widget.initialExpense!);
       await expenseProvider.updateScheduledExpense(updated);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.scheduleUpdated)),
-        );
+        showAppToast(context, l10n.scheduleUpdated);
         Navigator.pop(context);
       }
     } else {
@@ -103,14 +103,11 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
 
       await expenseProvider.addExpense(expense);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              PlatformCapabilities.of(context).canScheduleLocalReminders
-                  ? l10n.scheduleSaved
-                  : l10n.scheduleSavedNoReminder,
-            ),
-          ),
+        showAppToast(
+          context,
+          PlatformCapabilities.of(context).canScheduleLocalReminders
+              ? l10n.scheduleSaved
+              : l10n.scheduleSavedNoReminder,
         );
         Navigator.pop(context);
       }
@@ -151,8 +148,8 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
     final now = DateTime.now();
     final initial = _selectedDateTime.isAfter(now) ? _selectedDateTime : now;
 
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
+    final DateTime? pickedDate = await showAppDatePicker(
+      context,
       initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),

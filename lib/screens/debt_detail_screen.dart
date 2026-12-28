@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import 'add_debt_operation_screen.dart';
 import 'debt_screen.dart';
 import '../utils/app_theme.dart';
+import '../widgets/app_feedback.dart';
 import '../utils/formatters.dart';
 import '../services/exchange_rate_service.dart';
 
@@ -48,60 +49,47 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
     return match.id != -1 ? match.displayName : tag;
   }
 
-  void _confirmDelete(BuildContext context, ExpenseProvider provider) {
+  Future<void> _confirmDelete(BuildContext context, ExpenseProvider provider) async {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteDebtConfirm),
-        content: Text(l10n.deleteDebtConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () async {
-              // Suppression du tag **et** remboursement des comptes imputés :
-              // le provider convertit chaque opération dans la devise de son
-              // compte et refuse tout en bloc si un taux manque.
-              final accountProvider = Provider.of<AccountProvider>(context, listen: false);
-              final messenger = ScaffoldMessenger.of(context);
-              final navigator = Navigator.of(context);
-              Navigator.pop(ctx);
+    // Suppression du tag **et** remboursement des comptes imputés :
+    // le provider convertit chaque opération dans la devise de son
+    // compte et refuse tout en bloc si un taux manque.
+    final accountProvider = Provider.of<AccountProvider>(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
 
-              final result = await provider.deleteDebtTagAndAdjustBalances(
-                widget.debtTag,
-                accountProvider: accountProvider,
-              );
+    if (!await showAppConfirm(
+      context,
+      title: l10n.deleteDebtConfirm,
+      message: l10n.deleteDebtConfirm,
+      confirmLabel: l10n.confirm,
+      cancelLabel: l10n.cancel,
+      destructive: true,
+    )) {
+      return;
+    }
 
-              if (!mounted) return;
-              if (!result.isSuccess) {
-                // Rien n'a été écrit : la dette est toujours là, on reste sur
-                // l'écran et on le dit au lieu d'un faux succès silencieux.
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      result.isRateUnavailable
-                          ? l10n.balanceRateUnavailable(
-                              result.missingFrom ?? '?',
-                              result.missingTo ?? '?',
-                            )
-                          : l10n.operationNotFound,
-                    ),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-                return;
-              }
-              navigator.pop();
-            },
-            child: Text(l10n.confirm, style: TextStyle(color: scheme.error)),
-          ),
-        ],
-      ),
+    final result = await provider.deleteDebtTagAndAdjustBalances(
+      widget.debtTag,
+      accountProvider: accountProvider,
     );
+
+    if (!mounted) return;
+    if (!result.isSuccess) {
+      // Rien n'a été écrit : la dette est toujours là, on reste sur
+      // l'écran et on le dit au lieu d'un faux succès silencieux.
+      messenger.showAppToast(
+        result.isRateUnavailable
+            ? l10n.balanceRateUnavailable(
+                result.missingFrom ?? '?',
+                result.missingTo ?? '?',
+              )
+            : l10n.operationNotFound,
+        kind: AppToastKind.error,
+      );
+      return;
+    }
+    navigator.pop();
   }
 
   @override

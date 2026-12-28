@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../providers/security_provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/notification_service.dart';
+import '../widgets/app_feedback.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
@@ -223,31 +224,20 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
     Navigator.popUntil(context, (route) => route.isFirst);
   }
 
-  void _forgotPin() {
+  Future<void> _forgotPin() async {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.forgotPassword),
-        content: Text(l10n.lockForgotPinBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await _logoutAndReturnToLogin();
-            },
-            child: Text(
-              l10n.logout,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-        ],
-      ),
-    );
+    if (!await showAppConfirm(
+      context,
+      title: l10n.forgotPassword,
+      message: l10n.lockForgotPinBody,
+      confirmLabel: l10n.logout,
+      cancelLabel: l10n.cancel,
+      destructive: true,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    await _logoutAndReturnToLogin();
   }
 
   @override

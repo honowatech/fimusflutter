@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+
+import '../utils/app_theme.dart';
+import 'app_icons.dart';
+
+/// Ligne de liste maison (historiques, réglages) : pastille d'icône, titre,
+/// sous-titre optionnel et zone de droite libre (montant, interrupteur…).
+///
+/// Remplace `ListTile` : hauteur et marges fixées par les jetons, surbrillance
+/// au survol sur web, chevron automatique quand la ligne est cliquable et
+/// qu'aucun [trailing] n'est fourni.
+class AppListRow extends StatelessWidget {
+  final IconData? icon;
+
+  /// Couleur de l'icône et de sa pastille ; par défaut l'accent du thème.
+  final Color? iconColor;
+
+  /// Remplace la pastille d'icône (avatar, photo…).
+  final Widget? leading;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  /// Affiche le chevron quand la ligne est cliquable sans [trailing].
+  final bool showChevron;
+
+  /// Titre en rouge (suppression, déconnexion).
+  final bool destructive;
+
+  const AppListRow({
+    super.key,
+    this.icon,
+    this.iconColor,
+    this.leading,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.onLongPress,
+    this.showChevron = true,
+    this.destructive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final tint = destructive ? scheme.error : (iconColor ?? scheme.primary);
+
+    Widget? lead = leading;
+    if (lead == null && icon != null) {
+      lead = Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: Icon(icon, size: 20, color: tint),
+      );
+    }
+
+    Widget? trail = trailing;
+    if (trail == null && onTap != null && showChevron) {
+      trail = Icon(AppIcons.chevron, size: 20, color: scheme.onSurfaceVariant);
+    }
+
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          if (lead != null) ...[lead, const SizedBox(width: AppSpacing.md)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: destructive ? scheme.error : scheme.onSurface,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (trail != null) ...[const SizedBox(width: AppSpacing.md), trail],
+        ],
+      ),
+    );
+
+    if (onTap == null && onLongPress == null) return row;
+    return InkWell(onTap: onTap, onLongPress: onLongPress, child: row);
+  }
+}

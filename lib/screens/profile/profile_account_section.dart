@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/app_feedback.dart';
 import '../../widgets/settings_section_card.dart';
 import '../contacts_screen.dart';
 import '../login_screen.dart';
@@ -64,11 +65,7 @@ class ProfileAccountSection extends StatelessWidget {
                       Clipboard.setData(
                         ClipboardData(text: pseudo),
                       );
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(l10n.pseudoCopied),
-                        ),
-                      );
+                      showAppToast(context, l10n.pseudoCopied);
                     }
                   },
                 ),
@@ -114,24 +111,19 @@ class ProfileAccountSection extends StatelessWidget {
                           context,
                         );
                         if (context.mounted) {
-                          ScaffoldMessenger.of(
+                          showAppToast(
                             context,
-                          ).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                result.success
-                                    ? l10n.syncComplete(
-                                        result.pushed,
-                                        result.pulled,
-                                      )
-                                    : l10n.syncError(
-                                        result.error ?? '',
-                                      ),
-                              ),
-                              backgroundColor: result.success
-                                  ? Colors.green
-                                  : Colors.red,
-                            ),
+                            result.success
+                                ? l10n.syncComplete(
+                                    result.pushed,
+                                    result.pulled,
+                                  )
+                                : l10n.syncError(
+                                    result.error ?? '',
+                                  ),
+                            kind: result.success
+                                ? AppToastKind.success
+                                : AppToastKind.error,
                           );
                         }
                       },

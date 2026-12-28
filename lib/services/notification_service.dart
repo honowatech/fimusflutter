@@ -16,6 +16,7 @@ import 'alerts/local_alerts_hook.dart';
 import '../utils/api_client.dart';
 import '../utils/api_config.dart';
 import '../utils/notification_channels.dart';
+import '../widgets/app_feedback.dart';
 import 'auth_service.dart';
 import 'notification_intent_queue.dart';
 import 'notifications/inbox_repository.dart';
@@ -675,26 +676,20 @@ class NotificationService {
       if (actionId == 'scheduled_confirm') {
         final ok = await provider.confirmScheduledExpense(expenseId);
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              ok
-                  ? AppLocalizations.of(context)!.scheduledExpenseConfirmed
-                  : AppLocalizations.of(context)!.scheduledExpensesEmpty,
-            ),
-          ),
+        showAppToast(
+          context,
+          ok
+              ? AppLocalizations.of(context)!.scheduledExpenseConfirmed
+              : AppLocalizations.of(context)!.scheduledExpensesEmpty,
         );
       } else {
         final ok = await provider.cancelScheduledExpense(expenseId);
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              ok
-                  ? AppLocalizations.of(context)!.scheduledExpenseCancelled
-                  : AppLocalizations.of(context)!.scheduledExpensesEmpty,
-            ),
-          ),
+        showAppToast(
+          context,
+          ok
+              ? AppLocalizations.of(context)!.scheduledExpenseCancelled
+              : AppLocalizations.of(context)!.scheduledExpensesEmpty,
         );
       }
     } catch (e) {

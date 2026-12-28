@@ -4,6 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../models/ussd_history.dart';
 import '../providers/history_provider.dart';
 import '../services/ussd_service.dart';
+import '../widgets/app_feedback.dart';
 import 'package:uuid/uuid.dart';
 
 enum HistorySortType {
@@ -96,30 +97,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.delete_sweep),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: Text(l10n.clearHistoryConfirm),
-                  content: Text(l10n.irreversibleAction),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-                    TextButton(
-                      onPressed: () {
-                        historyProvider.clearHistory();
-                        setState(() {
-                          _selectedOperator = 'Tous';
-                        });
-                        Navigator.pop(ctx);
-                      },
-                      child: Text(
-                        l10n.clearLabel,
-                        style: TextStyle(color: Theme.of(context).colorScheme.error),
-                      ),
-                    ),
-                  ],
-                ),
-              );
+            onPressed: () async {
+              if (!await showAppConfirm(
+                context,
+                title: l10n.clearHistoryConfirm,
+                message: l10n.irreversibleAction,
+                confirmLabel: l10n.clearLabel,
+                cancelLabel: l10n.cancel,
+                destructive: true,
+              )) {
+                return;
+              }
+              if (!mounted) return;
+              historyProvider.clearHistory();
+              setState(() {
+                _selectedOperator = 'Tous';
+              });
             },
           )
         ],
@@ -176,26 +169,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ),
                         ),
                         confirmDismiss: (direction) async {
-                          return await showDialog<bool>(
-                            context: context,
-                            builder: (ctx) => AlertDialog(
-                              title: Text(l10n.deleteEntryConfirm),
-                              content: Text(l10n.deleteEntryWarning),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx, false),
-                                  child: Text(l10n.cancel),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx, true),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Theme.of(context).colorScheme.error,
-                                  ),
-                                  child: Text(l10n.delete),
-                                ),
-                              ],
-                            ),
-                          ) ?? false;
+                          return showAppConfirm(
+                            context,
+                            title: l10n.deleteEntryConfirm,
+                            message: l10n.deleteEntryWarning,
+                            confirmLabel: l10n.delete,
+                            cancelLabel: l10n.cancel,
+                            destructive: true,
+                          );
                         },
                         onDismissed: (_) {
                           historyProvider.removeHistoryEntry(entry.id);
@@ -205,27 +186,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           title: Text(entry.operationName, style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Text('${entry.providerName}\n${l10n.historyDate(_formatDate(entry.date))}\n${l10n.historyCode(entry.ussdCode)}'),
                           isThreeLine: true,
-                          onLongPress: () {
-                            showDialog(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: Text(l10n.deleteEntryConfirm),
-                                content: Text(l10n.deleteEntryWarning),
-                                actions: [
-                                  TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-                                  TextButton(
-                                    onPressed: () {
-                                      historyProvider.removeHistoryEntry(entry.id);
-                                      Navigator.pop(ctx);
-                                    },
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: Theme.of(context).colorScheme.error,
-                                    ),
-                                    child: Text(l10n.delete),
-                                  ),
-                                ],
-                              ),
-                            );
+                          onLongPress: () async {
+                            if (!await showAppConfirm(
+                              context,
+                              title: l10n.deleteEntryConfirm,
+                              message: l10n.deleteEntryWarning,
+                              confirmLabel: l10n.delete,
+                              cancelLabel: l10n.cancel,
+                              destructive: true,
+                            )) {
+                              return;
+                            }
+                            historyProvider.removeHistoryEntry(entry.id);
                           },
                           onTap: () async {
                             try {
@@ -235,12 +207,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       UssdExecution.copiedForManualDial &&
                                   context.mounted) {
                                 // Web : code copié, à composer soi-même.
-                                ScaffoldMessenger.of(context)
-                                    .showSnackBar(SnackBar(
-                                  content: Text(AppLocalizations.of(context)!
-                                      .ussdCopiedForManualDial(entry.ussdCode)),
+                                showAppToast(
+                                  context,
+                                  AppLocalizations.of(context)!
+                                      .ussdCopiedForManualDial(entry.ussdCode),
                                   duration: const Duration(seconds: 6),
-                                ));
+                                );
                               }
                               historyProvider.addHistoryEntry(UssdHistory(
                                 id: const Uuid().v4(),
@@ -251,9 +223,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               ));
                             } catch (e) {
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(e.toString())),
-                                );
+                                showAppToast(context, e.toString());
                               }
                             }
                           },

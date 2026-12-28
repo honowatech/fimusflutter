@@ -4,6 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../models/account_type.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../utils/account_type_ui.dart';
+import '../../../widgets/app_feedback.dart';
 
 /// Feuille de sélection du nouveau profil d'utilisation (changement unique
 /// et définitif).
@@ -224,16 +225,14 @@ void showProfileChangeConfirmation(
                             await profileProvider.changeProfileType(targetType);
                         if (ctx.mounted) Navigator.pop(ctx);
                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                success
-                                    ? '✅ ${l10n.profileChangeSuccess}'
-                                    : '❌ ${l10n.profileChangeError}',
-                              ),
-                              backgroundColor:
-                                  success ? Colors.green : Colors.red,
-                            ),
+                          showAppToast(
+                            context,
+                            success
+                                ? l10n.profileChangeSuccess
+                                : l10n.profileChangeError,
+                            kind: success
+                                ? AppToastKind.success
+                                : AppToastKind.error,
                           );
                         }
                       },

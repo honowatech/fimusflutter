@@ -17,6 +17,7 @@ import '../providers/history_provider.dart';
 import '../models/ussd_history.dart';
 import '../utils/translation_helper.dart';
 import '../utils/app_theme.dart';
+import '../widgets/app_feedback.dart';
 
 class UssdScreen extends StatefulWidget {
   static final GlobalKey<UssdScreenState> globalKey =
@@ -407,35 +408,21 @@ class UssdScreenState extends State<UssdScreen> {
     );
   }
 
-  void _confirmDeleteOperator(
+  Future<void> _confirmDeleteOperator(
     BuildContext context,
     UssdProvider provider,
     TelecomOperator operator,
-  ) {
+  ) async {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteOperator),
-        content: Text(l10n.deleteOperatorConfirm(operator.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              provider.deleteOperator(operator.id);
-              Navigator.pop(ctx);
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+    final confirmed = await showAppConfirm(
+      context,
+      title: l10n.deleteOperator,
+      message: l10n.deleteOperatorConfirm(operator.name),
+      confirmLabel: l10n.delete,
+      destructive: true,
     );
+    if (!confirmed) return;
+    provider.deleteOperator(operator.id);
   }
 
   void _showAddOperatorDialog(BuildContext context, UssdProvider provider) {
@@ -626,37 +613,21 @@ class UssdProviderList extends StatelessWidget {
     );
   }
 
-  void _confirmDeleteOperation(
+  Future<void> _confirmDeleteOperation(
     BuildContext context,
     UssdProvider provider,
     UssdOperation op,
-  ) {
+  ) async {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteOperation),
-        content: Text(
-          l10n.deleteOperationConfirm(l10n.translateUssdAction(op.name)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              provider.deleteOperation(op.id);
-              Navigator.pop(ctx);
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+    final confirmed = await showAppConfirm(
+      context,
+      title: l10n.deleteOperation,
+      message: l10n.deleteOperationConfirm(l10n.translateUssdAction(op.name)),
+      confirmLabel: l10n.delete,
+      destructive: true,
     );
+    if (!confirmed) return;
+    provider.deleteOperation(op.id);
   }
 
   int _getAgentOpWeight(UssdOperation op) {
@@ -851,11 +822,12 @@ class UssdProviderList extends StatelessWidget {
                     if (execution == UssdExecution.copiedForManualDial &&
                         context.mounted) {
                       // Web : code copié, à composer soi-même.
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text(AppLocalizations.of(context)!
-                            .ussdCopiedForManualDial(op.activeTemplate)),
+                      showAppToast(
+                        context,
+                        AppLocalizations.of(context)!
+                            .ussdCopiedForManualDial(op.activeTemplate),
                         duration: const Duration(seconds: 6),
-                      ));
+                      );
                     }
                     if (!context.mounted) return;
 
@@ -877,9 +849,7 @@ class UssdProviderList extends StatelessWidget {
                     );
                   } catch (e) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(e.toString())));
+                      showAppToast(context, e.toString());
                     }
                   }
                 } else {

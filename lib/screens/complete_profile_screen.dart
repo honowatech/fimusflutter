@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../services/auth_service.dart';
+import '../widgets/app_feedback.dart';
 
 class CompleteProfileScreen extends StatefulWidget {
   const CompleteProfileScreen({super.key});
@@ -358,11 +359,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                               );
                             } catch (e) {
                               if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(e.toString()),
-                                    backgroundColor: theme.colorScheme.error,
-                                  ),
+                                showAppToast(
+                                  context,
+                                  e.toString(),
+                                  kind: AppToastKind.error,
                                 );
                               }
                             } finally {

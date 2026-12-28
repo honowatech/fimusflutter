@@ -15,6 +15,7 @@ import '../services/alerts/local_alerts_hook.dart';
 import '../services/notification_permission_service.dart';
 import '../services/notifications/notification_texts.dart';
 import '../utils/category_normalizer.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/notification_preferences_card.dart';
 import '../widgets/settings_section_card.dart';
 
@@ -103,25 +104,15 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       return;
     }
 
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.notificationPermissionRationaleTitle),
-        content: Text(l10n.notificationPermissionRationaleBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.notificationPermissionRationaleDismiss),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.notificationPermissionRationaleConfirm),
-          ),
-        ],
-      ),
+    final accepted = await showAppConfirm(
+      context,
+      title: l10n.notificationPermissionRationaleTitle,
+      message: l10n.notificationPermissionRationaleBody,
+      confirmLabel: l10n.notificationPermissionRationaleConfirm,
+      cancelLabel: l10n.notificationPermissionRationaleDismiss,
     );
 
-    if (accepted != true || !mounted) return;
+    if (!accepted || !mounted) return;
 
     final granted = await service.requestPermission();
     if (!mounted || granted) return;
@@ -129,18 +120,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     // Le système n'a pas (re)présenté la boîte de dialogue : seul un passage
     // par les réglages débloque la situation.
     if (service.isPermanentlyDenied) {
-      final messenger = ScaffoldMessenger.of(context);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(l10n.notificationPermissionSettingsHint),
-            action: SnackBarAction(
-              label: l10n.notificationPermissionOpenSettings,
-              onPressed: service.openSettings,
-            ),
-          ),
-        );
+      showAppToast(
+        context,
+        l10n.notificationPermissionSettingsHint,
+        actionLabel: l10n.notificationPermissionOpenSettings,
+        onAction: service.openSettings,
+      );
     }
   }
 
@@ -266,11 +251,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       update(NotificationPreferences.formatTime(picked)),
     );
     if (success || !mounted) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(l10n.notificationPreferencesSaveError)),
-      );
+    messenger.showAppToast(l10n.notificationPreferencesSaveError);
   }
 
   /// Envoie des préférences modifiées et signale l'échec. Renvoie `true` si le
@@ -283,11 +264,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     final messenger = ScaffoldMessenger.of(context);
     final success = await provider.updatePreferences(next);
     if (success || !mounted) return success;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(l10n.notificationPreferencesSaveError)),
-      );
+    messenger.showAppToast(l10n.notificationPreferencesSaveError);
     return false;
   }
 
@@ -607,9 +584,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     final messenger = ScaffoldMessenger.of(context);
     await provider.resetEmissionState();
     if (!mounted) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.alertResetStateDone)));
+    messenger.showAppToast(l10n.alertResetStateDone);
   }
 
   /// Carte « Alertes personnalisées ».

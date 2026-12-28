@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
-import '../utils/app_theme.dart';
 import 'package:provider/provider.dart';
 import '../models/staff_member.dart';
 import '../providers/staff_provider.dart';
 import '../providers/profile_provider.dart';
+import '../widgets/app_feedback.dart';
 
 class AddStaffScreen extends StatefulWidget {
   final StaffMember? memberToEdit;
@@ -85,11 +85,10 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isEditing ? l10n.staffUpdated : l10n.staffAdded),
-            backgroundColor: Theme.of(context).colorScheme.success,
-          ),
+        showAppToast(
+          context,
+          isEditing ? l10n.staffUpdated : l10n.staffAdded,
+          kind: AppToastKind.success,
         );
         Navigator.pop(context);
       }
@@ -97,12 +96,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
       // Détail technique gardé dans les logs, message générique à l'écran.
       debugPrint('AddStaffScreen._saveStaffMember a échoué : $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.genericErrorRetry),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+        showAppToast(context, l10n.genericErrorRetry, kind: AppToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

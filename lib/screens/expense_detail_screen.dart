@@ -12,6 +12,7 @@ import '../utils/translation_helper.dart';
 import 'add_expense_screen.dart';
 import 'add_scheduled_expense_screen.dart';
 import '../utils/app_theme.dart';
+import '../widgets/app_feedback.dart';
 
 /// Détail complet d'une opération (dépense, revenu, dette ou opération
 /// programmée). Accessible par un clic sur une ligne de l'historique.
@@ -135,27 +136,15 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
     final expenseProvider = Provider.of<ExpenseProvider>(context, listen: false);
     final accountProvider = Provider.of<AccountProvider>(context, listen: false);
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteEntryConfirm),
-        content: Text(l10n.deleteEntryWarning),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+    final confirmed = await showAppConfirm(
+      context,
+      title: l10n.deleteEntryConfirm,
+      message: l10n.deleteEntryWarning,
+      confirmLabel: l10n.delete,
+      cancelLabel: l10n.cancel,
+      destructive: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
 
     // Une opération programmée n'a jamais été imputée : rien à rendre au solde.
     if (_expense.scheduleStatus == 'scheduled') {
@@ -173,17 +162,13 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
     if (!mounted) return;
     // Refus : la ligne est toujours là, on reste sur le détail.
     if (!result.isSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            result.isRateUnavailable
-                ? l10n.balanceRateUnavailable(
-                    result.missingFrom ?? '?', result.missingTo ?? '?')
-                : l10n.operationNotFound,
-          ),
-          backgroundColor: Theme.of(context).colorScheme.error,
-          behavior: SnackBarBehavior.floating,
-        ),
+      showAppToast(
+        context,
+        result.isRateUnavailable
+            ? l10n.balanceRateUnavailable(
+                result.missingFrom ?? '?', result.missingTo ?? '?')
+            : l10n.operationNotFound,
+        kind: AppToastKind.error,
       );
       return;
     }

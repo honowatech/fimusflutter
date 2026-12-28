@@ -18,6 +18,7 @@ import '../utils/ussd_formatter.dart';
 import '../providers/expense_provider.dart';
 import '../providers/account_provider.dart';
 import '../models/expense.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/category_form_field.dart';
 import '../providers/auth_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -291,11 +292,11 @@ class _OperationScreenState extends State<OperationScreen> {
         if (execution == UssdExecution.copiedForManualDial && mounted) {
           // Web : le code n'a pas été composé, l'utilisateur doit le faire
           // lui-même ; il est déjà dans le presse-papiers.
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(AppLocalizations.of(context)!
-                .ussdCopiedForManualDial(builtCode)),
+          showAppToast(
+            context,
+            AppLocalizations.of(context)!.ussdCopiedForManualDial(builtCode),
             duration: const Duration(seconds: 6),
-          ));
+          );
         }
 
         // Ajout à l'historique avec le code final réel exécuté
@@ -361,26 +362,20 @@ class _OperationScreenState extends State<OperationScreen> {
               // enregistrée, sans quoi il croirait sa trésorerie à jour.
               if (!result.isSuccess && mounted) {
                 final l10n = AppLocalizations.of(context)!;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      result.isRateUnavailable
-                          ? l10n.balanceRateUnavailable(
-                              result.missingFrom ?? '?', result.missingTo ?? '?')
-                          : l10n.operationNotFound,
-                    ),
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                    behavior: SnackBarBehavior.floating,
-                  ),
+                showAppToast(
+                  context,
+                  result.isRateUnavailable
+                      ? l10n.balanceRateUnavailable(
+                          result.missingFrom ?? '?', result.missingTo ?? '?')
+                      : l10n.operationNotFound,
+                  kind: AppToastKind.error,
                 );
               }
           }
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.toString())),
-          );
+          showAppToast(context, e.toString());
         }
       }
     }

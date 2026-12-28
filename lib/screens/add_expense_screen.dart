@@ -8,6 +8,8 @@ import '../providers/auth_provider.dart';
 import '../utils/currency_converter.dart';
 import '../utils/formatters.dart';
 import '../models/expense.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_pickers.dart';
 import '../widgets/category_form_field.dart';
 import 'package:uuid/uuid.dart';
 import 'expense_screen.dart';
@@ -89,13 +91,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         ? l10n.balanceRateUnavailable(
             result.missingFrom ?? '?', result.missingTo ?? '?')
         : l10n.operationNotFound;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Theme.of(context).colorScheme.error,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    showAppToast(context, message, kind: AppToastKind.error);
   }
 
   Future<void> _save() async {
@@ -167,8 +163,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   }
 
   Future<void> _pickDate() async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
+    final DateTime? picked = await showAppDatePicker(
+      context,
       initialDate: _selectedDate,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),

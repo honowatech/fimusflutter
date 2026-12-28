@@ -7,6 +7,7 @@ import '../providers/account_provider.dart';
 import '../providers/contact_provider.dart';
 import '../utils/app_theme.dart';
 import 'add_contact_bottom_sheet.dart';
+import 'app_feedback.dart';
 
 /// Dialogue de partage d'un compte (propriétaire) / de consultation de ses
 /// membres (invité).
@@ -40,12 +41,6 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
           final adminBadgeText = scheme.tone(
             light: const Color(0xFF795548), // Colors.brown
             dark: scheme.onWarningContainer,
-          );
-          // Fond du SnackBar de succès : vert d'origine en clair ; en sombre le
-          // texte du SnackBar est foncé, il faut donc un vert clair.
-          final successSnackBackground = scheme.tone(
-            light: const Color(0xFF43A047), // Colors.green.shade600
-            dark: scheme.success,
           );
 
           return AlertDialog(
@@ -202,14 +197,10 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
                                         .shareAccountWithMultiple(account.id, selectedContactIdsToInvite);
                                     if (dialogContext.mounted) {
                                       Navigator.pop(dialogContext); // Hide loader
-                                      ScaffoldMessenger.of(dialogContext).showSnackBar(
-                                        SnackBar(
-                                          content: Text(l10n.accountSharedSuccessMultiple),
-                                          backgroundColor: successSnackBackground,
-                                          behavior: SnackBarBehavior.floating,
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                          margin: const EdgeInsets.all(16),
-                                        ),
+                                      showAppToast(
+                                        dialogContext,
+                                        l10n.accountSharedSuccessMultiple,
+                                        kind: AppToastKind.success,
                                       );
                                       selectedContactIdsToInvite.clear();
                                       setDialogState(() {}); // Refresh members list
@@ -217,14 +208,10 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
                                   } catch (e) {
                                     if (dialogContext.mounted) {
                                       Navigator.pop(dialogContext); // Hide loader
-                                      ScaffoldMessenger.of(dialogContext).showSnackBar(
-                                        SnackBar(
-                                          content: Text(e.toString().replaceAll('Exception: ', '')),
-                                          backgroundColor: scheme.warning,
-                                          behavior: SnackBarBehavior.floating,
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                          margin: const EdgeInsets.all(16),
-                                        ),
+                                      showAppToast(
+                                        dialogContext,
+                                        e.toString().replaceAll('Exception: ', ''),
+                                        kind: AppToastKind.warning,
                                       );
                                     }
                                   }

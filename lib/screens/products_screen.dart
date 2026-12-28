@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../providers/product_provider.dart';
 import '../providers/profile_provider.dart';
 import '../utils/formatters.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/product_photo.dart';
 import 'add_product_screen.dart';
 
@@ -34,41 +35,23 @@ class ProductsScreenState extends State<ProductsScreen> {
     super.dispose();
   }
 
-  void _confirmDeleteProduct(Product product) {
+  Future<void> _confirmDeleteProduct(Product product) async {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(l10n.deleteProductTitle),
-        content: Text(l10n.deleteProductConfirm(product.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await context.read<ProductProvider>().deleteProduct(product.id);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.productDeleted(product.name)),
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                  ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+    final confirmed = await showAppConfirm(
+      context,
+      title: l10n.deleteProductTitle,
+      message: l10n.deleteProductConfirm(product.name),
+      confirmLabel: l10n.delete,
+      destructive: true,
     );
+    if (!confirmed || !mounted) return;
+    await context.read<ProductProvider>().deleteProduct(product.id);
+    if (mounted) {
+      showAppToast(
+        context,
+        l10n.productDeleted(product.name),
+      );
+    }
   }
 
   @override

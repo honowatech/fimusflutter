@@ -14,6 +14,7 @@ import '../utils/currency_converter.dart';
 import '../utils/formatters.dart';
 import '../utils/translation_helper.dart';
 import '../widgets/add_account_bottom_sheet.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/share_account_dialog.dart';
 import 'add_expense_screen.dart';
 import 'expense_detail_screen.dart';
@@ -365,25 +366,20 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
             ),
             IconButton(
               icon: const Icon(Icons.delete),
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: Text(l10n.deleteAccountConfirm),
-                    content: Text(l10n.irreversibleAction),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-                      TextButton(
-                        onPressed: () {
-                          accountProvider.deleteAccount(account.id);
-                          Navigator.pop(ctx);
-                          Navigator.pop(context);
-                        },
-                        child: Text(l10n.delete, style: TextStyle(color: scheme.error)),
-                      ),
-                    ],
-                  ),
-                );
+              onPressed: () async {
+                if (!await showAppConfirm(
+                  context,
+                  title: l10n.deleteAccountConfirm,
+                  message: l10n.irreversibleAction,
+                  confirmLabel: l10n.delete,
+                  cancelLabel: l10n.cancel,
+                  destructive: true,
+                )) {
+                  return;
+                }
+                if (!context.mounted) return;
+                accountProvider.deleteAccount(account.id);
+                Navigator.pop(context);
               },
               tooltip: l10n.tooltipDeleteAccount,
             ),
@@ -703,54 +699,40 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
     );
   }
 
-  void _confirmDeleteExpense(BuildContext context, Expense transaction) {
+  Future<void> _confirmDeleteExpense(BuildContext context, Expense transaction) async {
     final l10n = AppLocalizations.of(context)!;
     final expenseProvider = Provider.of<ExpenseProvider>(context, listen: false);
     final accountProvider = Provider.of<AccountProvider>(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
 
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteEntryConfirm),
-        content: Text(l10n.deleteEntryWarning),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              Navigator.pop(ctx);
-              // Suppression et réajustement du solde en une écriture, dans la
-              // devise de l'opération : le provider refuse tout si le taux
-              // manque plutôt que d'écrire un solde faux.
-              final result = await expenseProvider.deleteExpenseAndAdjustBalance(
-                transaction,
-                accountProvider: accountProvider,
-              );
-              if (!mounted || result.isSuccess) return;
-              // Refus : rien n'a été supprimé, l'opération est toujours dans
-              // la liste — on l'annonce au lieu de laisser croire au succès.
-              messenger.showSnackBar(
-                SnackBar(
-                  content: Text(
-                    result.isRateUnavailable
-                        ? l10n.balanceRateUnavailable(
-                            result.missingFrom ?? '?',
-                            result.missingTo ?? '?',
-                          )
-                        : l10n.operationNotFound,
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+    if (!await showAppConfirm(
+      context,
+      title: l10n.deleteEntryConfirm,
+      message: l10n.deleteEntryWarning,
+      confirmLabel: l10n.delete,
+      cancelLabel: l10n.cancel,
+      destructive: true,
+    )) {
+      return;
+    }
+    // Suppression et réajustement du solde en une écriture, dans la
+    // devise de l'opération : le provider refuse tout si le taux
+    // manque plutôt que d'écrire un solde faux.
+    final result = await expenseProvider.deleteExpenseAndAdjustBalance(
+      transaction,
+      accountProvider: accountProvider,
+    );
+    if (!mounted || result.isSuccess) return;
+    // Refus : rien n'a été supprimé, l'opération est toujours dans
+    // la liste — on l'annonce au lieu de laisser croire au succès.
+    messenger.showAppToast(
+      result.isRateUnavailable
+          ? l10n.balanceRateUnavailable(
+              result.missingFrom ?? '?',
+              result.missingTo ?? '?',
+            )
+          : l10n.operationNotFound,
+      kind: AppToastKind.error,
     );
   }
 

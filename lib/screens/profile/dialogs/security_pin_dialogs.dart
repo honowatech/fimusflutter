@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/security_provider.dart';
+import '../../../widgets/app_feedback.dart';
 
 /// Indicateur de progression affiché à la place du libellé d'un bouton
 /// pendant le traitement (le hachage PBKDF2 du code PIN prend quelques
@@ -91,11 +92,7 @@ void showSetPinDialog(BuildContext context) {
                         );
                         if (ctx.mounted) Navigator.pop(ctx);
                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.pinLockActivated),
-                            ),
-                          );
+                          showAppToast(context, l10n.pinLockActivated);
                         }
                       }
                     },
@@ -168,18 +165,15 @@ void showDisablePinDialog(BuildContext context) {
                         if (success) {
                           if (ctx.mounted) Navigator.pop(ctx);
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l10n.pinLockDisabled)),
-                            );
+                            showAppToast(context, l10n.pinLockDisabled);
                           }
                         } else {
                           if (ctx.mounted) {
                             setModalState(() => isLoading = false);
-                            ScaffoldMessenger.of(ctx).showSnackBar(
-                              SnackBar(
-                                content: Text(l10n.incorrectPinCode),
-                                backgroundColor: Colors.red,
-                              ),
+                            showAppToast(
+                              ctx,
+                              l10n.incorrectPinCode,
+                              kind: AppToastKind.error,
                             );
                           }
                         }
@@ -299,20 +293,15 @@ void showChangePinDialog(BuildContext context) {
                         if (success) {
                           if (ctx.mounted) Navigator.pop(ctx);
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(l10n.pinCodeChangedSuccess),
-                              ),
-                            );
+                            showAppToast(context, l10n.pinCodeChangedSuccess);
                           }
                         } else {
                           if (ctx.mounted) {
                             setModalState(() => isLoading = false);
-                            ScaffoldMessenger.of(ctx).showSnackBar(
-                              SnackBar(
-                                content: Text(l10n.incorrectCurrentPinCode),
-                                backgroundColor: Colors.red,
-                              ),
+                            showAppToast(
+                              ctx,
+                              l10n.incorrectCurrentPinCode,
+                              kind: AppToastKind.error,
                             );
                           }
                         }
