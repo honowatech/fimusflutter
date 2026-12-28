@@ -1,0 +1,10 @@
+Fimus has a new look:
+• a new, cleaner interface in light and dark mode;
+• redesigned navigation, with the "Add" button always at hand;
+• clearer messages, confirmations and date picker.
+
+Fixes:
+• transactions keep their account after syncing;
+• product currency is preserved;
+• all four profile types are offered at sign-up;
+• you are asked to confirm before deleting a category.
