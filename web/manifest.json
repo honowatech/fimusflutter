@@ -3,7 +3,7 @@
     "short_name": "FIMUS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#ffffff",
+    "background_color": "#F6F7F8",
     "theme_color": "#07929C",
     "description": "Suivi des comptes Mobile Money, dépenses, dettes et contacts.",
     "orientation": "portrait-primary",
