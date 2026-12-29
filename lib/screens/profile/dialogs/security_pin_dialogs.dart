@@ -5,6 +5,7 @@ import '../../../providers/security_provider.dart';
 import '../../../utils/app_theme.dart';
 import '../../../widgets/app_feedback.dart';
 import '../../../widgets/app_icons.dart';
+import '../../../widgets/submit_on_enter.dart';
 
 /// Indicateur de progression affiché à la place du libellé d'un bouton
 /// pendant le traitement (le hachage PBKDF2 du code PIN prend quelques
@@ -31,7 +32,8 @@ void showSetPinDialog(BuildContext context) {
     builder: (ctx) {
       bool isLoading = false;
       return StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
+        builder: (ctx, setModalState) => SubmitDialogOnEnter(
+        child: AlertDialog(
           title: Text(l10n.enableLock),
           content: Form(
             key: formKey,
@@ -102,6 +104,7 @@ void showSetPinDialog(BuildContext context) {
             ),
           ],
         ),
+      ),
       );
     },
   );
@@ -122,7 +125,8 @@ void showDisablePinDialog(BuildContext context) {
     builder: (ctx) {
       bool isLoading = false;
       return StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
+        builder: (ctx, setModalState) => SubmitDialogOnEnter(
+        child: AlertDialog(
           title: Text(l10n.disableLock),
           content: Form(
             key: formKey,
@@ -192,6 +196,7 @@ void showDisablePinDialog(BuildContext context) {
             ),
           ],
         ),
+      ),
       );
     },
   );
@@ -215,7 +220,8 @@ void showChangePinDialog(BuildContext context) {
     builder: (ctx) {
       bool isLoading = false;
       return StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
+        builder: (ctx, setModalState) => SubmitDialogOnEnter(
+        child: AlertDialog(
           title: Text(l10n.changePinCode),
           content: Form(
             key: formKey,
@@ -315,6 +321,7 @@ void showChangePinDialog(BuildContext context) {
             ),
           ],
         ),
+      ),
       );
     },
   );

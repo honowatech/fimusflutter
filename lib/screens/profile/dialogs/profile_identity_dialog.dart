@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../utils/app_theme.dart';
+import '../../../widgets/submit_on_enter.dart';
 
 /// Dialogue d'édition de l'identité affichée dans l'en-tête du profil
 /// (prénom / nom). Extrait tel quel de `profile_screen.dart`.
@@ -17,7 +18,8 @@ void showEditNameDialog(BuildContext context) {
 
   showDialog(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => SubmitDialogOnEnter(
+        child: AlertDialog(
       title: Text(l10n.editProfileInfo),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -54,5 +56,6 @@ void showEditNameDialog(BuildContext context) {
         ),
       ],
     ),
+      ),
   );
 }
