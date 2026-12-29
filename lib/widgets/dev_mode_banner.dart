@@ -27,31 +27,38 @@ class DevModeBanner extends StatelessWidget {
         return Container(
           width: double.infinity,
           color: bannerBackground,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                AppIcons.experimental,
-                color: Colors.white,
-                size: 16,
+          // La couleur du bandeau couvre aussi la barre de statut : sans cela
+          // la zone restait noire, avec des icônes système illisibles.
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Flexible(
-                child: Text(
-                  'PRÉPROD : ${appConfig.environment.host} (${appConfig.activeDatabaseName})',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    AppIcons.experimental,
+                    color: Colors.white,
+                    size: 16,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Text(
+                      'PRÉPROD : ${appConfig.environment.host} (${appConfig.activeDatabaseName})',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
