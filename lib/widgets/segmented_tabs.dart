@@ -146,14 +146,20 @@ class _Segment extends StatelessWidget {
                   ? Border.all(color: scheme.outlineVariant)
                   : null,
             ),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontSize: 14,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? selectedForeground : scheme.onSurfaceVariant,
+            // Le segment a une hauteur fixe : le libellé suit la taille de
+            // police système jusqu'à ×1,3, au-delà il sortirait de la piste.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontSize: 14,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color:
+                      selected ? selectedForeground : scheme.onSurfaceVariant,
+                ),
               ),
             ),
           ),
