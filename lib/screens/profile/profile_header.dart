@@ -140,6 +140,8 @@ class ProfileSliverTabBarDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(ProfileSliverTabBarDelegate oldDelegate) {
-    return false;
+    // Le bandeau porte les couleurs du thème et les libellés traduits : sans
+    // reconstruction, il gardait l'ancien fond après un changement de thème.
+    return oldDelegate.tabBar != tabBar;
   }
 }

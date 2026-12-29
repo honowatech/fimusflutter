@@ -288,8 +288,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
     final accountColor = _parseAccountColor(account.color, context);
     // `accountColor` est la teinte choisie par l'utilisateur : identique en
     // clair et en sombre, aucun jeton `on*` du ColorScheme ne s'y applique. Le
-    // blanc reste donc le bon contenu dans les deux thèmes.
-    const onAccountColor = Colors.white;
+    // contenu posé dessus est donc blanc ou sombre selon sa luminosité (la
+    // teinte par défaut, `primaryContainer`, est pâle en thème clair).
+    final onAccountColor =
+        ThemeData.estimateBrightnessForColor(accountColor) == Brightness.dark
+            ? Colors.white
+            : const Color(0xFF14181B);
     // Le solde reprend la couleur du compte tant qu'elle contraste avec le
     // fond ; sinon on retombe sur le contenu neutre du thème (teinte trop
     // claire en clair, trop foncée en sombre : cas de la valeur par défaut
