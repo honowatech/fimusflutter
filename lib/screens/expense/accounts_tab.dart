@@ -13,7 +13,8 @@ import '../../widgets/app_feedback.dart';
 import '../../providers/expense_provider.dart';
 import '../account_detail_screen.dart';
 import '../../widgets/share_account_dialog.dart';
-import 'currency_display.dart';
+import 'currency_display.dart';
+import '../../widgets/app_icons.dart';
 
 /// Convertit la couleur stockée en base (`#RRGGBB`, `0xAARRGGBB`…) en [Color].
 Color parseAccountColor(String? colorStr, BuildContext context) {
@@ -133,7 +134,7 @@ class ExpenseAccountsTab extends StatelessWidget {
                           padding: const EdgeInsets.all(6),
                           constraints: const BoxConstraints(),
                           icon: Icon(
-                            Icons.share,
+                            AppIcons.share,
                             color: Theme.of(context).colorScheme.success,
                           ),
                           onPressed: () => showShareAccountDialog(context, account, true),
@@ -147,7 +148,7 @@ class ExpenseAccountsTab extends StatelessWidget {
                           // reste lisible sur surface sombre (le brand `primary`
                           // dépend de la couleur choisie par l'utilisateur).
                           icon: Icon(
-                            Icons.edit,
+                            AppIcons.edit,
                             color: Theme.of(context).colorScheme.info,
                           ),
                           onPressed: () => AddAccountBottomSheet.show(context, existingAccount: account),
@@ -157,7 +158,7 @@ class ExpenseAccountsTab extends StatelessWidget {
                           padding: const EdgeInsets.all(6),
                           constraints: const BoxConstraints(),
                           icon: Icon(
-                            Icons.delete,
+                            AppIcons.delete,
                             color: Theme.of(context).colorScheme.error,
                           ),
                           onPressed: () async {
@@ -180,7 +181,7 @@ class ExpenseAccountsTab extends StatelessWidget {
                           padding: const EdgeInsets.all(6),
                           constraints: const BoxConstraints(),
                           icon: Icon(
-                            Icons.group,
+                            AppIcons.people,
                             color: Theme.of(context).colorScheme.success,
                           ),
                           onPressed: () => showShareAccountDialog(context, account, false),

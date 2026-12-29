@@ -14,6 +14,7 @@ import 'password_reset_screen.dart';
 import 'register_screen.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/google_web_sign_in_button.dart';
+import '../widgets/app_icons.dart';
 
 class LoginScreen extends StatefulWidget {
   /// Mode « Ajouter un compte » (multicompte) : ouvert depuis le profil
@@ -250,7 +251,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: pseudoController,
                       decoration: InputDecoration(
                         labelText: l10n.username,
-                        prefixIcon: const Icon(Icons.alternate_email),
+                        prefixIcon: const Icon(AppIcons.at),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -333,7 +334,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Column(
                                 children: [
                                   Icon(
-                                    Icons.person_rounded,
+                                    AppIcons.profileSelected,
                                     color: selectedType == 'particulier'
                                         ? theme.colorScheme.primary
                                         : theme.colorScheme.onSurfaceVariant,
@@ -381,7 +382,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Column(
                                 children: [
                                   Icon(
-                                    Icons.business_rounded,
+                                    AppIcons.business,
                                     color: selectedType == 'professionnel'
                                         ? theme.colorScheme.primary
                                         : theme.colorScheme.onSurfaceVariant,
@@ -426,7 +427,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             valueBuilder: (country) => country['id'] as int,
                             hint: l10n.selectCountry,
                             decoration: const InputDecoration(
-                              prefixIcon: Icon(Icons.flag_outlined),
+                              prefixIcon: Icon(AppIcons.flag),
                             ),
                             onChanged: (v) {
                               setModalState(() => selectedCountryId = v);
@@ -774,7 +775,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: IconButton(
-                        icon: const Icon(Icons.arrow_back),
+                        icon: const Icon(AppIcons.back),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ),
@@ -800,7 +801,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
                       labelText: l10n.emailOrUsername,
-                      prefixIcon: Icon(Icons.person_outline),
+                      prefixIcon: Icon(AppIcons.profile),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -809,10 +810,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       labelText: l10n.password,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          _obscurePassword ? AppIcons.hidden : AppIcons.visible,
                         ),
                         onPressed: () {
                           setState(() => _obscurePassword = !_obscurePassword);

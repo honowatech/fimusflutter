@@ -10,6 +10,7 @@ import '../utils/translation_helper.dart';
 import '../widgets/app_feedback.dart';
 import '../models/expense.dart';
 import 'add_scheduled_expense_screen.dart';
+import '../widgets/app_icons.dart';
 
 /// Écran ouvert au tap sur la notification d'échéance d'une dépense programmée.
 /// Permet de Confirmer (→ dépense réelle), Modifier (→ formulaire pré-rempli)
@@ -110,7 +111,7 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.event_busy,
+                    AppIcons.eventBusy,
                     size: 56,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -145,7 +146,7 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
             radius: 36,
             backgroundColor: Theme.of(context).colorScheme.warningContainer,
             child: Icon(
-              Icons.schedule,
+              AppIcons.schedule,
               size: 40,
               color: Theme.of(context).colorScheme.onWarningContainer,
             ),
@@ -168,18 +169,18 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
           ),
           const SizedBox(height: 24),
           _buildDetailTile(
-            icon: Icons.label_outline,
+            icon: AppIcons.label,
             label: l10n.category,
             value: l10n.translateCategory(expense.category),
           ),
           if (account != null)
             _buildDetailTile(
-              icon: Icons.account_balance_wallet_outlined,
+              icon: AppIcons.expenses,
               label: l10n.linkedAccountOptional,
               value: account.name.isNotEmpty ? account.name : l10n.untitled,
             ),
           _buildDetailTile(
-            icon: Icons.event,
+            icon: AppIcons.event,
             label: l10n.dateAndTime,
             value: '${_formatDate(reminderAt)} à ${_formatTime(reminderAt)}',
           ),
@@ -196,7 +197,7 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
             child: Row(
               children: [
                 Icon(
-                  Icons.timer_outlined,
+                  AppIcons.timer,
                   color: Theme.of(context).colorScheme.onWarningContainer,
                 ),
                 const SizedBox(width: 12),
@@ -224,7 +225,7 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            icon: const Icon(Icons.check_circle_outline),
+            icon: const Icon(AppIcons.success),
             label: Text(l10n.confirmExpense, style: const TextStyle(fontSize: 17)),
           ),
           const SizedBox(height: 12),
@@ -234,7 +235,7 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(AppIcons.edit),
             label: Text(l10n.modify, style: const TextStyle(fontSize: 17)),
           ),
           const SizedBox(height: 12),
@@ -244,7 +245,7 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
               padding: const EdgeInsets.symmetric(vertical: 16),
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            icon: const Icon(Icons.close),
+            icon: const Icon(AppIcons.close),
             label: Text(l10n.cancelScheduledExpense, style: const TextStyle(fontSize: 17)),
           ),
         ],

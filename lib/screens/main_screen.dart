@@ -19,6 +19,7 @@ import '../utils/app_theme.dart';
 import 'notifications_screen.dart';
 import 'products_screen.dart';
 import 'staff_screen.dart';
+import '../widgets/app_icons.dart';
 
 class MainScreen extends StatefulWidget {
   static final GlobalKey<MainScreenState> globalKey = GlobalKey<MainScreenState>();
@@ -131,18 +132,18 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     if (profile.hasProducts) {
       specializedPage = ProductsScreen(key: ProductsScreen.globalKey);
       specializedLabel = l10n.navProducts;
-      specializedIcon = Icons.storefront_outlined;
-      specializedSelectedIcon = Icons.storefront_rounded;
+      specializedIcon = AppIcons.products;
+      specializedSelectedIcon = AppIcons.productsSelected;
     } else if (profile.hasStaff) {
       specializedPage = StaffScreen(key: StaffScreen.globalKey);
       specializedLabel = l10n.navStaff;
-      specializedIcon = Icons.badge_outlined;
-      specializedSelectedIcon = Icons.badge_rounded;
+      specializedIcon = AppIcons.badge;
+      specializedSelectedIcon = AppIcons.badge;
     } else {
       specializedPage = UssdScreen(key: UssdScreen.globalKey);
       specializedLabel = l10n.ussdMenu;
-      specializedIcon = Icons.dialpad_rounded;
-      specializedSelectedIcon = Icons.dialpad_rounded;
+      specializedIcon = AppIcons.ussd;
+      specializedSelectedIcon = AppIcons.ussd;
     }
 
     final List<Widget> pages = [
@@ -202,7 +203,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: FilledButton.icon(
                 onPressed: onAdd,
-                icon: const Icon(Icons.add, size: 18),
+                icon: const Icon(AppIcons.add, size: 18),
                 label: Text(l10n.add),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 36),
@@ -223,7 +224,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   label: Text(unread > 99 ? '99+' : unread.toString()),
                   backgroundColor: scheme.error,
                   textColor: scheme.onError,
-                  child: const Icon(Icons.notifications_none_rounded),
+                  child: const Icon(AppIcons.notifications),
                 ),
                 onPressed: () {
                   Navigator.push(
@@ -251,13 +252,13 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         currentIndex: _selectedIndex.clamp(0, pages.length - 1),
         onTap: _onItemTapped,
         items: [
-          _NavItem(Icons.home_outlined, Icons.home_rounded, l10n.home),
-          _NavItem(Icons.account_balance_wallet_outlined,
-              Icons.account_balance_wallet_rounded, l10n.expenses),
-          _NavItem(Icons.compare_arrows_rounded, Icons.compare_arrows_rounded,
+          _NavItem(AppIcons.home, AppIcons.homeSelected, l10n.home),
+          _NavItem(AppIcons.expenses,
+              AppIcons.expensesSelected, l10n.expenses),
+          _NavItem(AppIcons.debts, AppIcons.debts,
               l10n.debtsAndReceivables),
           _NavItem(specializedIcon, specializedSelectedIcon, specializedLabel),
-          _NavItem(Icons.person_outline_rounded, Icons.person_rounded,
+          _NavItem(AppIcons.profile, AppIcons.profileSelected,
               l10n.profile),
         ],
       ),

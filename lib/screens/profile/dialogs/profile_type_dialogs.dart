@@ -5,6 +5,7 @@ import '../../../models/account_type.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../utils/account_type_ui.dart';
 import '../../../widgets/app_feedback.dart';
+import '../../../widgets/app_icons.dart';
 
 /// Feuille de sélection du nouveau profil d'utilisation (changement unique
 /// et définitif).
@@ -52,7 +53,7 @@ void showProfileSelectionDialog(BuildContext context, String currentKey) {
                   type.localizedLabel(l10n),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const Icon(AppIcons.chevron),
                 onTap: () {
                   Navigator.pop(ctx);
                   showProfileChangeConfirmation(context, targetType: type.key);
@@ -84,19 +85,19 @@ void showProfileChangeConfirmation(
   switch (targetAccountType) {
     case AccountType.particulier:
       description = l10n.profileChangeToPersonalDesc;
-      targetIcon = Icons.person_rounded;
+      targetIcon = AppIcons.profileSelected;
       break;
     case AccountType.petitCommerce:
       description = l10n.profileChangeToSmallBusinessDesc;
-      targetIcon = Icons.storefront_rounded;
+      targetIcon = AppIcons.productsSelected;
       break;
     case AccountType.entreprise:
       description = l10n.profileChangeToCompanyDesc;
-      targetIcon = Icons.business_rounded;
+      targetIcon = AppIcons.business;
       break;
     case AccountType.kiosque:
       description = l10n.profileChangeToKioskDesc;
-      targetIcon = Icons.point_of_sale_rounded;
+      targetIcon = AppIcons.pointOfSaleSelected;
       break;
   }
 
@@ -114,7 +115,7 @@ void showProfileChangeConfirmation(
             title: Row(
               children: [
                 Icon(
-                  Icons.swap_horiz_rounded,
+                  AppIcons.swap,
                   color: theme.colorScheme.primary,
                   size: 28,
                 ),
@@ -189,7 +190,7 @@ void showProfileChangeConfirmation(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
-                          Icons.warning_amber_rounded,
+                          AppIcons.warning,
                           color: Colors.amber.shade700,
                           size: 22,
                         ),

@@ -7,6 +7,7 @@ import '../../utils/formatters.dart';
 import 'expense_bar_chart.dart';
 import 'expense_chart_data.dart';
 import 'expense_line_chart.dart';
+import '../../widgets/app_icons.dart';
 
 /// Section « graphique » du tableau de bord : bascule barres/courbes,
 /// graphique et légende.
@@ -57,13 +58,13 @@ class ExpenseChartSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             _ChartToggleButton(
-              icon: Icons.bar_chart_rounded,
+              icon: AppIcons.barChart,
               isActive: isBarChart,
               onTap: () => onChartTypeChanged(true),
             ),
             const SizedBox(width: 4),
             _ChartToggleButton(
-              icon: Icons.show_chart_rounded,
+              icon: AppIcons.lineChart,
               isActive: !isBarChart,
               onTap: () => onChartTypeChanged(false),
             ),

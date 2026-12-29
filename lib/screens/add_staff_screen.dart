@@ -5,6 +5,7 @@ import '../models/staff_member.dart';
 import '../providers/staff_provider.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
 
 class AddStaffScreen extends StatefulWidget {
   final StaffMember? memberToEdit;
@@ -131,7 +132,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   hintText: l10n.staffNameHint,
-                  prefixIcon: const Icon(Icons.person_outline),
+                  prefixIcon: const Icon(AppIcons.profile),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -153,7 +154,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   hintText: l10n.staffRoleHint,
-                  prefixIcon: const Icon(Icons.badge_outlined),
+                  prefixIcon: const Icon(AppIcons.badge),
                 ),
               ),
               const SizedBox(height: 20),
@@ -169,7 +170,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   hintText: l10n.staffPhoneHint,
-                  prefixIcon: const Icon(Icons.phone_outlined),
+                  prefixIcon: const Icon(AppIcons.phone),
                 ),
               ),
               const SizedBox(height: 20),
@@ -185,7 +186,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   hintText: l10n.staffEmailHint,
-                  prefixIcon: const Icon(Icons.email_outlined),
+                  prefixIcon: const Icon(AppIcons.email),
                 ),
               ),
               const SizedBox(height: 20),
@@ -202,7 +203,7 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                 decoration: InputDecoration(
                   hintText: l10n.optionalLabel,
                   suffixText: currency,
-                  prefixIcon: const Icon(Icons.payments_outlined),
+                  prefixIcon: const Icon(AppIcons.payments),
                 ),
               ),
               const SizedBox(height: 36),

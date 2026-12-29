@@ -4,7 +4,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
-import '../utils/app_theme.dart';
+import '../utils/app_theme.dart';
+import 'app_icons.dart';
 
 /// Bandeau Android : sans exemption Doze, les rappels locaux (Tecno, Infinix,
 /// Xiaomi…) sont souvent tués. Un tap ouvre la demande système.
@@ -67,7 +68,7 @@ class _BatteryOptimizationBannerState extends State<BatteryOptimizationBanner> {
       ),
       child: Row(
         children: [
-          Icon(Icons.battery_alert_rounded, color: scheme.info),
+          Icon(AppIcons.batteryAlert, color: scheme.info),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -82,7 +83,7 @@ class _BatteryOptimizationBannerState extends State<BatteryOptimizationBanner> {
           IconButton(
             tooltip: l10n.cancel,
             onPressed: _dismiss,
-            icon: const Icon(Icons.close, size: 18),
+            icon: const Icon(AppIcons.close, size: 18),
           ),
         ],
       ),

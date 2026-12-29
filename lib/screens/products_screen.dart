@@ -8,6 +8,7 @@ import '../utils/formatters.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/product_photo.dart';
 import 'add_product_screen.dart';
+import '../widgets/app_icons.dart';
 
 class ProductsScreen extends StatefulWidget {
   static final GlobalKey<ProductsScreenState> globalKey =
@@ -73,10 +74,10 @@ class ProductsScreenState extends State<ProductsScreen> {
               onChanged: (val) => productProvider.setSearchQuery(val),
               decoration: InputDecoration(
                 hintText: l10n.searchProductHint,
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const Icon(AppIcons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear),
+                        icon: const Icon(AppIcons.close),
                         onPressed: () {
                           _searchController.clear();
                           productProvider.setSearchQuery('');
@@ -129,7 +130,7 @@ class ProductsScreenState extends State<ProductsScreen> {
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
-                                  Icons.storefront_outlined,
+                                  AppIcons.products,
                                   size: 64,
                                   color: theme.colorScheme.primary,
                                 ),
@@ -157,7 +158,7 @@ class ProductsScreenState extends State<ProductsScreen> {
                                 const SizedBox(height: 24),
                                 ElevatedButton.icon(
                                   onPressed: handleFabPress,
-                                  icon: const Icon(Icons.add),
+                                  icon: const Icon(AppIcons.add),
                                   label: Text(l10n.addFirstProduct),
                                   style: ElevatedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -214,7 +215,7 @@ class ProductsScreenState extends State<ProductsScreen> {
                                           child: ProductPhoto(
                                             path: product.photoPath,
                                             placeholder: Icon(
-                                              Icons.inventory_2_outlined,
+                                              AppIcons.inventory,
                                               color: theme.colorScheme.primary,
                                               size: 30,
                                             ),
@@ -270,7 +271,7 @@ class ProductsScreenState extends State<ProductsScreen> {
 
                                       // Menu options
                                       PopupMenuButton<String>(
-                                        icon: const Icon(Icons.more_vert),
+                                        icon: const Icon(AppIcons.more),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(12),
                                         ),
@@ -291,7 +292,7 @@ class ProductsScreenState extends State<ProductsScreen> {
                                             value: 'edit',
                                             child: Row(
                                               children: [
-                                                const Icon(Icons.edit_outlined, size: 20),
+                                                const Icon(AppIcons.edit, size: 20),
                                                 const SizedBox(width: 10),
                                                 Text(l10n.modify),
                                               ],
@@ -302,7 +303,7 @@ class ProductsScreenState extends State<ProductsScreen> {
                                             child: Row(
                                               children: [
                                                 Icon(
-                                                  Icons.delete_outline,
+                                                  AppIcons.delete,
                                                   color: theme.colorScheme.error,
                                                   size: 20,
                                                 ),

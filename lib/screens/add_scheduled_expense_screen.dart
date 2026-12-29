@@ -12,6 +12,7 @@ import '../widgets/app_feedback.dart';
 import '../widgets/app_pickers.dart';
 import '../widgets/category_form_field.dart';
 import 'package:uuid/uuid.dart';
+import '../widgets/app_icons.dart';
 
 /// Formulaire de création / modification d'une dépense programmée.
 /// Calqué sur [AddExpenseScreen] mais avec une date ET une heure d'échéance,
@@ -257,7 +258,7 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
               ListTile(
                 title: Text(l10n.dateAndTime),
                 subtitle: Text(_formatDateTime(_selectedDateTime)),
-                trailing: const Icon(Icons.schedule),
+                trailing: const Icon(AppIcons.schedule),
                 onTap: _pickDateTime,
                 shape: RoundedRectangleBorder(
                   side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
@@ -283,7 +284,7 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: const Icon(Icons.alarm_add),
+                icon: const Icon(AppIcons.alarmAdd),
                 label: Text(
                   l10n.saveSchedule,
                   style: const TextStyle(fontSize: 18),

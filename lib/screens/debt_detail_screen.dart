@@ -14,6 +14,7 @@ import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../utils/formatters.dart';
 import '../services/exchange_rate_service.dart';
+import '../widgets/app_icons.dart';
 
 class DebtDetailScreen extends StatefulWidget {
   final String debtTag;
@@ -143,7 +144,7 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
         actions: [
           if (isCreator)
             IconButton(
-              icon: const Icon(Icons.delete),
+              icon: const Icon(AppIcons.delete),
               onPressed: () => _confirmDelete(context, provider),
             ),
         ],
@@ -223,7 +224,7 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            isOverdue ? Icons.warning_amber_rounded : Icons.event,
+                            isOverdue ? AppIcons.warning : AppIcons.event,
                             size: 16,
                             color: isOverdue ? scheme.onErrorContainer : scheme.onPrimaryContainer,
                           ),
@@ -281,7 +282,7 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
             }
           }
         },
-        child: Icon(Icons.add, color: Theme.of(context).colorScheme.primary, weight: 900, size: 28),
+        child: Icon(AppIcons.add, color: Theme.of(context).colorScheme.primary, weight: 900, size: 28),
       ),
     );
   }
@@ -312,8 +313,8 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
           backgroundColor: amountColor.withValues(alpha: 0.1),
           child: Icon(
             isPlanned 
-                ? Icons.schedule 
-                : (isIncome ? Icons.arrow_downward : Icons.arrow_upward),
+                ? AppIcons.schedule 
+                : (isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
             color: amountColor,
           ),
         ),
@@ -354,8 +355,8 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
                     children: [
                       Icon(
                         op.dueDate!.isBefore(DateTime.now())
-                            ? Icons.error_outline
-                            : Icons.event,
+                            ? AppIcons.error
+                            : AppIcons.event,
                         size: 11,
                         color: op.dueDate!.isBefore(DateTime.now())
                             ? scheme.onErrorContainer

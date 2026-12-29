@@ -8,7 +8,8 @@ import '../providers/profile_provider.dart';
 // calculer de la même façon.
 import '../screens/expense/currency_display.dart';
 import '../utils/app_theme.dart';
-import '../utils/formatters.dart';
+import '../utils/formatters.dart';
+import 'app_icons.dart';
 
 /// Bandeau récapitulatif : dépenses et entrées sur les 7 derniers jours.
 class WeeklySummaryBand extends StatelessWidget {
@@ -86,7 +87,7 @@ class WeeklySummaryBand extends StatelessWidget {
                 Expanded(
                   child: _SummaryItem(
                     label: l10n.expenses,
-                    icon: Icons.arrow_upward_rounded,
+                    icon: AppIcons.arrowUp,
                     color: theme.colorScheme.expense,
                     total: expenses,
                     currency: currency,
@@ -101,7 +102,7 @@ class WeeklySummaryBand extends StatelessWidget {
                 Expanded(
                   child: _SummaryItem(
                     label: l10n.incomeEntries,
-                    icon: Icons.arrow_downward_rounded,
+                    icon: AppIcons.arrowDown,
                     color: theme.colorScheme.income,
                     total: incomes,
                     currency: currency,

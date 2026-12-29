@@ -17,7 +17,8 @@ import '../services/notifications/notification_texts.dart';
 import '../utils/category_normalizer.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/notification_preferences_card.dart';
-import '../widgets/settings_section_card.dart';
+import '../widgets/settings_section_card.dart';
+import '../widgets/app_icons.dart';
 
 /// Écran « Profil → Notifications ».
 ///
@@ -134,12 +135,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   Widget _buildWebUnavailableCard(ThemeData theme, AppLocalizations l10n) {
     return SettingsSectionCard(
       title: l10n.notificationPermissionSection,
-      icon: Icons.verified_user_outlined,
+      icon: AppIcons.verifiedUser,
       theme: theme,
       children: [
         ListTile(
           leading: Icon(
-            Icons.phone_android_rounded,
+            AppIcons.device,
             color: theme.colorScheme.onSurfaceVariant,
           ),
           title: Text(
@@ -159,19 +160,19 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         final (IconData icon, Color color, String title, String description) =
             switch (service.status) {
           NotificationPermissionStatus.granted => (
-              Icons.notifications_active_rounded,
+              AppIcons.notificationsActive,
               Colors.green.shade600,
               l10n.notificationPermissionGranted,
               l10n.notificationPermissionGrantedDesc,
             ),
           NotificationPermissionStatus.denied => (
-              Icons.notifications_off_rounded,
+              AppIcons.notificationsOff,
               Colors.orange.shade800,
               l10n.notificationPermissionDenied,
               l10n.notificationPermissionDeniedDesc,
             ),
           NotificationPermissionStatus.unknown => (
-              Icons.help_outline_rounded,
+              AppIcons.help,
               Colors.grey.shade600,
               l10n.notificationPermissionUnknown,
               l10n.notificationPermissionUnknownDesc,
@@ -180,7 +181,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
         return SettingsSectionCard(
           title: l10n.notificationPermissionSection,
-          icon: Icons.verified_user_outlined,
+          icon: AppIcons.verifiedUser,
           theme: theme,
           children: [
             ListTile(
@@ -215,8 +216,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                       onPressed: () => _handlePermissionRequest(service),
                       icon: Icon(
                         service.isPermanentlyDenied
-                            ? Icons.settings_rounded
-                            : Icons.notifications_rounded,
+                            ? AppIcons.settings
+                            : AppIcons.notificationsSelected,
                         size: 18,
                       ),
                       label: Text(
@@ -286,12 +287,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
         return SettingsSectionCard(
           title: l10n.reminderScheduleSection,
-          icon: Icons.schedule_rounded,
+          icon: AppIcons.schedule,
           theme: theme,
           children: [
             ListTile(
               leading: Icon(
-                Icons.alarm_rounded,
+                AppIcons.alarm,
                 color: theme.colorScheme.primary,
               ),
               title: Text(l10n.reminderHourTitle),
@@ -314,7 +315,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             const Divider(height: 1, indent: 16),
             SwitchListTile(
               secondary: Icon(
-                Icons.bedtime_outlined,
+                AppIcons.quietHours,
                 color: prefs.quietHoursEnabled
                     ? theme.colorScheme.primary
                     : Colors.grey,
@@ -438,7 +439,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                         trailing: budget == null
                             ? null
                             : IconButton(
-                                icon: const Icon(Icons.clear_rounded),
+                                icon: const Icon(AppIcons.close),
                                 tooltip: l10n.delete,
                                 onPressed: () =>
                                     provider.setCategoryBudget(category, null),
@@ -498,7 +499,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                         trailing: threshold == null
                             ? null
                             : IconButton(
-                                icon: const Icon(Icons.clear_rounded),
+                                icon: const Icon(AppIcons.close),
                                 tooltip: l10n.delete,
                                 onPressed: () => provider.setAccountThreshold(
                                     account.id, null),
@@ -562,7 +563,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               title: Text(_unsyncedDelayLabel(l10n, hours)),
               trailing: hours == prefs.unsyncedThresholdHours
                   ? Icon(
-                      Icons.check_rounded,
+                      AppIcons.check,
                       color: Theme.of(dialogContext).colorScheme.primary,
                     )
                   : null,
@@ -625,7 +626,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
         return SettingsSectionCard(
           title: l10n.localAlertsSection,
-          icon: Icons.warning_amber_rounded,
+          icon: AppIcons.warning,
           theme: theme,
           children: [
             Padding(
@@ -640,7 +641,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             ),
             SwitchListTile(
               secondary: Icon(
-                Icons.pie_chart_outline_rounded,
+                AppIcons.pieChart,
                 color: prefs.notifyBudgetThreshold
                     ? theme.colorScheme.primary
                     : theme.colorScheme.onSurfaceVariant,
@@ -657,7 +658,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     },
             ),
             subEntry(
-              icon: Icons.chevron_right_rounded,
+              icon: AppIcons.chevron,
               title: l10n.alertBudgetsManageTitle,
               subtitle: settings.categoryBudgets.isEmpty
                   ? l10n.alertTrackedNone
@@ -668,7 +669,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             const Divider(height: 1, indent: 16),
             SwitchListTile(
               secondary: Icon(
-                Icons.account_balance_wallet_rounded,
+                AppIcons.expensesSelected,
                 color: prefs.notifyLowBalance
                     ? theme.colorScheme.primary
                     : theme.colorScheme.onSurfaceVariant,
@@ -685,7 +686,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     },
             ),
             subEntry(
-              icon: Icons.chevron_right_rounded,
+              icon: AppIcons.chevron,
               title: l10n.alertThresholdsManageTitle,
               subtitle: settings.accountThresholds.isEmpty
                   ? l10n.alertTrackedNone
@@ -696,7 +697,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             const Divider(height: 1, indent: 16),
             SwitchListTile(
               secondary: Icon(
-                Icons.cloud_upload_outlined,
+                AppIcons.cloudUpload,
                 color: prefs.notifyUnsyncedData
                     ? theme.colorScheme.primary
                     : theme.colorScheme.onSurfaceVariant,
@@ -713,7 +714,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     },
             ),
             subEntry(
-              icon: Icons.schedule_rounded,
+              icon: AppIcons.schedule,
               title: l10n.alertUnsyncedDelayTitle,
               subtitle: _unsyncedDelayLabel(
                   l10n, prefs.unsyncedThresholdHours),
@@ -723,7 +724,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             const Divider(height: 1, indent: 16),
             ListTile(
               leading: Icon(
-                Icons.restart_alt_rounded,
+                AppIcons.reset,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
               title: Text(l10n.alertResetStateTitle),
@@ -758,11 +759,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
     return SettingsSectionCard(
       title: l10n.exactAlarmsTitle,
-      icon: Icons.alarm_on_rounded,
+      icon: AppIcons.alarmOn,
       theme: theme,
       children: [
         ListTile(
-          leading: Icon(Icons.alarm_off_rounded, color: Colors.orange.shade800),
+          leading: Icon(AppIcons.alarmOff, color: Colors.orange.shade800),
           title: Text(l10n.exactAlarmsMissing),
           subtitle: Text(l10n.exactAlarmsDesc),
           isThreeLine: true,
@@ -773,7 +774,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             alignment: Alignment.centerRight,
             child: FilledButton.icon(
               onPressed: () => _requestExactAlarms(service),
-              icon: const Icon(Icons.alarm_add_rounded, size: 18),
+              icon: const Icon(AppIcons.alarmAdd, size: 18),
               label: Text(l10n.exactAlarmsAllow),
             ),
           ),
@@ -800,7 +801,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           child: Row(
             children: [
               Icon(
-                Icons.cloud_off_rounded,
+                AppIcons.offline,
                 color: theme.colorScheme.onErrorContainer,
               ),
               const SizedBox(width: 12),

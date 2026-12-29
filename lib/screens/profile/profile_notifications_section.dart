@@ -4,6 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../../services/notification_permission_service.dart';
 import '../../widgets/settings_section_card.dart';
 import '../notification_settings_screen.dart';
+import '../../widgets/app_icons.dart';
 
 /// Entrée de menu vers l'écran dédié aux notifications
 /// (autorisation système, catégories, heures calmes).
@@ -24,8 +25,8 @@ class ProfileNotificationsSection extends StatelessWidget {
             return ListTile(
               leading: Icon(
                 denied
-                    ? Icons.notifications_off_rounded
-                    : Icons.notifications_outlined,
+                    ? AppIcons.notificationsOff
+                    : AppIcons.notifications,
                 color: denied
                     ? Colors.orange.shade800
                     : theme.colorScheme.primary,
@@ -42,7 +43,7 @@ class ProfileNotificationsSection extends StatelessWidget {
                     : l10n.notificationSettingsSubtitle,
                 style: const TextStyle(fontSize: 12),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(AppIcons.chevron),
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(

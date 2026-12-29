@@ -14,6 +14,7 @@ import '../widgets/category_form_field.dart';
 import 'package:uuid/uuid.dart';
 import 'expense_screen.dart';
 import 'main_screen.dart';
+import '../widgets/app_icons.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   final bool isIncome;
@@ -268,7 +269,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               ListTile(
                 title: Text(l10n.date),
                 subtitle: Text(_selectedDate.formatDayMonthYear()),
-                trailing: const Icon(Icons.calendar_today),
+                trailing: const Icon(AppIcons.calendar),
                 onTap: _pickDate,
                 shape: RoundedRectangleBorder(
                   side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
@@ -286,7 +287,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: Icon(_isEditing ? Icons.check : Icons.save),
+                icon: Icon(_isEditing ? AppIcons.check : AppIcons.save),
                 label: Text(
                   _isEditing
                       ? l10n.modify

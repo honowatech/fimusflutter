@@ -4,6 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../providers/expense_provider.dart';
 import '../utils/category_normalizer.dart';
 import '../utils/translation_helper.dart';
+import 'app_icons.dart';
 
 /// Champ de sélection de catégorie à saisie libre : on tape le nom voulu, une
 /// liste de suggestions triées alphabétiquement s'affiche au fur et à mesure,
@@ -112,7 +113,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
                   if (showCreate)
                     ListTile(
                       dense: true,
-                      leading: const Icon(Icons.add, size: 20),
+                      leading: const Icon(AppIcons.add, size: 20),
                       title: Text(l10n.createCategory(normalizedQuery)),
                       onTap: () => onSelected(normalizedQuery),
                     ),

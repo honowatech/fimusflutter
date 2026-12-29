@@ -13,6 +13,7 @@ import 'add_expense_screen.dart';
 import 'add_scheduled_expense_screen.dart';
 import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
 
 /// Détail complet d'une opération (dépense, revenu, dette ou opération
 /// programmée). Accessible par un clic sur une ligne de l'historique.
@@ -222,7 +223,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
 
             _buildSectionCard([
               _DetailRow(
-                icon: Icons.swap_vert,
+                icon: AppIcons.swapVertical,
                 label: l10n.typeLabel,
                 value: _isIncome ? l10n.income : l10n.expense,
                 // Teintes d'origine en clair, jetons `income`/`expense` en
@@ -238,27 +239,27 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                       ),
               ),
               _DetailRow(
-                icon: Icons.event,
+                icon: AppIcons.event,
                 label: l10n.operationDate,
                 value: _formatDateTime(_expense.date),
               ),
               _DetailRow(
-                icon: Icons.history,
+                icon: AppIcons.history,
                 label: l10n.recordedDate,
                 value: _formatDateTime(_expense.recordedAt),
               ),
               _DetailRow(
-                icon: Icons.person_outline,
+                icon: AppIcons.profile,
                 label: l10n.recordedBy,
                 value: _recordedByLabel(l10n),
               ),
               _DetailRow(
-                icon: Icons.account_balance_wallet_outlined,
+                icon: AppIcons.expenses,
                 label: l10n.linkedAccount,
                 value: _accountName(l10n),
               ),
               _DetailRow(
-                icon: Icons.category_outlined,
+                icon: AppIcons.categories,
                 label: l10n.category,
                 value: l10n.translateCategory(_expense.category),
               ),
@@ -267,7 +268,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
               // répéter n'apprendrait rien.
               if (MoneyFormatter.isForeign(_expense.currency, currency))
                 _DetailRow(
-                  icon: Icons.currency_exchange,
+                  icon: AppIcons.currencyExchange,
                   label: l10n.currency,
                   value: l10n.amountInCurrency(
                       MoneyFormatter.label(_expense.currency, currency)),
@@ -277,7 +278,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                   ),
                 ),
               _DetailRow(
-                icon: Icons.sticky_note_2_outlined,
+                icon: AppIcons.note,
                 label: l10n.noteLabel,
                 value: (_expense.note != null && _expense.note!.trim().isNotEmpty)
                     ? _expense.note!
@@ -289,7 +290,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
               const SizedBox(height: 16),
               _buildSectionCard([
                 _DetailRow(
-                  icon: Icons.schedule,
+                  icon: AppIcons.schedule,
                   label: l10n.status,
                   value: l10n.scheduledLabel,
                   // Statut « planifie » : ambre d'avertissement.
@@ -299,7 +300,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                   ),
                 ),
                 _DetailRow(
-                  icon: Icons.alarm,
+                  icon: AppIcons.alarm,
                   label: l10n.dueDateLabel,
                   value: _formatDateTime(_expense.reminderAt ?? _expense.date),
                 ),
@@ -310,25 +311,25 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
               const SizedBox(height: 16),
               _buildSectionCard([
                 _DetailRow(
-                  icon: Icons.handshake_outlined,
+                  icon: AppIcons.handshake,
                   label: l10n.debtTagLabel,
                   value: _expense.debtTag!,
                 ),
                 if (_expense.debtStatus.isNotEmpty)
                   _DetailRow(
-                    icon: Icons.verified_outlined,
+                    icon: AppIcons.verified,
                     label: l10n.status,
                     value: _debtStatusLabel(_expense.debtStatus, l10n),
                   ),
                 if (_expense.interestRate != null)
                   _DetailRow(
-                    icon: Icons.percent,
+                    icon: AppIcons.percent,
                     label: l10n.interestRate,
                     value: '${_expense.interestRate!.toStringAsFixed(_expense.interestRate! % 1 == 0 ? 0 : 2)}%',
                   ),
                 if (_expense.repaymentDuration != null)
                   _DetailRow(
-                    icon: Icons.calendar_month_outlined,
+                    icon: AppIcons.calendar,
                     label: l10n.duration,
                     value: _expense.durationUnit == null
                         ? '${_expense.repaymentDuration}'
@@ -337,13 +338,13 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                   ),
                 if (_expense.repaymentFrequency != null)
                   _DetailRow(
-                    icon: Icons.repeat,
+                    icon: AppIcons.repeat,
                     label: l10n.repaymentFrequency,
                     value: _frequencyLabel(l10n, _expense.repaymentFrequency!),
                   ),
                 if (_expense.installmentAmount != null)
                   _DetailRow(
-                    icon: Icons.payments_outlined,
+                    icon: AppIcons.payments,
                     label: l10n.amountPerInstallment,
                     value: MoneyFormatter.format(
                       _expense.installmentAmount!,
@@ -353,7 +354,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                   ),
                 if (_expense.dueDate != null)
                   _DetailRow(
-                    icon: Icons.event_repeat,
+                    icon: AppIcons.recurring,
                     label: l10n.dueDateLabel,
                     value: _formatDateTime(_expense.dueDate!),
                   ),
@@ -366,7 +367,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _edit,
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(AppIcons.edit),
                     label: Text(l10n.modify),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -380,7 +381,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _confirmDelete,
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(AppIcons.delete),
                     label: Text(l10n.delete),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: colorScheme.tone(
@@ -427,7 +428,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                   light: Colors.white,
                   dark: Colors.black87,
                 ),
-                child: Icon(_isIncome ? Icons.arrow_downward : Icons.arrow_upward),
+                child: Icon(_isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -478,7 +479,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
               if (MoneyFormatter.isForeign(_expense.currency, currency)) ...[
                 const SizedBox(width: 8),
                 Icon(
-                  Icons.currency_exchange,
+                  AppIcons.currencyExchange,
                   size: 20,
                   color: colorScheme.tone(
                     light: Colors.amber.shade800,
@@ -516,7 +517,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
       child: Row(
         children: [
           Icon(
-            Icons.people_alt_outlined,
+            AppIcons.people,
             color: colorScheme.tone(
               light: Colors.teal.shade700,
               dark: colorScheme.info,

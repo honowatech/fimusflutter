@@ -5,6 +5,7 @@ import '../../providers/profile_provider.dart';
 import '../../utils/account_type_ui.dart';
 import '../../widgets/settings_section_card.dart';
 import 'dialogs/profile_type_dialogs.dart';
+import '../../widgets/app_icons.dart';
 
 /// Carte « Profil d'utilisation » : type de compte courant et bascule
 /// unique vers un autre type.
@@ -24,7 +25,7 @@ class ProfileTypeSection extends StatelessWidget {
 
         return SettingsSectionCard(
           title: l10n.profileTypeSection,
-          icon: Icons.badge_outlined,
+          icon: AppIcons.badge,
           theme: theme,
           children: [
             ListTile(
@@ -51,7 +52,7 @@ class ProfileTypeSection extends StatelessWidget {
             if (isLocked) ...[
               ListTile(
                 leading: Icon(
-                  Icons.lock_rounded,
+                  AppIcons.lock,
                   color: Colors.grey.shade500,
                 ),
                 title: Text(
@@ -72,7 +73,7 @@ class ProfileTypeSection extends StatelessWidget {
             ] else ...[
               ListTile(
                 leading: Icon(
-                  Icons.swap_horiz_rounded,
+                  AppIcons.swap,
                   color: theme.colorScheme.primary,
                 ),
                 title: Text(
@@ -87,7 +88,7 @@ class ProfileTypeSection extends StatelessWidget {
                   style: const TextStyle(fontSize: 12),
                 ),
                 trailing: Icon(
-                  Icons.chevron_right,
+                  AppIcons.chevron,
                   color: theme.colorScheme.primary,
                 ),
                 onTap: () => showProfileSelectionDialog(

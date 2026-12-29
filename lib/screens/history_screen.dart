@@ -5,7 +5,8 @@ import '../models/ussd_history.dart';
 import '../providers/history_provider.dart';
 import '../services/ussd_service.dart';
 import '../widgets/app_feedback.dart';
-import 'package:uuid/uuid.dart';
+import 'package:uuid/uuid.dart';
+import '../widgets/app_icons.dart';
 
 enum HistorySortType {
   date,
@@ -55,7 +56,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         title: Text(l10n.history),
         actions: [
           PopupMenuButton<HistorySortType>(
-            icon: const Icon(Icons.sort),
+            icon: const Icon(AppIcons.sort),
             tooltip: l10n.sortBy,
             onSelected: (HistorySortType type) {
               setState(() {
@@ -68,7 +69,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.access_time,
+                      AppIcons.schedule,
                       color: _sortBy == HistorySortType.date
                           ? Theme.of(context).colorScheme.primary
                           : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -83,7 +84,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.sim_card,
+                      AppIcons.sim,
                       color: _sortBy == HistorySortType.operator
                           ? Theme.of(context).colorScheme.primary
                           : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -96,7 +97,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ],
           ),
           IconButton(
-            icon: const Icon(Icons.delete_sweep),
+            icon: const Icon(AppIcons.deleteAll),
             onPressed: () async {
               if (!await showAppConfirm(
                 context,
@@ -164,7 +165,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           alignment: Alignment.centerRight,
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Icon(
-                            Icons.delete,
+                            AppIcons.delete,
                             color: Theme.of(context).colorScheme.onError,
                           ),
                         ),
@@ -182,7 +183,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           historyProvider.removeHistoryEntry(entry.id);
                         },
                         child: ListTile(
-                          leading: const Icon(Icons.history),
+                          leading: const Icon(AppIcons.history),
                           title: Text(entry.operationName, style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Text('${entry.providerName}\n${l10n.historyDate(_formatDate(entry.date))}\n${l10n.historyCode(entry.ussdCode)}'),
                           isThreeLine: true,

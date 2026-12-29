@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../models/notification_model.dart';
+import 'app_icons.dart';
 
 /// Habillage visuel d'une catégorie de notification : icône + couleurs.
 ///
@@ -36,37 +37,37 @@ class NotificationCategoryVisual {
     switch (category) {
       case NotificationCategory.debts:
         return NotificationCategoryVisual(
-          icon: Icons.account_balance_wallet_outlined,
+          icon: AppIcons.expenses,
           foreground: scheme.onErrorContainer,
           background: scheme.errorContainer,
         );
       case NotificationCategory.contacts:
         return NotificationCategoryVisual(
-          icon: Icons.person_add_alt_1_outlined,
+          icon: AppIcons.contact,
           foreground: scheme.onSecondaryContainer,
           background: scheme.secondaryContainer,
         );
       case NotificationCategory.jointAccounts:
         return NotificationCategoryVisual(
-          icon: Icons.groups_outlined,
+          icon: AppIcons.team,
           foreground: scheme.onPrimaryContainer,
           background: scheme.primaryContainer,
         );
       case NotificationCategory.scheduledExpenses:
         return NotificationCategoryVisual(
-          icon: Icons.event_repeat_outlined,
+          icon: AppIcons.recurring,
           foreground: scheme.onTertiaryContainer,
           background: scheme.tertiaryContainer,
         );
       case NotificationCategory.announcements:
         return NotificationCategoryVisual(
-          icon: Icons.campaign_outlined,
+          icon: AppIcons.announcement,
           foreground: scheme.onInverseSurface,
           background: scheme.inverseSurface,
         );
       case NotificationCategory.other:
         return NotificationCategoryVisual(
-          icon: Icons.notifications_none,
+          icon: AppIcons.notifications,
           foreground: scheme.onSurfaceVariant,
           background: scheme.surfaceContainerHighest,
         );

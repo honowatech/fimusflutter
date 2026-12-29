@@ -7,6 +7,7 @@ import '../providers/security_provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/notification_service.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
@@ -281,7 +282,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.lock_outline_rounded,
+                      AppIcons.lock,
                       size: 48,
                       color: theme.colorScheme.primary,
                     ),
@@ -392,7 +393,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                         // Biometrics button
                         (securityProvider.isBiometricEnabled && securityProvider.isBiometricsAvailable)
                             ? _buildIconButton(
-                                Icons.fingerprint_rounded,
+                                AppIcons.fingerprint,
                                 _triggerBiometrics,
                                 color: theme.colorScheme.primary,
                                 enabled: canType,
@@ -400,7 +401,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                             : const SizedBox(width: 70, height: 70),
                         _buildKey('0', enabled: canType),
                         _buildIconButton(
-                          Icons.backspace_outlined,
+                          AppIcons.backspace,
                           _onDelete,
                           enabled: canType,
                         ),

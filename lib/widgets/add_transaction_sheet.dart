@@ -5,7 +5,8 @@ import '../screens/add_scheduled_expense_screen.dart';
 import '../screens/expense_screen.dart';
 import '../screens/main_screen.dart';
 import '../utils/app_theme.dart';
-import 'add_account_bottom_sheet.dart';
+import 'add_account_bottom_sheet.dart';
+import 'app_icons.dart';
 
 /// Menu FAB de l'onglet Dépenses (dépense, entrée, compte, programmée).
 class AddTransactionSheet {
@@ -53,7 +54,7 @@ class AddTransactionSheet {
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: expenseColor,
-                  child: const Icon(Icons.arrow_upward, color: onAccent),
+                  child: const Icon(AppIcons.arrowUp, color: onAccent),
                 ),
                 title: Text(l10n.expense),
                 onTap: () {
@@ -69,7 +70,7 @@ class AddTransactionSheet {
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: incomeColor,
-                  child: const Icon(Icons.arrow_downward, color: onAccent),
+                  child: const Icon(AppIcons.arrowDown, color: onAccent),
                 ),
                 title: Text(l10n.income),
                 onTap: () {
@@ -86,7 +87,7 @@ class AddTransactionSheet {
                 leading: CircleAvatar(
                   backgroundColor: accountColor,
                   child: const Icon(
-                    Icons.account_balance_wallet,
+                    AppIcons.expensesSelected,
                     color: onAccent,
                   ),
                 ),
@@ -104,7 +105,7 @@ class AddTransactionSheet {
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: scheduledColor,
-                  child: const Icon(Icons.schedule, color: onAccent),
+                  child: const Icon(AppIcons.schedule, color: onAccent),
                 ),
                 title: Text(l10n.scheduledExpense),
                 onTap: () {

@@ -10,6 +10,7 @@ import '../utils/translation_helper.dart';
 import '../widgets/app_feedback.dart';
 import '../models/expense.dart';
 import 'add_scheduled_expense_screen.dart';
+import '../widgets/app_icons.dart';
 
 /// Liste des dépenses programmées en attente, avec actions
 /// Confirmer / Modifier / Annuler.
@@ -97,7 +98,7 @@ class _ScheduledExpensesScreenState extends State<ScheduledExpensesScreen> {
           context,
           MaterialPageRoute(builder: (_) => const AddScheduledExpenseScreen()),
         ),
-        icon: const Icon(Icons.add),
+        icon: const Icon(AppIcons.add),
         label: Text(l10n.addScheduledExpense),
       ),
       body: scheduled.isEmpty
@@ -106,7 +107,7 @@ class _ScheduledExpensesScreenState extends State<ScheduledExpensesScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.event_available,
+                    AppIcons.eventAvailable,
                     size: 64,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -137,7 +138,7 @@ class _ScheduledExpensesScreenState extends State<ScheduledExpensesScreen> {
                           backgroundColor:
                               Theme.of(context).colorScheme.warningContainer,
                           child: Icon(
-                            Icons.schedule,
+                            AppIcons.schedule,
                             color: Theme.of(context).colorScheme.onWarningContainer,
                           ),
                         ),
@@ -198,7 +199,7 @@ class _ScheduledExpensesScreenState extends State<ScheduledExpensesScreen> {
                           IconButton(
                             tooltip: l10n.confirmNow,
                             icon: Icon(
-                              Icons.check_circle_outline,
+                              AppIcons.success,
                               color: Theme.of(context).colorScheme.success,
                             ),
                             onPressed: () => _confirm(expense),
@@ -216,7 +217,7 @@ class _ScheduledExpensesScreenState extends State<ScheduledExpensesScreen> {
                                 value: 'edit',
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.edit_outlined, size: 20),
+                                    const Icon(AppIcons.edit, size: 20),
                                     const SizedBox(width: 8),
                                     Text(l10n.modify),
                                   ],
@@ -226,7 +227,7 @@ class _ScheduledExpensesScreenState extends State<ScheduledExpensesScreen> {
                                 value: 'cancel',
                                 child: Row(
                                   children: [
-                                    Icon(Icons.close, size: 20, color: Theme.of(ctx).colorScheme.error),
+                                    Icon(AppIcons.close, size: 20, color: Theme.of(ctx).colorScheme.error),
                                     const SizedBox(width: 8),
                                     Text(l10n.cancelScheduledExpense),
                                   ],

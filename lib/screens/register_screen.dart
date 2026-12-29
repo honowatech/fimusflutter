@@ -6,6 +6,7 @@ import '../models/account_type.dart';
 import '../providers/auth_provider.dart';
 import '../utils/account_type_ui.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -146,7 +147,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _pseudoController,
                     decoration: InputDecoration(
                       labelText: l10n.username,
-                      prefixIcon: Icon(Icons.alternate_email),
+                      prefixIcon: Icon(AppIcons.at),
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return l10n.pseudoRequired;
@@ -171,7 +172,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
                       labelText: l10n.fullName,
-                      prefixIcon: Icon(Icons.person_outline),
+                      prefixIcon: Icon(AppIcons.profile),
                     ),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? l10n.required : null,
@@ -184,7 +185,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
                       labelText: l10n.email,
-                      prefixIcon: Icon(Icons.email_outlined),
+                      prefixIcon: Icon(AppIcons.email),
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return l10n.required;
@@ -200,11 +201,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       labelText: l10n.password,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                       suffixIcon: IconButton(
                         icon: Icon(_obscurePassword
-                            ? Icons.visibility_off
-                            : Icons.visibility),
+                            ? AppIcons.hidden
+                            : AppIcons.visible),
                         onPressed: () => setState(
                             () => _obscurePassword = !_obscurePassword),
                       ),

@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
-import '../services/app_update_service.dart';
+import '../services/app_update_service.dart';
+import 'app_icons.dart';
 
 /// Rend l'application inutilisable tant qu'une mise à jour publiée sur le
 /// Play Store n'est pas installée — mais seulement quand l'appareil est en
@@ -178,7 +179,7 @@ class _ForceUpdateScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.system_update_rounded,
+                  AppIcons.update,
                   size: 72,
                   color: scheme.primary,
                 ),
@@ -216,7 +217,7 @@ class _ForceUpdateScreen extends StatelessWidget {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.download_rounded),
+                        : const Icon(AppIcons.download),
                     label: Text(l10n.forceUpdateButton),
                   ),
                 ),

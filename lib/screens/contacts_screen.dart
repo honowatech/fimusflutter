@@ -5,6 +5,7 @@ import '../providers/contact_provider.dart';
 import '../providers/expense_provider.dart';
 import '../widgets/add_contact_bottom_sheet.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
 
 class ContactsScreen extends StatefulWidget {
   const ContactsScreen({super.key});
@@ -46,7 +47,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.people_outline_rounded,
+                          AppIcons.people,
                           size: 64,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -96,7 +97,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                         subtitle: Text(subtitleParts.join(' • ')),
                         trailing: IconButton(
                           icon: Icon(
-                            Icons.delete_outline_rounded,
+                            AppIcons.delete,
                             color: theme.colorScheme.error,
                           ),
                           onPressed: () async {
@@ -156,7 +157,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddContactBottomSheet,
         tooltip: l10n.addContactTitle,
-        child: const Icon(Icons.person_add_alt_1_rounded),
+        child: const Icon(AppIcons.contact),
       ),
     );
   }

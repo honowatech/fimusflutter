@@ -8,6 +8,7 @@ import '../services/notification_service.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/notification_filter_bar.dart';
 import '../widgets/notification_tile.dart';
+import '../widgets/app_icons.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -142,7 +143,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       appBar: AppBar(
         leading: isSelectionMode
             ? IconButton(
-                icon: const Icon(Icons.close),
+                icon: const Icon(AppIcons.close),
                 onPressed: _clearSelection,
                 tooltip: l10n.clearSelectionTooltip,
               )
@@ -155,7 +156,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         actions: [
           if (isSelectionMode)
             IconButton(
-              icon: const Icon(Icons.delete),
+              icon: const Icon(AppIcons.delete),
               onPressed: () {
                 final idsToDelete = _selectedIds.toList();
                 _deleteIds(provider, idsToDelete);
@@ -165,7 +166,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             )
           else
             IconButton(
-              icon: const Icon(Icons.done_all),
+              icon: const Icon(AppIcons.checkAll),
               onPressed: notifications.any((n) => !n.isRead)
                   ? () {
                       final messenger = ScaffoldMessenger.of(context);
@@ -334,7 +335,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         color: theme.colorScheme.error,
         child: Semantics(
           label: l10n.delete,
-          child: Icon(Icons.delete, color: theme.colorScheme.onError),
+          child: Icon(AppIcons.delete, color: theme.colorScheme.onError),
         ),
       ),
       onDismissed: (_) => _dismissOne(provider, notif),
@@ -403,7 +404,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       children: [
         const SizedBox(height: 80),
         Icon(
-          Icons.filter_alt_off_outlined,
+          AppIcons.filterOff,
           size: 40,
           color: theme.colorScheme.onSurfaceVariant,
         ),
@@ -453,7 +454,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: Row(
               children: [
                 Icon(
-                  Icons.cloud_off,
+                  AppIcons.offline,
                   size: 16,
                   color: theme.colorScheme.onSecondaryContainer,
                 ),
@@ -469,7 +470,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 Semantics(
                   label: l10n.retry,
                   child: Icon(
-                    Icons.refresh,
+                    AppIcons.refresh,
                     size: 16,
                     color: theme.colorScheme.onSecondaryContainer,
                   ),

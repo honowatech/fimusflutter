@@ -19,6 +19,7 @@ import '../widgets/share_account_dialog.dart';
 import 'add_expense_screen.dart';
 import 'expense_detail_screen.dart';
 import '../services/exchange_rate_service.dart';
+import '../widgets/app_icons.dart';
 
 class AccountDetailScreen extends StatefulWidget {
   final String accountId;
@@ -209,7 +210,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                 child: Text(l10n.newOperation, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               ),
               ListTile(
-                leading: CircleAvatar(backgroundColor: expenseAccent, child: const Icon(Icons.arrow_upward, color: onAccent)),
+                leading: CircleAvatar(backgroundColor: expenseAccent, child: const Icon(AppIcons.arrowUp, color: onAccent)),
                 title: Text(l10n.expense),
                 onTap: () {
                   Navigator.pop(context);
@@ -225,7 +226,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                 },
               ),
               ListTile(
-                leading: CircleAvatar(backgroundColor: incomeAccent, child: const Icon(Icons.arrow_downward, color: onAccent)),
+                leading: CircleAvatar(backgroundColor: incomeAccent, child: const Icon(AppIcons.arrowDown, color: onAccent)),
                 title: Text(l10n.income),
                 onTap: () {
                   Navigator.pop(context);
@@ -354,18 +355,18 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
         foregroundColor: onAccountColor,
         actions: [
           IconButton(
-            icon: Icon(isOwner ? Icons.share : Icons.group),
+            icon: Icon(isOwner ? AppIcons.share : AppIcons.people),
             onPressed: () => showShareAccountDialog(context, account, isOwner),
             tooltip: isOwner ? l10n.tooltipShareAccount : l10n.tooltipViewMembers,
           ),
           if (isOwner) ...[
             IconButton(
-              icon: const Icon(Icons.edit),
+              icon: const Icon(AppIcons.edit),
               onPressed: () => AddAccountBottomSheet.show(context, existingAccount: account),
               tooltip: l10n.tooltipEditAccount,
             ),
             IconButton(
-              icon: const Icon(Icons.delete),
+              icon: const Icon(AppIcons.delete),
               onPressed: () async {
                 if (!await showAppConfirm(
                   context,
@@ -396,7 +397,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.list_alt, size: 18),
+                  const Icon(AppIcons.list, size: 18),
                   const SizedBox(width: 8),
                   Text(l10n.tabOperations),
                 ],
@@ -406,7 +407,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.pie_chart_outline, size: 18),
+                  const Icon(AppIcons.pieChart, size: 18),
                   const SizedBox(width: 8),
                   Text(l10n.tabBreakdown),
                 ],
@@ -478,7 +479,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.people, size: 14, color: scheme.onPrimaryContainer),
+                        Icon(AppIcons.people, size: 14, color: scheme.onPrimaryContainer),
                         const SizedBox(width: 4),
                         Text(
                           isOwner ? l10n.sharedAccountBadge : l10n.sharedByBadge(account.ownerName ?? l10n.unknown),
@@ -501,7 +502,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                 DropdownButton<String>(
                   value: _periodFilter,
                   underline: const SizedBox(),
-                  icon: const Icon(Icons.calendar_today, size: 16),
+                  icon: const Icon(AppIcons.calendar, size: 16),
                   style: TextStyle(color: scheme.onSurface, fontSize: 13, fontWeight: FontWeight.w600),
                   items: [
                     DropdownMenuItem(value: 'month', child: Text(l10n.periodMonth)),
@@ -555,7 +556,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddTransactionDialog(context),
-        child: const Icon(Icons.add),
+        child: const Icon(AppIcons.add),
       ),
     );
   }
@@ -585,7 +586,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
             color: scheme.primaryContainer,
             child: Row(
               children: [
-                Icon(Icons.filter_list, size: 16, color: scheme.onPrimaryContainer),
+                Icon(AppIcons.filter, size: 16, color: scheme.onPrimaryContainer),
                 const SizedBox(width: 6),
                 Text('${l10n.filterLabel} ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: scheme.onPrimaryContainer)),
                 if (_categoryFilter != null)
@@ -593,7 +594,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                     padding: const EdgeInsets.only(right: 6.0),
                     child: Chip(
                       label: Text(l10n.translateCategory(_categoryFilter!), style: const TextStyle(fontSize: 11)),
-                      deleteIcon: const Icon(Icons.close, size: 14),
+                      deleteIcon: const Icon(AppIcons.close, size: 14),
                       onDeleted: () => setState(() => _categoryFilter = null),
                       visualDensity: VisualDensity.compact,
                     ),
@@ -601,7 +602,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                 if (_contributorFilter != null)
                   Chip(
                     label: Text(_contributorFilter!, style: const TextStyle(fontSize: 11)),
-                    deleteIcon: const Icon(Icons.close, size: 14),
+                    deleteIcon: const Icon(AppIcons.close, size: 14),
                     onDeleted: () => setState(() => _contributorFilter = null),
                     visualDensity: VisualDensity.compact,
                   ),
@@ -615,7 +616,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.receipt_long_outlined, size: 48, color: emptyStateIcon),
+                      Icon(AppIcons.receipt, size: 48, color: emptyStateIcon),
                       const SizedBox(height: 12),
                       Text(
                         l10n.noOperationOnAccount,
@@ -648,7 +649,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                         leading: CircleAvatar(
                           backgroundColor: (isIncome ? scheme.income : scheme.expense).withValues(alpha: 0.15),
                           foregroundColor: isIncome ? scheme.income : scheme.expense,
-                          child: Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward),
+                          child: Icon(isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
                         ),
                         title: Text(transaction.title, style: const TextStyle(fontWeight: FontWeight.bold)),
                         subtitle: Text(subtitleText, style: const TextStyle(fontSize: 12)),
@@ -773,7 +774,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                       CircleAvatar(
                         backgroundColor: (isIncome ? scheme.income : scheme.expense).withValues(alpha: 0.15),
                         foregroundColor: isIncome ? scheme.income : scheme.expense,
-                        child: Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward),
+                        child: Icon(isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -824,7 +825,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      Icons.edit_outlined,
+                      AppIcons.edit,
                       color: theme.colorScheme.primary,
                     ),
                   ),
@@ -858,7 +859,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      Icons.delete_outline,
+                      AppIcons.delete,
                       color: scheme.onErrorContainer,
                     ),
                   ),
@@ -944,7 +945,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.analytics_outlined, size: 54, color: emptyStateIcon),
+            Icon(AppIcons.analytics, size: 54, color: emptyStateIcon),
             const SizedBox(height: 12),
             Text(
               l10n.noExpenseInPeriod,

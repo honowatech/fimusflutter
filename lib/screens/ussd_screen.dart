@@ -18,6 +18,7 @@ import '../models/ussd_history.dart';
 import '../utils/translation_helper.dart';
 import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
 
 class UssdScreen extends StatefulWidget {
   static final GlobalKey<UssdScreenState> globalKey =
@@ -72,7 +73,7 @@ class UssdScreenState extends State<UssdScreen> {
         appBar: AppBar(
           actions: [
             IconButton(
-              icon: const Icon(Icons.history),
+              icon: const Icon(AppIcons.history),
               tooltip: l10n.history,
               onPressed: () {
                 Navigator.push(
@@ -112,7 +113,7 @@ class UssdScreenState extends State<UssdScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                Icons.sim_card_outlined,
+                                AppIcons.sim,
                                 size: 64,
                                 // Icone decorative : gris clair d'origine rendu
                                 // par une variante attenuee du jeton.
@@ -147,7 +148,7 @@ class UssdScreenState extends State<UssdScreen> {
                                     ),
                                   );
                                 },
-                                icon: const Icon(Icons.add),
+                                icon: const Icon(AppIcons.add),
                                 label: Text(l10n.addOperator),
                               ),
                             ],
@@ -183,7 +184,7 @@ class UssdScreenState extends State<UssdScreen> {
           toolbarHeight: 40,
           actions: [
             IconButton(
-              icon: Icon(_isEditing ? Icons.check : Icons.edit_outlined),
+              icon: Icon(_isEditing ? AppIcons.check : AppIcons.edit),
               tooltip: _isEditing ? l10n.finishReorder : l10n.reorderOperations,
               onPressed: () {
                 setState(() {
@@ -192,7 +193,7 @@ class UssdScreenState extends State<UssdScreen> {
               },
             ),
             IconButton(
-              icon: const Icon(Icons.history),
+              icon: const Icon(AppIcons.history),
               tooltip: l10n.history,
               onPressed: () {
                 Navigator.push(
@@ -215,7 +216,7 @@ class UssdScreenState extends State<UssdScreen> {
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                           icon: Icon(
-                            Icons.delete_outline,
+                            AppIcons.delete,
                             size: 18,
                             color: colorScheme.error,
                           ),
@@ -231,7 +232,7 @@ class UssdScreenState extends State<UssdScreen> {
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                           icon: Icon(
-                            Icons.edit,
+                            AppIcons.edit,
                             size: 14,
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -243,7 +244,7 @@ class UssdScreenState extends State<UssdScreen> {
                   ),
                 ),
               ),
-              const Tab(icon: Icon(Icons.add)),
+              const Tab(icon: Icon(AppIcons.add)),
             ],
             tabAlignment: TabAlignment.start,
           ),
@@ -281,7 +282,7 @@ class UssdScreenState extends State<UssdScreen> {
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
-                                      Icons.sim_card,
+                                      AppIcons.sim,
                                       size: 64,
                                       color: Theme.of(
                                         context,
@@ -317,7 +318,7 @@ class UssdScreenState extends State<UssdScreen> {
                                         vertical: 12,
                                       ),
                                     ),
-                                    icon: const Icon(Icons.add),
+                                    icon: const Icon(AppIcons.add),
                                     label: Text(l10n.addOperator),
                                   ),
                                 ],
@@ -528,7 +529,7 @@ class UssdScreenState extends State<UssdScreen> {
                   Text(l10n.noOperatorAvailable, textAlign: TextAlign.center),
                 ...operators.map(
                   (op) => ListTile(
-                    leading: const Icon(Icons.sim_card),
+                    leading: const Icon(AppIcons.sim),
                     title: Text(op.name),
                     onTap: () {
                       Navigator.pop(context);
@@ -667,7 +668,7 @@ class UssdProviderList extends StatelessWidget {
   ) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    IconData iconData = Icons.phone_android;
+    IconData iconData = AppIcons.device;
     Color iconBgColor = colorScheme.primary.withValues(alpha: 0.15);
     Color iconColor = colorScheme.primary;
 
@@ -679,7 +680,7 @@ class UssdProviderList extends StatelessWidget {
         lowerName.contains('dépôt') ||
         lowerName.contains('depot') ||
         lowerName.contains('cash-in')) {
-      iconData = Icons.arrow_downward_rounded;
+      iconData = AppIcons.arrowDown;
       // Teintes de categorie : litteraux d'origine conserves en clair,
       // equivalents lisibles sur fond sombre.
       iconBgColor = colorScheme
@@ -692,14 +693,14 @@ class UssdProviderList extends StatelessWidget {
     } else if (lowerCat.contains('retrait') ||
         lowerName.contains('retrait') ||
         lowerName.contains('cash-out')) {
-      iconData = Icons.arrow_upward_rounded;
+      iconData = AppIcons.arrowUp;
       iconBgColor = colorScheme
           .tone(light: Colors.orange, dark: colorScheme.warning)
           .withValues(alpha: 0.18);
       iconColor = colorScheme.warning; // clair = Colors.orange.shade800
     } else if (lowerCat.contains('marchand') ||
         lowerName.contains('marchand')) {
-      iconData = Icons.storefront_rounded;
+      iconData = AppIcons.productsSelected;
       // Pas de jeton semantique pour le violet : teinte figee, variante
       // pastel en sombre pour rester lisible sur surface foncee.
       const darkPurple = Color(0xFFD0BCFF);
@@ -708,7 +709,7 @@ class UssdProviderList extends StatelessWidget {
           .withValues(alpha: 0.18);
       iconColor = colorScheme.tone(light: Colors.purple, dark: darkPurple);
     } else if (lowerCat.contains('solde') || lowerName.contains('solde')) {
-      iconData = Icons.account_balance_wallet_rounded;
+      iconData = AppIcons.expensesSelected;
       iconBgColor = colorScheme
           .tone(light: Colors.blue, dark: colorScheme.info)
           .withValues(alpha: 0.18);
@@ -795,14 +796,14 @@ class UssdProviderList extends StatelessWidget {
                   ),
                   IconButton(
                     icon: Icon(
-                      Icons.delete_outline,
+                      AppIcons.delete,
                       color: colorScheme.error,
                     ),
                     onPressed: () =>
                         _confirmDeleteOperation(context, provider, op),
                   ),
                   Icon(
-                    Icons.swap_vert,
+                    AppIcons.swapVertical,
                     size: 28,
                     color: colorScheme.onSurfaceVariant,
                   ),

@@ -22,6 +22,7 @@ import '../widgets/app_feedback.dart';
 import '../widgets/category_form_field.dart';
 import '../providers/auth_provider.dart';
 import 'package:uuid/uuid.dart';
+import '../widgets/app_icons.dart';
 
 class OperationScreen extends StatefulWidget {
   final UssdOperation operation;
@@ -399,7 +400,7 @@ class _OperationScreenState extends State<OperationScreen> {
         ),
         child: Row(
           children: [
-            Icon(Icons.info_outline, color: color.withOpacity(0.7), size: 18),
+            Icon(AppIcons.info, color: color.withOpacity(0.7), size: 18),
             const SizedBox(width: 8),
             Text(
               l10n.enterAmountToSeeFees,
@@ -438,7 +439,7 @@ class _OperationScreenState extends State<OperationScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.receipt_long_outlined, color: color, size: 18),
+              Icon(AppIcons.receipt, color: color, size: 18),
               const SizedBox(width: 6),
               Text(
                 l10n.feesBreakdown,
@@ -615,18 +616,18 @@ class _OperationScreenState extends State<OperationScreen> {
                         labelText: _fieldLabel(field),
                         helperText: _fieldHint(field),
                         prefixIcon: Icon(
-                          isAmount ? Icons.payments_outlined : Icons.phone_outlined,
+                          isAmount ? AppIcons.payments : AppIcons.phone,
                         ),
                         suffixIcon: _isPhoneField(field)
                             ? (PlatformCapabilities.of(context).canPickContact
                                 ? IconButton(
-                                    icon: Icon(Icons.contact_phone_outlined, color: _operatorAccentColor),
+                                    icon: Icon(AppIcons.contactPhone, color: _operatorAccentColor),
                                     onPressed: () => _pickContact(controller),
                                   )
                                 : null)
                             : _isMerchantCodeField(field)
                                 ? IconButton(
-                                    icon: Icon(Icons.qr_code_scanner, color: _operatorAccentColor),
+                                    icon: Icon(AppIcons.qrScan, color: _operatorAccentColor),
                                     onPressed: () async {
                                       final result = await Navigator.push(
                                         context,
@@ -698,7 +699,7 @@ class _OperationScreenState extends State<OperationScreen> {
                           ),
                           child: SwitchListTile(
                             secondary: Icon(
-                              Icons.calculate_outlined,
+                              AppIcons.calculator,
                               color: _includeFees
                                   ? _operatorAccentColor
                                   : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -744,7 +745,7 @@ class _OperationScreenState extends State<OperationScreen> {
                           ),
                           child: SwitchListTile(
                             secondary: Icon(
-                              Icons.person_add_alt_1_outlined,
+                              AppIcons.contact,
                               color: _buyForAnother
                                   ? _operatorAccentColor
                                   : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -771,11 +772,11 @@ class _OperationScreenState extends State<OperationScreen> {
                             controller: _controllers['contact'],
                             decoration: InputDecoration(
                               labelText: l10n.recipientNumber,
-                              prefixIcon: const Icon(Icons.phone_outlined),
+                              prefixIcon: const Icon(AppIcons.phone),
                               // Pas de carnet d'adresses sur web : saisie manuelle.
                               suffixIcon: PlatformCapabilities.of(context).canPickContact
                                   ? IconButton(
-                                      icon: Icon(Icons.contact_phone_outlined, color: _operatorAccentColor),
+                                      icon: Icon(AppIcons.contactPhone, color: _operatorAccentColor),
                                       onPressed: () => _pickContact(_controllers['contact']!),
                                     )
                                   : null,
@@ -815,7 +816,7 @@ class _OperationScreenState extends State<OperationScreen> {
                       ),
                       child: SwitchListTile(
                         secondary: Icon(
-                          Icons.receipt_outlined,
+                          AppIcons.receipt,
                           color: _saveAsExpense
                               ? _operatorAccentColor
                               : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -863,7 +864,7 @@ class _OperationScreenState extends State<OperationScreen> {
                       // l'aveugle.
                       Row(
                         children: [
-                          Icon(Icons.currency_exchange,
+                          Icon(AppIcons.currencyExchange,
                               size: 16,
                               color: Theme.of(context)
                                   .colorScheme
@@ -927,7 +928,7 @@ class _OperationScreenState extends State<OperationScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    icon: const Icon(Icons.call),
+                    icon: const Icon(AppIcons.phone),
                     label: Text(
                       l10n.executeOperation,
                       style: const TextStyle(fontSize: 18),

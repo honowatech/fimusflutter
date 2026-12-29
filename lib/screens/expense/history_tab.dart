@@ -14,7 +14,8 @@ import '../expense_detail_screen.dart';
 import 'expense_action_sheets.dart';
 import 'expense_category_filter.dart';
 import 'expense_date_filters.dart';
-import 'expense_filter_bar.dart';
+import 'expense_filter_bar.dart';
+import '../../widgets/app_icons.dart';
 
 /// Onglet « Historique » : liste filtrable des opérations et des dépenses
 /// programmées.
@@ -147,7 +148,7 @@ class ExpenseHistoryTab extends StatelessWidget {
                           foregroundColor: isIncome
                               ? Theme.of(context).colorScheme.income
                               : Theme.of(context).colorScheme.expense,
-                          child: Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward),
+                          child: Icon(isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
                         ),
                         title: Text(transaction.title, style: const TextStyle(fontWeight: FontWeight.bold)),
                         subtitle: Text(subtitleText),
@@ -213,7 +214,7 @@ class _ScheduledExpenseTile extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: Theme.of(context).colorScheme.warningContainer,
         foregroundColor: Theme.of(context).colorScheme.onWarningContainer,
-        child: const Icon(Icons.schedule),
+        child: const Icon(AppIcons.schedule),
       ),
       title: Text(expense.title, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(subtitle),

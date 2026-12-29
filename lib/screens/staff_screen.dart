@@ -6,6 +6,7 @@ import '../models/staff_member.dart';
 import '../providers/staff_provider.dart';
 import '../widgets/app_feedback.dart';
 import 'add_staff_screen.dart';
+import '../widgets/app_icons.dart';
 
 class StaffScreen extends StatefulWidget {
   static final GlobalKey<StaffScreenState> globalKey =
@@ -86,10 +87,10 @@ class StaffScreenState extends State<StaffScreen> {
               onChanged: (val) => staffProvider.setSearchQuery(val),
               decoration: InputDecoration(
                 hintText: l10n.searchStaffHint,
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const Icon(AppIcons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear),
+                        icon: const Icon(AppIcons.close),
                         onPressed: () {
                           _searchController.clear();
                           staffProvider.setSearchQuery('');
@@ -142,7 +143,7 @@ class StaffScreenState extends State<StaffScreen> {
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
-                                  Icons.badge_outlined,
+                                  AppIcons.badge,
                                   size: 64,
                                   color: theme.colorScheme.primary,
                                 ),
@@ -170,7 +171,7 @@ class StaffScreenState extends State<StaffScreen> {
                                 const SizedBox(height: 24),
                                 ElevatedButton.icon(
                                   onPressed: handleFabPress,
-                                  icon: const Icon(Icons.add),
+                                  icon: const Icon(AppIcons.add),
                                   label: Text(l10n.addStaffMember),
                                   style: ElevatedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -275,7 +276,7 @@ class StaffScreenState extends State<StaffScreen> {
                                               Row(
                                                 children: [
                                                   Icon(
-                                                    Icons.phone_outlined,
+                                                    AppIcons.phone,
                                                     size: 13,
                                                     color: theme.colorScheme.onSurfaceVariant,
                                                   ),
@@ -298,7 +299,7 @@ class StaffScreenState extends State<StaffScreen> {
                                           member.phoneNumber!.isNotEmpty) ...[
                                         IconButton(
                                           icon: Icon(
-                                            Icons.phone,
+                                            AppIcons.phone,
                                             color: theme.colorScheme.primary,
                                             size: 20,
                                           ),
@@ -308,7 +309,7 @@ class StaffScreenState extends State<StaffScreen> {
 
                                       // Menu d'options
                                       PopupMenuButton<String>(
-                                        icon: const Icon(Icons.more_vert),
+                                        icon: const Icon(AppIcons.more),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(12),
                                         ),
@@ -329,7 +330,7 @@ class StaffScreenState extends State<StaffScreen> {
                                             value: 'edit',
                                             child: Row(
                                               children: [
-                                                const Icon(Icons.edit_outlined, size: 20),
+                                                const Icon(AppIcons.edit, size: 20),
                                                 const SizedBox(width: 10),
                                                 Text(l10n.modify),
                                               ],
@@ -340,7 +341,7 @@ class StaffScreenState extends State<StaffScreen> {
                                             child: Row(
                                               children: [
                                                 Icon(
-                                                  Icons.delete_outline,
+                                                  AppIcons.delete,
                                                   color: theme.colorScheme.error,
                                                   size: 20,
                                                 ),

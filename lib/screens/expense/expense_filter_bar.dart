@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import 'expense_date_filters.dart';
+import '../../widgets/app_icons.dart';
 
 /// Barre de filtres (période + type + catégories) partagée par les onglets
 /// Tableau de bord et Historique.
@@ -78,7 +79,7 @@ class ExpenseFilterBar extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.edit_calendar, size: 14, color: Theme.of(context).colorScheme.primary),
+                                Icon(AppIcons.calendarEdit, size: 14, color: Theme.of(context).colorScheme.primary),
                                 const SizedBox(width: 4),
                                 Text(
                                   '${customDateRange!.start.day.toString().padLeft(2, '0')}/${customDateRange!.start.month.toString().padLeft(2, '0')} - ${customDateRange!.end.day.toString().padLeft(2, '0')}/${customDateRange!.end.month.toString().padLeft(2, '0')}',

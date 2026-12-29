@@ -10,6 +10,7 @@ import '../../utils/translation_helper.dart';
 import '../add_expense_screen.dart';
 import '../add_scheduled_expense_screen.dart';
 import 'expense_delete_dialogs.dart';
+import '../../widgets/app_icons.dart';
 
 /// Feuille d'actions (appui long) d'une dépense programmée : modifier /
 /// annuler.
@@ -47,7 +48,7 @@ void showScheduledExpenseActionBottomSheet(BuildContext context, Expense expense
                     CircleAvatar(
                       backgroundColor: theme.colorScheme.warningContainer,
                       foregroundColor: theme.colorScheme.onWarningContainer,
-                      child: const Icon(Icons.schedule),
+                      child: const Icon(AppIcons.schedule),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -100,7 +101,7 @@ void showScheduledExpenseActionBottomSheet(BuildContext context, Expense expense
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    Icons.edit_outlined,
+                    AppIcons.edit,
                     color: theme.colorScheme.primary,
                   ),
                 ),
@@ -133,7 +134,7 @@ void showScheduledExpenseActionBottomSheet(BuildContext context, Expense expense
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    Icons.delete_outline,
+                    AppIcons.delete,
                     color: theme.colorScheme.onErrorContainer,
                   ),
                 ),
@@ -209,7 +210,7 @@ void showExpenseActionBottomSheet(BuildContext context, Expense transaction) {
                       foregroundColor: isIncome
                           ? theme.colorScheme.income
                           : theme.colorScheme.expense,
-                      child: Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward),
+                      child: Icon(isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -265,7 +266,7 @@ void showExpenseActionBottomSheet(BuildContext context, Expense transaction) {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    Icons.edit_outlined,
+                    AppIcons.edit,
                     color: theme.colorScheme.primary,
                   ),
                 ),
@@ -302,7 +303,7 @@ void showExpenseActionBottomSheet(BuildContext context, Expense transaction) {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    Icons.delete_outline,
+                    AppIcons.delete,
                     color: theme.colorScheme.onErrorContainer,
                   ),
                 ),

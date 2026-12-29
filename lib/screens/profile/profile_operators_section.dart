@@ -4,6 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/ussd_provider.dart';
 import '../../widgets/settings_section_card.dart';
 import '../add_operator_screen.dart';
+import '../../widgets/app_icons.dart';
 
 /// Carte « Mes opérateurs » de l'onglet « Mon compte ».
 ///
@@ -24,7 +25,7 @@ class ProfileOperatorsSection extends StatelessWidget {
 
         return SettingsSectionCard(
           title: l10n.myOperators,
-          icon: Icons.sim_card,
+          icon: AppIcons.sim,
           theme: theme,
           action: OutlinedButton.icon(
             onPressed: () {
@@ -50,7 +51,7 @@ class ProfileOperatorsSection extends StatelessWidget {
                 vertical: 8,
               ),
             ),
-            icon: const Icon(Icons.add, size: 16),
+            icon: const Icon(AppIcons.add, size: 16),
             label: Text(l10n.add),
           ),
           children: operators.isEmpty
@@ -74,7 +75,7 @@ class ProfileOperatorsSection extends StatelessWidget {
                               backgroundColor:
                                   theme.colorScheme.primaryContainer,
                               child: Icon(
-                                Icons.cell_tower,
+                                AppIcons.operator,
                                 color: theme.colorScheme.onPrimaryContainer,
                               ),
                             ),
@@ -88,7 +89,7 @@ class ProfileOperatorsSection extends StatelessWidget {
                               op.userPhoneNumber ?? l10n.noNumberDefined,
                             ),
                             trailing: const Icon(
-                              Icons.chevron_right,
+                              AppIcons.chevron,
                               color: Colors.grey,
                             ),
                             onTap: () {

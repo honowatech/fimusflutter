@@ -16,6 +16,7 @@ import '../utils/currency_converter.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_feedback.dart';
 import '../services/exchange_rate_service.dart';
+import '../widgets/app_icons.dart';
 
 /// Solde d'une dette accompagné de la devise dans laquelle il a un sens.
 ///
@@ -214,7 +215,7 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: scheme.expense.withValues(alpha: 0.15),
-                  child: Icon(Icons.arrow_downward, color: scheme.expense),
+                  child: Icon(AppIcons.arrowDown, color: scheme.expense),
                 ),
                 title: Text(l10n.borrowAction),
                 subtitle: Text(l10n.borrowSubtitle),
@@ -234,7 +235,7 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: scheme.income.withValues(alpha: 0.15),
-                  child: Icon(Icons.arrow_upward, color: scheme.income),
+                  child: Icon(AppIcons.arrowUp, color: scheme.income),
                 ),
                 title: Text(l10n.lendAction),
                 subtitle: Text(l10n.lendSubtitle),
@@ -254,7 +255,7 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: scheme.infoContainer,
-                  child: Icon(Icons.payments_outlined, color: scheme.onInfoContainer),
+                  child: Icon(AppIcons.payments, color: scheme.onInfoContainer),
                 ),
                 title: Text(l10n.repaymentAction),
                 onTap: () {
@@ -338,8 +339,8 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
                                   : scheme.income.withValues(alpha: 0.12)),
                           child: Icon(
                             isSettled
-                                ? Icons.check_circle_outline
-                                : (isDebt ? Icons.arrow_downward : Icons.arrow_upward),
+                                ? AppIcons.success
+                                : (isDebt ? AppIcons.arrowDown : AppIcons.arrowUp),
                             color: isSettled
                                 ? scheme.onSurfaceVariant
                                 : (isDebt ? scheme.expense : scheme.income),
@@ -483,7 +484,7 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
                   ),
                   color: debtCardBackground,
                   textColor: debtCardText,
-                  icon: Icons.arrow_downward,
+                  icon: AppIcons.arrowDown,
                 ),
               ),
               const SizedBox(width: 16),
@@ -499,7 +500,7 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
                   ),
                   color: receivableCardBackground,
                   textColor: receivableCardText,
-                  icon: Icons.arrow_upward,
+                  icon: AppIcons.arrowUp,
                 ),
               ),
             ],
@@ -753,7 +754,7 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
         leading: CircleAvatar(
           backgroundColor: amountColor.withValues(alpha: 0.1),
           child: Icon(
-            isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+            isIncome ? AppIcons.arrowDown : AppIcons.arrowUp,
             color: amountColor,
           ),
         ),
@@ -846,7 +847,7 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
               children: [
                 Row(
                   children: [
-                    Icon(Icons.info_outline, color: scheme.onWarningContainer),
+                    Icon(AppIcons.info, color: scheme.onWarningContainer),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -861,13 +862,13 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton.icon(
-                      icon: Icon(Icons.close, color: scheme.error),
+                      icon: Icon(AppIcons.close, color: scheme.error),
                       label: Text(l10n.delete, style: TextStyle(color: scheme.error)),
                       onPressed: () => _confirmRejectDebt(context, expense),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton.icon(
-                      icon: const Icon(Icons.check, color: onValidate),
+                      icon: const Icon(AppIcons.check, color: onValidate),
                       label: Text(l10n.validate),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: validateBackground,

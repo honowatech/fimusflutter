@@ -20,6 +20,7 @@ import '../widgets/weekly_summary_band.dart';
 import '../services/notification_permission_service.dart';
 import '../widgets/battery_optimization_banner.dart';
 import '../utils/app_theme.dart';
+import '../widgets/app_icons.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -43,10 +44,10 @@ class HomeScreen extends StatelessWidget {
     final (hasProducts, hasStaff) = context.select<ProfileProvider, (bool, bool)>(
         (p) => (p.profile.hasProducts, p.profile.hasStaff));
     final (specializedLabel, specializedIcon) = hasProducts
-        ? (l10n.navProducts, Icons.storefront_rounded)
+        ? (l10n.navProducts, AppIcons.productsSelected)
         : hasStaff
-            ? (l10n.navStaff, Icons.badge_rounded)
-            : (l10n.ussdMenu, Icons.dialpad_rounded);
+            ? (l10n.navStaff, AppIcons.badge)
+            : (l10n.ussdMenu, AppIcons.ussd);
 
     return Scaffold(
       body: RefreshIndicator(
@@ -78,7 +79,7 @@ class HomeScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.warning_amber_rounded,
+                          AppIcons.warning,
                           color: theme.colorScheme.warning,
                         ),
                         const SizedBox(width: 12),
@@ -136,7 +137,7 @@ class HomeScreen extends StatelessWidget {
                     child: _buildActionCard(
                       context,
                       title: l10n.addIncomeAction,
-                      icon: Icons.attach_money_rounded,
+                      icon: AppIcons.money,
                       // Vert de marque des montants positifs.
                       iconColor: theme.colorScheme.income,
                       onTap: () {
@@ -154,7 +155,7 @@ class HomeScreen extends StatelessWidget {
                     child: _buildActionCard(
                       context,
                       title: l10n.addBorrowAction,
-                      icon: Icons.download_rounded,
+                      icon: AppIcons.download,
                       iconColor: theme.colorScheme.tone(
                         light: const Color(0xFFFF9100),
                         dark: const Color(0xFFFFB04D),
@@ -178,7 +179,7 @@ class HomeScreen extends StatelessWidget {
                     child: _buildActionCard(
                       context,
                       title: l10n.addAccountAction,
-                      icon: Icons.account_balance_wallet_rounded,
+                      icon: AppIcons.expensesSelected,
                       iconColor: theme.colorScheme.tone(
                         light: const Color(0xFF00B0FF),
                         dark: const Color(0xFF6FD0FF),
@@ -216,7 +217,7 @@ class HomeScreen extends StatelessWidget {
                     child: _buildActionCard(
                       context,
                       title: l10n.addExpenseAction,
-                      icon: Icons.money_off_rounded,
+                      icon: AppIcons.moneyOff,
                       iconColor: theme.colorScheme.tone(
                         light: const Color(0xFFFF5274),
                         dark: const Color(0xFFFF8FA6),
@@ -236,7 +237,7 @@ class HomeScreen extends StatelessWidget {
                     child: _buildActionCard(
                       context,
                       title: l10n.addLendAction,
-                      icon: Icons.upload_rounded,
+                      icon: AppIcons.upload,
                       // Indigo trop sombre sur fond noir : variante eclaircie.
                       iconColor: theme.colorScheme.tone(
                         light: const Color(0xFF651FFF),
@@ -537,7 +538,7 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
                                 ),
                                 child: const Center(
                                   child: Icon(
-                                    Icons.campaign_outlined,
+                                    AppIcons.announcement,
                                     size: 48,
                                     color: Colors.white,
                                   ),
@@ -554,7 +555,7 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
                               ),
                               child: const Center(
                                 child: Icon(
-                                  Icons.campaign_outlined,
+                                  AppIcons.announcement,
                                   size: 48,
                                   color: Colors.white,
                                 ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:monitrack/l10n/app_localizations.dart';
+import 'package:monitrack/l10n/app_localizations.dart';
+import '../widgets/app_icons.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});
@@ -61,7 +62,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.qr_code_scanner, color: Colors.white54, size: 60),
+                  Icon(AppIcons.qrScan, color: Colors.white54, size: 60),
                 ],
               ),
             ),

@@ -18,6 +18,7 @@ import '../widgets/add_contact_bottom_sheet.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_pickers.dart';
 import 'package:uuid/uuid.dart';
+import '../widgets/app_icons.dart';
 
 class AddDebtOperationScreen extends StatefulWidget {
   final String? initialTag;
@@ -355,7 +356,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
               content: Row(
                 children: [
                   Icon(
-                    isNetworkOrSyncError ? Icons.cloud_off : Icons.warning_amber_rounded,
+                    isNetworkOrSyncError ? AppIcons.offline : AppIcons.warning,
                     // Les deux fonds ci-dessous restent sombres et saturés dans les
                     // deux thèmes : le blanc y garde un contraste AA.
                     color: Colors.white,
@@ -595,7 +596,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                     value: '__add_new__',
                     child: Row(
                       children: [
-                        const Icon(Icons.add, size: 18),
+                        const Icon(AppIcons.add, size: 18),
                         const SizedBox(width: 8),
                         Text(l10n.addDebtTag),
                       ],
@@ -721,7 +722,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
               // compte en devise étrangère, le préfixe du champ passe inaperçu.
               Row(
                 children: [
-                  Icon(Icons.currency_exchange,
+                  Icon(AppIcons.currencyExchange,
                       size: 16, color: colorScheme.onSurfaceVariant),
                   const SizedBox(width: 6),
                   Text(
@@ -950,7 +951,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
               ListTile(
                 title: Text(l10n.date),
                 subtitle: Text(_selectedDate.formatDayMonthYear()),
-                trailing: const Icon(Icons.calendar_today),
+                trailing: const Icon(AppIcons.calendar),
                 onTap: _pickDate,
                 shape: RoundedRectangleBorder(
                   side: BorderSide(color: colorScheme.outlineVariant),
@@ -981,7 +982,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                           : l10n.selectDate,
                       style: TextStyle(fontWeight: FontWeight.bold, color: dueDateAccent),
                     ),
-                    trailing: Icon(Icons.event, color: dueDateAccent),
+                    trailing: Icon(AppIcons.event, color: dueDateAccent),
                     onTap: _pickDueDate,
                     shape: RoundedRectangleBorder(
                       side: BorderSide(color: dueDateAccent),
@@ -1024,7 +1025,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: const Icon(Icons.save),
+                icon: const Icon(AppIcons.save),
                 label: Text(
                   l10n.save,
                   style: const TextStyle(fontSize: 18),

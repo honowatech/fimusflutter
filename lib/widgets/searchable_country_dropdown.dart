@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
+import 'app_icons.dart';
 
 class SearchableCountryDropdown<T> extends FormField<T> {
   final List<Map<String, dynamic>> countries;
@@ -60,7 +61,7 @@ class SearchableCountryDropdown<T> extends FormField<T> {
 
             final inputDecoration = decoration.copyWith(
               errorText: state.errorText,
-              suffixIcon: const Icon(Icons.arrow_drop_down),
+              suffixIcon: const Icon(AppIcons.expand),
             );
 
             return InkWell(
@@ -179,7 +180,7 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(AppIcons.close),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -189,10 +190,10 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: l10n.searchCountryHint,
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const Icon(AppIcons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear),
+                        icon: const Icon(AppIcons.close),
                         onPressed: () {
                           _searchController.clear();
                         },
@@ -233,7 +234,7 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
                             ),
                           ),
                           trailing: isSelected
-                              ? Icon(Icons.check, color: theme.colorScheme.primary)
+                              ? Icon(AppIcons.check, color: theme.colorScheme.primary)
                               : null,
                           selected: isSelected,
                           onTap: () {

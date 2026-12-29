@@ -4,6 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/auth_service.dart';
 import '../../login_screen.dart';
+import '../../../widgets/app_icons.dart';
 
 /// Multicompte : liste des comptes connectés sur cet appareil, avec
 /// changement de compte rapide et ajout d'un compte (dans la limite
@@ -31,7 +32,7 @@ void showAccountsSheet(BuildContext context) {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       children: [
-                        Icon(Icons.switch_account_rounded,
+                        Icon(AppIcons.switchAccount,
                             color: theme.colorScheme.primary),
                         const SizedBox(width: 12),
                         Expanded(
@@ -41,7 +42,7 @@ void showAccountsSheet(BuildContext context) {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(AppIcons.close),
                           onPressed: () => Navigator.pop(sheetContext),
                         ),
                       ],
@@ -61,7 +62,7 @@ void showAccountsSheet(BuildContext context) {
                         backgroundColor:
                             theme.colorScheme.primary.withValues(alpha: 0.15),
                         child: isActive
-                            ? Icon(Icons.check_circle_rounded,
+                            ? Icon(AppIcons.successFilled,
                                 color: theme.colorScheme.primary)
                             : Text(
                                 name.isNotEmpty
@@ -104,7 +105,7 @@ void showAccountsSheet(BuildContext context) {
                   const Divider(height: 1),
                   ListTile(
                     leading: Icon(
-                      Icons.person_add_alt_1_rounded,
+                      AppIcons.contact,
                       color: authProvider.canAddAccount
                           ? theme.colorScheme.primary
                           : theme.disabledColor,

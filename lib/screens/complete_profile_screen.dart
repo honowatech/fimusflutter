@@ -4,6 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../services/auth_service.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
 
 class CompleteProfileScreen extends StatefulWidget {
   const CompleteProfileScreen({super.key});
@@ -57,7 +58,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: const Icon(AppIcons.logout),
             onPressed: () {
               context.read<AuthProvider>().logout(context: context);
             },
@@ -73,7 +74,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Icon(
-                  Icons.account_circle,
+                  AppIcons.avatar,
                   size: 64,
                   color: theme.colorScheme.primary,
                 ),
@@ -116,7 +117,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           child: Column(
                             children: [
                               Icon(
-                                Icons.person_rounded,
+                                AppIcons.profileSelected,
                                 color: selectedType == 'particulier'
                                     ? theme.colorScheme.primary
                                     : theme.colorScheme.onSurfaceVariant,
@@ -161,7 +162,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           child: Column(
                             children: [
                               Icon(
-                                Icons.storefront_outlined,
+                                AppIcons.products,
                                 color: selectedType == 'petit_commerce'
                                     ? theme.colorScheme.primary
                                     : theme.colorScheme.onSurfaceVariant,
@@ -210,7 +211,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           child: Column(
                             children: [
                               Icon(
-                                Icons.business_outlined,
+                                AppIcons.business,
                                 color: selectedType == 'entreprise'
                                     ? theme.colorScheme.primary
                                     : theme.colorScheme.onSurfaceVariant,
@@ -255,7 +256,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           child: Column(
                             children: [
                               Icon(
-                                Icons.point_of_sale_outlined,
+                                AppIcons.pointOfSale,
                                 color: selectedType == 'kiosque'
                                     ? theme.colorScheme.primary
                                     : theme.colorScheme.onSurfaceVariant,
@@ -328,7 +329,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                   controller: _pseudoController,
                   decoration: InputDecoration(
                     hintText: l10n.pseudoExample,
-                    prefixIcon: const Icon(Icons.alternate_email),
+                    prefixIcon: const Icon(AppIcons.at),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {

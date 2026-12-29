@@ -10,6 +10,7 @@ import '../services/notification_service.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/searchable_country_dropdown.dart';
 import '../utils/app_theme.dart';
+import '../widgets/app_icons.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -161,7 +162,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     _currentStep > 0
                         ? IconButton(
-                            icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                            icon: const Icon(AppIcons.back),
                             onPressed: _previousPage,
                             tooltip: l10n.back,
                           )
@@ -279,7 +280,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: _OptionCard(
                   title: l10n.french,
                   subtitle: l10n.officialLanguage,
-                  icon: Icons.language_rounded,
+                  icon: AppIcons.language,
                   isSelected: localeProvider.locale.languageCode == 'fr',
                   onTap: () => localeProvider.setLocale(const Locale('fr')),
                 ),
@@ -289,7 +290,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: _OptionCard(
                   title: l10n.english,
                   subtitle: l10n.defaultLanguage,
-                  icon: Icons.language_rounded,
+                  icon: AppIcons.language,
                   isSelected: localeProvider.locale.languageCode == 'en',
                   onTap: () => localeProvider.setLocale(const Locale('en')),
                 ),
@@ -314,7 +315,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1),
                 ),
                 const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward_rounded),
+                const Icon(AppIcons.forward),
               ],
             ),
           ),
@@ -362,7 +363,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   labelBuilder: (country) => country['name'] as String? ?? '',
                   valueBuilder: (country) => country['id'] as int,
                   decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.flag_outlined),
+                    prefixIcon: const Icon(AppIcons.flag),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   hint: l10n.country,
@@ -386,7 +387,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1),
                 ),
                 const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward_rounded),
+                const Icon(AppIcons.forward),
               ],
             ),
           ),
@@ -444,7 +445,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ],
                   ),
                   child: Icon(
-                    Icons.notifications_active_rounded,
+                    AppIcons.notificationsActive,
                     // Pose sur le degrade `primary`.
                     color: theme.colorScheme.onPrimary,
                     size: 44,
@@ -479,7 +480,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
           // Avantages clés (Checklist de bénéfices UX)
           _BenefitTile(
-            icon: Icons.alarm_on_rounded,
+            icon: AppIcons.alarmOn,
             iconColor: theme.colorScheme.tone(
               light: Colors.orange.shade700,
               dark: theme.colorScheme.warning,
@@ -489,7 +490,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 12),
           _BenefitTile(
-            icon: Icons.groups_rounded,
+            icon: AppIcons.teamSelected,
             iconColor: theme.colorScheme.tone(
               light: Colors.blue.shade700,
               dark: theme.colorScheme.info,
@@ -526,7 +527,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Icons.check_circle_rounded,
+                        AppIcons.successFilled,
                         color: theme.colorScheme.tone(
                           light: Colors.green,
                           dark: theme.colorScheme.success,
@@ -573,7 +574,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Icons.notifications_off_rounded,
+                        AppIcons.notificationsOff,
                         // clair = Colors.orange.shade800
                         color: theme.colorScheme.warning,
                         size: 24,
@@ -607,7 +608,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             strokeWidth: 2.5,
                           ),
                         )
-                      : const Icon(Icons.notifications_active_rounded, size: 22),
+                      : const Icon(AppIcons.notificationsActive, size: 22),
                   label: Text(
                     l10n.onboardingEnableNotifications,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.5),
@@ -676,7 +677,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: _OptionCard(
                   title: l10n.profileTypePersonal,
                   subtitle: l10n.personalManagement,
-                  icon: Icons.person_outline_rounded,
+                  icon: AppIcons.profile,
                   isSelected: _selectedProfileType == 'particulier',
                   onTap: () => setState(() => _selectedProfileType = 'particulier'),
                 ),
@@ -686,7 +687,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: _OptionCard(
                   title: l10n.profileTypeSmallBusiness,
                   subtitle: l10n.profileTypeSmallBusinessDesc,
-                  icon: Icons.storefront_outlined,
+                  icon: AppIcons.products,
                   isSelected: _selectedProfileType == 'petit_commerce',
                   onTap: () => setState(() => _selectedProfileType = 'petit_commerce'),
                 ),
@@ -700,7 +701,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: _OptionCard(
                   title: l10n.profileTypeCompany,
                   subtitle: l10n.profileTypeCompanyDesc,
-                  icon: Icons.business_outlined,
+                  icon: AppIcons.business,
                   isSelected: _selectedProfileType == 'entreprise',
                   onTap: () => setState(() => _selectedProfileType = 'entreprise'),
                 ),
@@ -710,7 +711,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: _OptionCard(
                   title: l10n.profileTypeKiosk,
                   subtitle: l10n.profileTypeKioskDesc,
-                  icon: Icons.point_of_sale_outlined,
+                  icon: AppIcons.pointOfSale,
                   isSelected: _selectedProfileType == 'kiosque',
                   onTap: () => setState(() => _selectedProfileType = 'kiosque'),
                 ),

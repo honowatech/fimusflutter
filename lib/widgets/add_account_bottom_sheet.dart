@@ -11,7 +11,8 @@ import '../providers/contact_provider.dart';
 import '../providers/profile_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
-import 'add_contact_bottom_sheet.dart';
+import 'add_contact_bottom_sheet.dart';
+import 'app_icons.dart';
 
 class AddAccountBottomSheet extends StatefulWidget {
   final VoidCallback? onSuccess;
@@ -116,7 +117,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close),
+                        icon: const Icon(AppIcons.close),
                         onPressed: () => Navigator.pop(sheetContext),
                       ),
                     ],
@@ -126,7 +127,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                   TextField(
                     decoration: InputDecoration(
                       hintText: l10n.search,
-                      prefixIcon: const Icon(Icons.search, size: 20),
+                      prefixIcon: const Icon(AppIcons.search, size: 20),
                       isDense: true,
                       filled: true,
                       // Fond neutre du champ de recherche : gris tres clair
@@ -161,7 +162,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                         });
                       }
                     },
-                    icon: const Icon(Icons.person_add_alt_1, size: 18),
+                    icon: const Icon(AppIcons.contact, size: 18),
                     label: Text(l10n.addContactTitle),
                     style: OutlinedButton.styleFrom(
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -335,7 +336,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
             content: Row(
               children: [
                 Icon(
-                  isNetworkOrSyncError ? Icons.cloud_off : Icons.warning_amber_rounded,
+                  isNetworkOrSyncError ? AppIcons.offline : AppIcons.warning,
                   color: Colors.white,
                 ),
                 const SizedBox(width: 12),
@@ -397,7 +398,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
               autofocus: true,
               decoration: InputDecoration(
                 labelText: l10n.accountName,
-                prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
+                prefixIcon: const Icon(AppIcons.expenses),
                 border: const OutlineInputBorder(),
               ),
               validator: (val) {
@@ -414,7 +415,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                 labelText: widget.existingAccount == null
                     ? l10n.initialBalance
                     : l10n.currentBalance,
-                prefixIcon: const Icon(Icons.attach_money),
+                prefixIcon: const Icon(AppIcons.money),
                 suffixText: currency,
                 border: const OutlineInputBorder(),
               ),
@@ -438,7 +439,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                     children: [
                       // Section partage : suit la couleur de marque (teal par
                       // defaut) au lieu d'un teal fige.
-                      Icon(Icons.people_outline, size: 20, color: scheme.primary),
+                      Icon(AppIcons.people, size: 20, color: scheme.primary),
                       const SizedBox(width: 8),
                       Text(
                         l10n.shareWithContacts,
@@ -447,7 +448,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                       const Spacer(),
                       TextButton.icon(
                         onPressed: _openMultiContactSelector,
-                        icon: const Icon(Icons.add, size: 18),
+                        icon: const Icon(AppIcons.add, size: 18),
                         label: Text(
                           _selectedContacts.isEmpty ? l10n.addContactsToShare : 'Modifier (${_selectedContacts.length})',
                           style: const TextStyle(fontSize: 13),
@@ -503,7 +504,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                                 color: scheme.onPrimaryContainer,
                               ),
                             ),
-                            deleteIcon: const Icon(Icons.cancel, size: 16),
+                            deleteIcon: const Icon(AppIcons.cancel, size: 16),
                             onDeleted: () {
                               setState(() {
                                 _selectedContacts.removeWhere((c) => c.id == contact.id);

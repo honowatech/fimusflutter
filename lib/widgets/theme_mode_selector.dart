@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../providers/theme_provider.dart';
+import 'app_icons.dart';
 
 /// Sélecteur du mode d'affichage (système / clair / sombre).
 ///
@@ -20,15 +21,15 @@ class ThemeModeSelector extends StatelessWidget {
 
     final options = <ThemeMode, ({IconData icon, String label})>{
       ThemeMode.system: (
-        icon: Icons.brightness_auto_outlined,
+        icon: AppIcons.autoMode,
         label: l10n.themeModeSystem,
       ),
       ThemeMode.light: (
-        icon: Icons.light_mode_outlined,
+        icon: AppIcons.lightMode,
         label: l10n.themeModeLight,
       ),
       ThemeMode.dark: (
-        icon: Icons.dark_mode_outlined,
+        icon: AppIcons.darkMode,
         label: l10n.themeModeDark,
       ),
     };
@@ -45,7 +46,7 @@ class ThemeModeSelector extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    Icons.brightness_6_outlined,
+                    AppIcons.appearance,
                     size: 20,
                     color: colorScheme.primary,
                   ),

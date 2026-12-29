@@ -8,6 +8,7 @@ import '../providers/product_provider.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/product_photo.dart';
+import '../widgets/app_icons.dart';
 
 class AddProductScreen extends StatefulWidget {
   final Product? productToEdit;
@@ -98,7 +99,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined),
+                leading: const Icon(AppIcons.camera),
                 title: Text(l10n.takePhoto),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -106,7 +107,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined),
+                leading: const Icon(AppIcons.gallery),
                 title: Text(l10n.chooseFromGallery),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -115,7 +116,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ),
               if (_photoPath != null)
                 ListTile(
-                  leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+                  leading: Icon(AppIcons.delete, color: theme.colorScheme.error),
                   title: Text(
                     l10n.deletePhoto,
                     style: TextStyle(color: theme.colorScheme.error),
@@ -230,7 +231,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                Icons.add_a_photo_outlined,
+                                AppIcons.addPhoto,
                                 size: 36,
                                 color: theme.colorScheme.primary,
                               ),
@@ -262,7 +263,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                     color: Colors.black54,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.edit, color: Colors.white, size: 16),
+                                  child: const Icon(AppIcons.edit, color: Colors.white, size: 16),
                                 ),
                               ),
                             ],
@@ -283,7 +284,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   hintText: l10n.productNameHint,
-                  prefixIcon: const Icon(Icons.shopping_bag_outlined),
+                  prefixIcon: const Icon(AppIcons.shoppingBag),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -306,7 +307,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 decoration: InputDecoration(
                   hintText: '0',
                   suffixText: currency,
-                  prefixIcon: const Icon(Icons.sell_outlined),
+                  prefixIcon: const Icon(AppIcons.category),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {

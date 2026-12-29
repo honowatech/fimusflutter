@@ -9,6 +9,7 @@ import '../contacts_screen.dart';
 import '../login_screen.dart';
 import 'dialogs/account_actions_dialogs.dart';
 import 'dialogs/accounts_sheet.dart';
+import '../../widgets/app_icons.dart';
 
 /// Carte « Compte & Synchronisation » de l'onglet « Mon compte » :
 /// identité du compte connecté, pseudo, contacts, synchronisation,
@@ -31,7 +32,7 @@ class ProfileAccountSection extends StatelessWidget {
                 leading: CircleAvatar(
                   backgroundColor: theme.colorScheme.primaryContainer,
                   child: Icon(
-                    Icons.person,
+                    AppIcons.profileSelected,
                     color: theme.colorScheme.onPrimaryContainer,
                   ),
                 ),
@@ -46,7 +47,7 @@ class ProfileAccountSection extends StatelessWidget {
               const Divider(height: 1, indent: 16),
               ListTile(
                 leading: Icon(
-                  Icons.vpn_key_rounded,
+                  AppIcons.key,
                   color: theme.colorScheme.primary,
                 ),
                 title: Text(l10n.myPseudo),
@@ -58,7 +59,7 @@ class ProfileAccountSection extends StatelessWidget {
                   ),
                 ),
                 trailing: IconButton(
-                  icon: const Icon(Icons.copy_rounded),
+                  icon: const Icon(AppIcons.copy),
                   onPressed: () {
                     final pseudo = authProvider.userPseudo;
                     if (pseudo != null) {
@@ -73,7 +74,7 @@ class ProfileAccountSection extends StatelessWidget {
               const Divider(height: 1, indent: 16),
               ListTile(
                 leading: Icon(
-                  Icons.people_alt_rounded,
+                  AppIcons.peopleSelected,
                   color: theme.colorScheme.primary,
                 ),
                 title: Text(l10n.myContacts),
@@ -99,7 +100,7 @@ class ProfileAccountSection extends StatelessWidget {
                         ),
                       )
                     : Icon(
-                        Icons.sync_rounded,
+                        AppIcons.sync,
                         color: theme.colorScheme.primary,
                       ),
                 title: Text(l10n.syncNow),
@@ -132,7 +133,7 @@ class ProfileAccountSection extends StatelessWidget {
               // --- Multicompte : comptes connectés sur cet appareil ---
               ListTile(
                 leading: Icon(
-                  Icons.switch_account_rounded,
+                  AppIcons.switchAccount,
                   color: theme.colorScheme.primary,
                 ),
                 title: Text(l10n.accounts),
@@ -146,7 +147,7 @@ class ProfileAccountSection extends StatelessWidget {
               const Divider(height: 1, indent: 16),
               ListTile(
                 leading: const Icon(
-                  Icons.logout_rounded,
+                  AppIcons.logout,
                   color: Colors.red,
                 ),
                 title: Text(
@@ -158,7 +159,7 @@ class ProfileAccountSection extends StatelessWidget {
               const Divider(height: 1, indent: 16),
               ListTile(
                 leading: const Icon(
-                  Icons.delete_forever_rounded,
+                  AppIcons.deleteForever,
                   color: Colors.red,
                 ),
                 title: Text(
@@ -189,7 +190,7 @@ class ProfileAccountSection extends StatelessWidget {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.login),
+                      icon: const Icon(AppIcons.login),
                       label: Text(l10n.login),
                     ),
                   ],

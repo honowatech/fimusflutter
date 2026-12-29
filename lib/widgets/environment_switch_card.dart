@@ -6,6 +6,7 @@ import '../providers/app_config_provider.dart';
 import '../utils/app_theme.dart';
 import 'app_feedback.dart';
 import 'settings_section_card.dart';
+import 'app_icons.dart';
 
 /// Carte « Environnement » du profil (administrateur / debug) : un
 /// interrupteur bascule entre production (fimus.honowa.com) et
@@ -72,7 +73,7 @@ class EnvironmentSwitchCard extends StatelessWidget {
     // l'origine, la carte n'offre plus que l'information et le test.
     final locked = appConfig.isLockedByOrigin;
     final envIcon = Icon(
-      env.isPreprod ? Icons.science_rounded : Icons.cloud_done_rounded,
+      env.isPreprod ? AppIcons.experimental : AppIcons.cloudDone,
       color: env.isPreprod ? preprodAmber : okGreen,
     );
     final envTitle = Text(
@@ -82,7 +83,7 @@ class EnvironmentSwitchCard extends StatelessWidget {
 
     return SettingsSectionCard(
       title: l10n.environmentDevMode,
-      icon: Icons.swap_horiz_rounded,
+      icon: AppIcons.swap,
       theme: theme,
       children: [
         if (locked)
@@ -125,7 +126,7 @@ class EnvironmentSwitchCard extends StatelessWidget {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.network_check_rounded, size: 18),
+                        : const Icon(AppIcons.network, size: 18),
                     label: Text(l10n.testConnection),
                   ),
                   const SizedBox(width: 8),
@@ -153,7 +154,7 @@ class EnvironmentSwitchCard extends StatelessWidget {
                   children: [
                     OutlinedButton.icon(
                       onPressed: () => _purge(context, appConfig, l10n),
-                      icon: Icon(Icons.delete_outline, size: 16, color: koRed),
+                      icon: Icon(AppIcons.delete, size: 16, color: koRed),
                       label: Text(l10n.purgeTests,
                           style: TextStyle(color: koRed)),
                     ),
@@ -161,7 +162,7 @@ class EnvironmentSwitchCard extends StatelessWidget {
                       TextButton.icon(
                         onPressed: () =>
                             appConfig.switchTo(AppEnvironment.production),
-                        icon: Icon(Icons.cloud_done_outlined,
+                        icon: Icon(AppIcons.cloudDone,
                             size: 16, color: okGreen),
                         label: Text(l10n.backToProduction,
                             style: TextStyle(color: okGreen)),
@@ -175,7 +176,7 @@ class EnvironmentSwitchCard extends StatelessWidget {
         if (!locked && env != appConfig.launchDefault) ...[
           const Divider(height: 1, indent: 16),
           ListTile(
-            leading: const Icon(Icons.restart_alt_rounded),
+            leading: const Icon(AppIcons.reset),
             title: Text(l10n.resetToLaunchProfile),
             subtitle: Text(appConfig.launchDefault.host),
             onTap: appConfig.resetToLaunchDefault,

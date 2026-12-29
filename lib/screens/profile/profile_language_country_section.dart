@@ -8,6 +8,7 @@ import '../../utils/countries_data.dart';
 import '../../utils/currency_converter.dart';
 import '../../widgets/searchable_country_dropdown.dart';
 import 'profile_preference_block.dart';
+import '../../widgets/app_icons.dart';
 
 /// Bloc « Langue de l'application ».
 class ProfileLanguageBlock extends StatelessWidget {
@@ -22,7 +23,7 @@ class ProfileLanguageBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProfilePreferenceBlockHeader(icon: Icons.language, label: l10n.appLanguage),
+          ProfilePreferenceBlockHeader(icon: AppIcons.language, label: l10n.appLanguage),
           const SizedBox(height: 8),
           Consumer<LocaleProvider>(
             builder: (context, localeProvider, child) {
@@ -76,7 +77,7 @@ class ProfileCountryBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProfilePreferenceBlockHeader(icon: Icons.public, label: l10n.country),
+          ProfilePreferenceBlockHeader(icon: AppIcons.globe, label: l10n.country),
           const SizedBox(height: 8),
           Consumer<ProfileProvider>(
             builder: (context, profileProvider, child) {
@@ -124,7 +125,7 @@ class ProfileCurrencyBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProfilePreferenceBlockHeader(icon: Icons.monetization_on, label: l10n.currency),
+          ProfilePreferenceBlockHeader(icon: AppIcons.money, label: l10n.currency),
           const SizedBox(height: 8),
           Consumer<ProfileProvider>(
             builder: (context, profileProvider, child) {

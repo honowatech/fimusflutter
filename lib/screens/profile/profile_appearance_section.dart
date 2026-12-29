@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/theme_provider.dart';
 import 'profile_preference_block.dart';
+import '../../widgets/app_icons.dart';
 
 /// Bloc « Couleur du thème » : palette de couleurs de marque.
 class ProfileBrandColorBlock extends StatelessWidget {
@@ -18,7 +19,7 @@ class ProfileBrandColorBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProfilePreferenceBlockHeader(
-            icon: Icons.color_lens,
+            icon: AppIcons.palette,
             label: l10n.themeColor,
           ),
           const SizedBox(height: 8),
@@ -47,7 +48,7 @@ class ProfileBrandColorBlock extends StatelessWidget {
                       radius: 18,
                       child: isSelected
                           ? const Icon(
-                              Icons.check,
+                              AppIcons.check,
                               color: Colors.white,
                               size: 20,
                             )

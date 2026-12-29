@@ -5,6 +5,7 @@ import '../providers/ussd_provider.dart';
 import '../providers/profile_provider.dart';
 import '../models/ussd_operation.dart';
 import '../utils/app_theme.dart';
+import '../widgets/app_icons.dart';
 
 class AddOperationScreen extends StatefulWidget {
   final String operatorId;
@@ -152,7 +153,7 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     child: Row(
                       children: [
-                        Icon(Icons.sim_card, color: color),
+                        Icon(AppIcons.sim, color: color),
                         const SizedBox(width: 12),
                         Text(
                           '${l10n.operatorLabel(operatorName)}',
@@ -166,7 +167,7 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                 TextFormField(
                   decoration: InputDecoration(
                     labelText: l10n.operationName,
-                    prefixIcon: const Icon(Icons.label_outline),
+                    prefixIcon: const Icon(AppIcons.label),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (val) =>
@@ -179,7 +180,7 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                   controller: _templateController,
                   decoration: InputDecoration(
                     labelText: l10n.ussdCodeExample,
-                    prefixIcon: const Icon(Icons.dialpad),
+                    prefixIcon: const Icon(AppIcons.ussd),
                     helperText: '${l10n.exampleLabel} *150*1*1*{amount}*{phone}#',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -209,7 +210,7 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                         children: [
                           ActionChip(
                             avatar: Icon(
-                              Icons.payments_outlined,
+                              AppIcons.payments,
                               size: 16,
                               color: _chipGreen(colorScheme),
                             ),
@@ -226,7 +227,7 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                           ),
                           ActionChip(
                             avatar: Icon(
-                              Icons.contact_phone_outlined,
+                              AppIcons.contactPhone,
                               size: 16,
                               color: _chipBlue(colorScheme),
                             ),
@@ -243,7 +244,7 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                           ),
                           ActionChip(
                             avatar: Icon(
-                              Icons.qr_code_scanner,
+                              AppIcons.qrScan,
                               size: 16,
                               color: _chipOrange(colorScheme),
                             ),
@@ -281,7 +282,7 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                     ),
                     elevation: 2,
                   ),
-                  icon: const Icon(Icons.save),
+                  icon: const Icon(AppIcons.save),
                   label: Text(l10n.save, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ],
@@ -323,7 +324,7 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
             child: Row(
               children: [
                 Icon(
-                  Icons.remove_red_eye_outlined,
+                  AppIcons.visible,
                   size: 18,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -366,21 +367,21 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                         final isMerchant = _isMerchantCodeField(field);
 
                         String label = field[0].toUpperCase() + field.substring(1);
-                        IconData icon = Icons.edit_outlined;
+                        IconData icon = AppIcons.edit;
                         Widget? suffix;
 
                         if (isAmount) {
                           label = l10n.ussdAmountToTransferLabel;
-                          icon = Icons.payments_outlined;
+                          icon = AppIcons.payments;
                           suffix = Text(currency, style: const TextStyle(fontWeight: FontWeight.bold));
                         } else if (isPhone) {
                           label = l10n.recipientNumber;
-                          icon = Icons.phone_outlined;
-                          suffix = Icon(Icons.contact_phone_outlined, color: color);
+                          icon = AppIcons.phone;
+                          suffix = Icon(AppIcons.contactPhone, color: color);
                         } else if (isMerchant) {
                           label = l10n.merchantCode;
-                          icon = Icons.qr_code_scanner;
-                          suffix = Icon(Icons.qr_code_scanner, color: color);
+                          icon = AppIcons.qrScan;
+                          suffix = Icon(AppIcons.qrScan, color: color);
                         }
 
                         return Padding(
@@ -425,7 +426,7 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.calculate_outlined, color: color, size: 20),
+                              Icon(AppIcons.calculator, color: color, size: 20),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(

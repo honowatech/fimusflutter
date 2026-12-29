@@ -8,6 +8,7 @@ import '../providers/contact_provider.dart';
 import '../utils/app_theme.dart';
 import 'add_contact_bottom_sheet.dart';
 import 'app_feedback.dart';
+import 'app_icons.dart';
 
 /// Dialogue de partage d'un compte (propriétaire) / de consultation de ses
 /// membres (invité).
@@ -77,7 +78,7 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
                                 radius: 16,
                                 backgroundColor: isCreator ? creatorContainer : scheme.primaryContainer,
                                 foregroundColor: isCreator ? scheme.onWarningContainer : scheme.onPrimaryContainer,
-                                child: Icon(isCreator ? Icons.star : Icons.person, size: 16),
+                                child: Icon(isCreator ? AppIcons.star : AppIcons.profileSelected, size: 16),
                               ),
                               title: Text(member['name'] ?? l10n.unknown, style: const TextStyle(fontWeight: FontWeight.w600)),
                               subtitle: Text(member['email'] ?? '', style: const TextStyle(fontSize: 11)),
@@ -109,7 +110,7 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
                                     setDialogState(() {});
                                   }
                                 },
-                                icon: const Icon(Icons.person_add_alt_1, size: 16),
+                                icon: const Icon(AppIcons.contact, size: 16),
                                 label: Text(l10n.add, style: const TextStyle(fontSize: 12)),
                                 style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
                               ),
@@ -216,7 +217,7 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
                                     }
                                   }
                                 },
-                                icon: const Icon(Icons.share, size: 16),
+                                icon: const Icon(AppIcons.share, size: 16),
                                 label: Text('Inviter les contacts sélectionnés (${selectedContactIdsToInvite.length})'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: scheme.primary,

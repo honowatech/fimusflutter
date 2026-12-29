@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_config_provider.dart';
 import '../utils/app_theme.dart';
+import 'app_icons.dart';
 
 class DevModeBanner extends StatelessWidget {
   const DevModeBanner({super.key});
@@ -31,7 +32,7 @@ class DevModeBanner extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(
-                Icons.science_rounded,
+                AppIcons.experimental,
                 color: Colors.white,
                 size: 16,
               ),

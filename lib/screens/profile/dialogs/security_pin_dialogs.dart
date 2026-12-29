@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/security_provider.dart';
 import '../../../widgets/app_feedback.dart';
+import '../../../widgets/app_icons.dart';
 
 /// Indicateur de progression affiché à la place du libellé d'un bouton
 /// pendant le traitement (le hachage PBKDF2 du code PIN prend quelques
@@ -45,7 +46,7 @@ void showSetPinDialog(BuildContext context) {
                   maxLength: 4,
                   decoration: InputDecoration(
                     labelText: l10n.newPinCode,
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(AppIcons.lock),
                   ),
                   validator: (val) {
                     if (val == null ||
@@ -64,7 +65,7 @@ void showSetPinDialog(BuildContext context) {
                   maxLength: 4,
                   decoration: InputDecoration(
                     labelText: l10n.confirmPinCode,
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(AppIcons.lock),
                   ),
                   validator: (val) {
                     if (val != pinController.text) {
@@ -136,7 +137,7 @@ void showDisablePinDialog(BuildContext context) {
                   maxLength: 4,
                   decoration: InputDecoration(
                     labelText: l10n.currentPinCode,
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(AppIcons.lock),
                   ),
                   validator: (val) {
                     if (val == null || val.isEmpty) {
@@ -226,7 +227,7 @@ void showChangePinDialog(BuildContext context) {
                     maxLength: 4,
                     decoration: InputDecoration(
                       labelText: l10n.currentPinCode,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                     ),
                     validator: (val) {
                       if (val == null || val.length != 4) {
@@ -243,7 +244,7 @@ void showChangePinDialog(BuildContext context) {
                     maxLength: 4,
                     decoration: InputDecoration(
                       labelText: l10n.newPinCode,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                     ),
                     validator: (val) {
                       if (val == null ||
@@ -262,7 +263,7 @@ void showChangePinDialog(BuildContext context) {
                     maxLength: 4,
                     decoration: InputDecoration(
                       labelText: l10n.confirmPinCode,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                     ),
                     validator: (val) {
                       if (val != newPinController.text) {

@@ -11,7 +11,8 @@ import 'currency_display.dart';
 import 'expense_chart_section.dart';
 import 'expense_category_filter.dart';
 import 'expense_date_filters.dart';
-import 'expense_filter_bar.dart';
+import 'expense_filter_bar.dart';
+import '../../widgets/app_icons.dart';
 
 /// Onglet « Tableau de bord » : totaux de la période, rappel des dépenses
 /// programmées et graphique.
@@ -120,7 +121,7 @@ class ExpenseDashboardTab extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.arrow_downward, color: Colors.white, size: 16),
+                child: const Icon(AppIcons.arrowDown, color: Colors.white, size: 16),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -169,7 +170,7 @@ class ExpenseDashboardTab extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.arrow_upward, color: Colors.white, size: 16),
+                child: const Icon(AppIcons.arrowUp, color: Colors.white, size: 16),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -234,7 +235,7 @@ class ExpenseDashboardTab extends StatelessWidget {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.schedule,
+                          AppIcons.schedule,
                           color: colorScheme.onWarningContainer,
                         ),
                         const SizedBox(width: 12),
@@ -245,7 +246,7 @@ class ExpenseDashboardTab extends StatelessWidget {
                           ),
                         ),
                         Icon(
-                          Icons.chevron_right,
+                          AppIcons.chevron,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ],

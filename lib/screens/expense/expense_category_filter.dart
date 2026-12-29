@@ -3,6 +3,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../../providers/expense_provider.dart';
 import '../../utils/translation_helper.dart';
+import '../../widgets/app_icons.dart';
 
 /// Catégories disponibles pour un filtre de type donné : dépenses →
 /// catégories de dépenses, revenus → catégories de revenus, tous →
@@ -67,7 +68,7 @@ class ExpenseCategoryFilterButton extends StatelessWidget {
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
-            const Icon(Icons.arrow_drop_down),
+            const Icon(AppIcons.expand),
           ],
         ),
       ),

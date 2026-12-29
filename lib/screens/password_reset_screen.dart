@@ -6,6 +6,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../services/auth_service.dart';
 import '../utils/app_theme.dart';
+import '../widgets/app_icons.dart';
 
 /// Parcours « mot de passe oublié » en trois temps (sprint 7).
 ///
@@ -363,7 +364,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                 const SizedBox(height: 24),
                 if (_noticeMessage != null) ...[
                   _Banner(
-                    icon: Icons.mark_email_read_outlined,
+                    icon: AppIcons.emailRead,
                     message: _noticeMessage!,
                     background: theme.colorScheme.infoContainer,
                     foreground: theme.colorScheme.onInfoContainer,
@@ -373,7 +374,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                 ],
                 if (_errorMessage != null) ...[
                   _Banner(
-                    icon: Icons.error_outline,
+                    icon: AppIcons.error,
                     message: _errorMessage!,
                     background: theme.colorScheme.errorContainer,
                     foreground: theme.colorScheme.onErrorContainer,
@@ -416,7 +417,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             enabled: !_isSubmitting,
             decoration: InputDecoration(
               labelText: l10n.email,
-              prefixIcon: const Icon(Icons.email_outlined),
+              prefixIcon: const Icon(AppIcons.email),
             ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return l10n.required;
@@ -499,8 +500,8 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             children: [
               Icon(
                 codeLeft != null
-                    ? Icons.timer_outlined
-                    : Icons.timer_off_outlined,
+                    ? AppIcons.timer
+                    : AppIcons.timerOff,
                 size: 18,
                 color: codeLeft != null
                     ? theme.colorScheme.onSurfaceVariant
@@ -535,7 +536,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
           ),
           const SizedBox(height: 8),
           _SecondaryButton(
-            icon: Icons.refresh,
+            icon: AppIcons.refresh,
             label: resendLeft != null
                 ? l10n.passwordResetResendIn(_formatDuration(resendLeft))
                 : l10n.passwordResetResendCode,
@@ -544,7 +545,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                 : () => _requestCode(resend: true),
           ),
           _SecondaryButton(
-            icon: Icons.edit_outlined,
+            icon: AppIcons.edit,
             label: l10n.passwordResetChangeEmail,
             onPressed: _isSubmitting
                 ? null
@@ -581,11 +582,11 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             enabled: !_isSubmitting,
             decoration: InputDecoration(
               labelText: l10n.passwordResetNewPassword,
-              prefixIcon: const Icon(Icons.lock_outline),
+              prefixIcon: const Icon(AppIcons.lock),
               suffixIcon: IconButton(
                 tooltip: l10n.passwordResetNewPassword,
                 icon: Icon(
-                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                  _obscurePassword ? AppIcons.hidden : AppIcons.visible,
                 ),
                 onPressed: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
@@ -602,7 +603,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
               labelText: l10n.confirmPassword,
-              prefixIcon: const Icon(Icons.lock_reset_outlined),
+              prefixIcon: const Icon(AppIcons.lockReset),
             ),
             validator: (v) {
               if (v == null || v.isEmpty) return l10n.required;
@@ -615,7 +616,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
           ),
           const SizedBox(height: 16),
           _Banner(
-            icon: Icons.logout,
+            icon: AppIcons.logout,
             message: l10n.passwordResetSessionsWarning,
             background: theme.colorScheme.warningContainer,
             foreground: theme.colorScheme.onWarningContainer,
@@ -688,7 +689,7 @@ class _StepIndicator extends StatelessWidget {
                 ),
                 child: i < current
                     ? Icon(
-                        Icons.check,
+                        AppIcons.check,
                         size: 16,
                         color: theme.colorScheme.onPrimary,
                       )

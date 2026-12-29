@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/contact_provider.dart';
-import 'app_feedback.dart';
+import 'app_feedback.dart';
+import 'app_icons.dart';
 
 class AddContactBottomSheet extends StatefulWidget {
   const AddContactBottomSheet({super.key, this.allowLabel = true});
@@ -113,12 +114,12 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                 segments: [
                   ButtonSegment(
                     value: 'fimus',
-                    icon: const Icon(Icons.person),
+                    icon: const Icon(AppIcons.profileSelected),
                     label: Text(l10n.contactModeUser(l10n.appTitle)),
                   ),
                   ButtonSegment(
                     value: 'label',
-                    icon: const Icon(Icons.label),
+                    icon: const Icon(AppIcons.label),
                     label: Text(l10n.contactModeLabel),
                   ),
                 ],
@@ -146,7 +147,7 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                 decoration: InputDecoration(
                   labelText: l10n.username,
                   hintText: 'Ex: jean_dupont',
-                  prefixIcon: const Icon(Icons.alternate_email),
+                  prefixIcon: const Icon(AppIcons.at),
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
@@ -162,7 +163,7 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                 decoration: InputDecoration(
                   labelText: '${l10n.title} / Alias (${l10n.optionalLabel})',
                   hintText: 'Surnom',
-                  prefixIcon: const Icon(Icons.badge_outlined),
+                  prefixIcon: const Icon(AppIcons.badge),
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -178,7 +179,7 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                 decoration: InputDecoration(
                   labelText: l10n.contactLabelName,
                   hintText: l10n.contactLabelHint,
-                  prefixIcon: const Icon(Icons.label_outline),
+                  prefixIcon: const Icon(AppIcons.label),
                   border: const OutlineInputBorder(),
                 ),
                 textCapitalization: TextCapitalization.words,
@@ -202,7 +203,7 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.error_outline,
+                      Icon(AppIcons.error,
                           size: 20, color: scheme.onErrorContainer),
                       const SizedBox(width: 8),
                       Expanded(

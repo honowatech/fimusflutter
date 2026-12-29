@@ -7,6 +7,7 @@ import '../../utils/app_theme.dart';
 import '../../utils/translation_helper.dart';
 import '../../widgets/app_feedback.dart';
 import 'category_dialogs.dart';
+import '../../widgets/app_icons.dart';
 
 /// Onglet « Catégories » : liste des catégories de dépenses ou de revenus.
 class ExpenseCategoriesTab extends StatelessWidget {
@@ -62,7 +63,7 @@ class ExpenseCategoriesTab extends StatelessWidget {
               itemBuilder: (context, index) {
                 final cat = categories[index];
                 return ListTile(
-                  leading: const Icon(Icons.account_balance_wallet),
+                  leading: const Icon(AppIcons.expensesSelected),
                   title: Text(l10n.translateCategory(cat)),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -74,7 +75,7 @@ class ExpenseCategoriesTab extends StatelessWidget {
                         // Bleu d'action : voir accounts_tab.dart, `info` garde
                         // la teinte bleue et reste lisible en sombre.
                         icon: Icon(
-                          Icons.edit,
+                          AppIcons.edit,
                           color: Theme.of(context).colorScheme.info,
                         ),
                         onPressed: () {
@@ -95,7 +96,7 @@ class ExpenseCategoriesTab extends StatelessWidget {
                         padding: const EdgeInsets.all(6),
                         constraints: const BoxConstraints(),
                         icon: Icon(
-                          Icons.delete,
+                          AppIcons.delete,
                           color: Theme.of(context).colorScheme.error,
                         ),
                         onPressed: () {
