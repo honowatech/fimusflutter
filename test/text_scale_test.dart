@@ -25,6 +25,7 @@ import 'package:monitrack/screens/debt_screen.dart';
 import 'package:monitrack/screens/expense_screen.dart';
 import 'package:monitrack/screens/home_screen.dart';
 import 'package:monitrack/screens/lock_screen.dart';
+import 'package:monitrack/screens/main_screen.dart';
 import 'package:monitrack/screens/login_screen.dart';
 import 'package:monitrack/screens/notifications_screen.dart';
 import 'package:monitrack/screens/password_reset_screen.dart';
@@ -546,6 +547,7 @@ void main() {
       'dépenses programmées': () => const ScheduledExpensesScreen(),
       'notifications': () => const NotificationsScreen(),
       'profil': () => const ProfileScreen(),
+      'navigation principale': () => MainScreen(),
     };
 
     for (final screen in screens.entries) {

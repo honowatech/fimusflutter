@@ -446,7 +446,9 @@ class AppTheme {
                 ? scheme.primary.withValues(alpha: 0.4)
                 : scheme.primary;
           }
-          return isDark ? scheme.outline : scheme.surfaceContainerHighest;
+          // Piste inactive : 3:1 sur la carte, sinon l'interrupteur éteint
+          // (pastille blanche sur gris très clair) ne se distingue pas.
+          return scheme.outline;
         }),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
         thumbIcon: const WidgetStatePropertyAll(null),

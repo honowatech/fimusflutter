@@ -220,5 +220,8 @@ List<ContrastPair> themePairs(ThemeData theme) {
 
     // Interrupteur : pastille sur piste active.
     ContrastPair('interrupteur actif', s.onPrimary, s.primary, ui),
+    // Interrupteur éteint : pastille blanche sur piste, piste sur carte.
+    ContrastPair('pastille d\'interrupteur éteint', Colors.white, s.outline, ui),
+    ContrastPair('piste d\'interrupteur éteint', s.outline, s.surface, ui),
   ];
 }

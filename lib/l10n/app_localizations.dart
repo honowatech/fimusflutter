@@ -362,6 +362,12 @@ abstract class AppLocalizations {
   /// **'Comptes'**
   String get accounts;
 
+  /// No description provided for @accountSingular.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get accountSingular;
+
   /// No description provided for @newOperation.
   ///
   /// In fr, this message translates to:

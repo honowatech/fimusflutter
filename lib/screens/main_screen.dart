@@ -360,16 +360,25 @@ class _NavButton extends StatelessWidget {
             const SizedBox(height: 3),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontSize: 11,
-                  letterSpacing: 0,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: color,
+              // La barre a une hauteur fixe : le libellé suit la taille de
+              // police système jusqu'à ×1,3, et un libellé trop long pour sa
+              // case (« Debts & Receivables ») rétrécit au lieu d'être coupé.
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.3,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 0,
+                      fontWeight:
+                          selected ? FontWeight.w600 : FontWeight.w500,
+                      color: color,
+                    ),
+                  ),
                 ),
               ),
             ),

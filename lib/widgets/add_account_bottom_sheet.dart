@@ -235,7 +235,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                       });
                       Navigator.pop(sheetContext);
                     },
-                    child: Text('Valider (${tempSelected.length})'),
+                    child: Text('${l10n.validate} (${tempSelected.length})'),
                   ),
                 ],
               ),
