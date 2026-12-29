@@ -9,6 +9,8 @@ import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/section_header.dart';
+import '../widgets/submit_on_enter.dart';
+import '../widgets/app_tappable.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -94,8 +96,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  // Entrée dans un champ valide le formulaire, comme son bouton principal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: _isLoading ? null : _register,
+        child: _buildForm(context),
+      );
+
+  Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
@@ -193,6 +201,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       labelText: l10n.password,
                       prefixIcon: const Icon(AppIcons.lock),
                       suffixIcon: IconButton(
+                        tooltip: _obscurePassword ? l10n.showPassword : l10n.hidePassword,
                         icon: Icon(_obscurePassword
                             ? AppIcons.hidden
                             : AppIcons.visible),
@@ -322,7 +331,7 @@ class _TypeCard extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      child: GestureDetector(
+      child: AppTappable(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),

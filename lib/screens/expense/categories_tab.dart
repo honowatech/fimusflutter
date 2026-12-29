@@ -70,6 +70,7 @@ class ExpenseCategoriesTab extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
+                        tooltip: l10n.modify,
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         constraints: const BoxConstraints(),
@@ -91,6 +92,7 @@ class ExpenseCategoriesTab extends StatelessWidget {
                         },
                       ),
                       IconButton(
+                        tooltip: l10n.delete,
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         constraints: const BoxConstraints(),

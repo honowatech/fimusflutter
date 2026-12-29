@@ -178,6 +178,7 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
                   style: theme.textTheme.titleMedium,
                 ),
                 IconButton(
+                  tooltip: l10n.close,
                   icon: const Icon(AppIcons.close),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -191,6 +192,7 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
                 prefixIcon: const Icon(AppIcons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
+                        tooltip: l10n.clearSearch,
                         icon: const Icon(AppIcons.close),
                         onPressed: () {
                           _searchController.clear();

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -179,7 +180,8 @@ class AppTheme {
       splashFactory: NoSplash.splashFactory,
       splashColor: Colors.transparent,
       highlightColor: scheme.onSurface.withValues(alpha: 0.06),
-      hoverColor: scheme.onSurface.withValues(alpha: 0.04),
+      // Un peu plus marqué en sombre, où 4 % ne se voyaient pas au survol.
+      hoverColor: scheme.onSurface.withValues(alpha: isDark ? 0.08 : 0.05),
       focusColor: scheme.primary.withValues(alpha: 0.12),
 
       pageTransitionsTheme: PageTransitionsTheme(
@@ -416,7 +418,11 @@ class AppTheme {
           scheme.onSurface.withValues(alpha: 0.25),
         ),
       ),
+      // Infobulles : un court délai au survol, pour qu'elles n'apparaissent
+      // pas dès que le pointeur traverse une barre d'icônes.
       tooltipTheme: TooltipThemeData(
+        waitDuration: const Duration(milliseconds: 500),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: scheme.inverseSurface,
           borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -431,8 +437,20 @@ class AppTheme {
 
 /// Défilement sans l'effet d'étirement (ou de halo) d'Android en bout de
 /// liste, qui signe une application Flutter/Material.
+///
+/// Sur le web, les listes horizontales (pastilles, carrousels, onglets) se
+/// font aussi glisser à la souris : sans cela, elles ne défilent qu'avec
+/// Maj + molette.
 class AppScrollBehavior extends MaterialScrollBehavior {
-  const AppScrollBehavior();
+  const AppScrollBehavior({this.mouseDrag = kIsWeb});
+
+  /// Autorise le défilement par glisser à la souris.
+  final bool mouseDrag;
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => mouseDrag
+      ? {...super.dragDevices, PointerDeviceKind.mouse}
+      : super.dragDevices;
 
   @override
   Widget buildOverscrollIndicator(

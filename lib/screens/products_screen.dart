@@ -91,6 +91,7 @@ class ProductsScreenState extends State<ProductsScreen> {
                 prefixIcon: const Icon(AppIcons.search),
                 suffixIcon: searching
                     ? IconButton(
+                        tooltip: l10n.clearSearch,
                         icon: const Icon(AppIcons.close),
                         onPressed: () {
                           _searchController.clear();

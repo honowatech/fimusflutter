@@ -2985,4 +2985,28 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get scheduleSavedNoReminder =>
       'Dépense programmée enregistrée. Le rappel sera envoyé sur votre téléphone.';
+
+  @override
+  String get showPassword => 'Afficher le mot de passe';
+
+  @override
+  String get hidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get clearSearch => 'Effacer la recherche';
+
+  @override
+  String get copyUsername => 'Copier l\'identifiant';
+
+  @override
+  String get callAction => 'Appeler';
+
+  @override
+  String get pickContactTooltip => 'Choisir dans les contacts';
+
+  @override
+  String get deleteDigit => 'Effacer le dernier chiffre';
+
+  @override
+  String get clearHistoryTooltip => 'Effacer l\'historique';
 }

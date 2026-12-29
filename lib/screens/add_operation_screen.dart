@@ -7,6 +7,7 @@ import '../models/ussd_operation.dart';
 import '../utils/app_theme.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/app_list_row.dart';
+import '../widgets/submit_on_enter.dart';
 
 class AddOperationScreen extends StatefulWidget {
   final String operatorId;
@@ -123,8 +124,14 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
     }
   }
 
+  // Entrée dans un champ valide le formulaire, comme son bouton principal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: _save,
+        child: _buildForm(context),
+      );
+
+  Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final ussdProvider = Provider.of<UssdProvider>(context);
     final profileProvider = Provider.of<ProfileProvider>(context);

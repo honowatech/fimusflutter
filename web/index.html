@@ -26,48 +26,107 @@
   <title>FIMUS</title>
   <link rel="manifest" href="manifest.json">
 
+  <script>
+    /*
+      Thème de l'écran d'attente : celui que l'utilisateur a choisi dans
+      l'application (préférence `theme_mode`, rangée par shared_preferences
+      dans localStorage sous le préfixe « flutter. »), sinon celui du système.
+      Posé avant le premier affichage, pour ne pas montrer un fond clair à
+      quelqu'un qui a choisi le sombre.
+    */
+    (function () {
+      var mode = null;
+      try {
+        mode = JSON.parse(window.localStorage.getItem('flutter.theme_mode'));
+      } catch (e) {}
+      if (mode !== 'light' && mode !== 'dark') {
+        mode = window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', mode);
+    })();
+  </script>
   <style>
     /*
       Écran d'attente HTML : il n'y a pas de splash natif sur web
       (flutter_native_splash est à `web: false`), et le moteur met quelques
-      secondes à se charger sur une connexion lente. Retiré au premier frame
-      Flutter (événement `flutter-first-frame`).
+      secondes à se charger sur une connexion lente. Retiré par l'application
+      quand son premier écran est prêt (voir `fimusHideLoader` plus bas).
+
+      Il reprend le premier écran Flutter (lib/widgets/app_loading_screen.dart)
+      pour qu'il n'y ait pas de saut au passage de relais : mêmes fonds que le
+      thème (lib/utils/app_theme.dart), même logo à la même taille, même barre,
+      et sur grand écran la même colonne centrée de 480 px
+      (lib/widgets/web_app_frame.dart). Toute retouche d'un côté est à reporter
+      de l'autre.
     */
-    html, body { height: 100%; margin: 0; background: #ffffff; }
-    @media (prefers-color-scheme: dark) {
-      html, body { background: #121212; }
+    :root {
+      --fimus-page: #F6F7F8;
+      --fimus-outside: #E9ECEE;
+      --fimus-border: #E3E6E9;
+      --fimus-accent: #07929C;
+      --fimus-shadow: rgba(0, 0, 0, 0.04);
     }
+    :root[data-theme="dark"] {
+      --fimus-page: #0F1113;
+      --fimus-outside: #08090A;
+      --fimus-border: #2A3035;
+      --fimus-accent: #30C3CF;
+      --fimus-shadow: rgba(0, 0, 0, 0.30);
+    }
+    html, body { height: 100%; margin: 0; background: var(--fimus-page); }
     #fimus-loader {
       position: fixed; inset: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 24px;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #07929C;
+      background: var(--fimus-page);
     }
-    #fimus-loader img { width: 96px; height: 96px; border-radius: 20px; }
+    #fimus-loader img { height: 96px; width: auto; }
     #fimus-loader .bar {
       width: 120px; height: 4px; border-radius: 2px;
-      background: rgba(7, 146, 156, 0.2); overflow: hidden;
+      background: color-mix(in srgb, var(--fimus-accent) 20%, transparent);
+      overflow: hidden;
     }
     #fimus-loader .bar::after {
-      content: ""; display: block; width: 40%; height: 100%; background: #07929C;
+      content: ""; display: block; width: 40%; height: 100%; background: var(--fimus-accent);
       animation: fimus-slide 1.2s ease-in-out infinite;
     }
     @keyframes fimus-slide {
       0% { transform: translateX(-100%); }
       100% { transform: translateX(250%); }
     }
+    /* Grand écran : la colonne centrée de l'application, sur fond neutre. */
+    @media (min-width: 601px) {
+      html, body { background: var(--fimus-outside); }
+      #fimus-loader {
+        left: 50%; right: auto; width: 480px; margin-left: -240px;
+        box-sizing: border-box;
+        border-left: 1px solid var(--fimus-border);
+        border-right: 1px solid var(--fimus-border);
+        box-shadow: 0 0 24px var(--fimus-shadow);
+      }
+    }
   </style>
 </head>
 <body>
   <div id="fimus-loader" role="status" aria-label="Chargement de FIMUS">
-    <img src="icons/Icon-192.png" alt="">
+    <!-- Même image que l'écran de connexion Flutter (assets/images/logo.png). -->
+    <img src="assets/assets/images/logo.png" alt="">
     <div class="bar"></div>
   </div>
   <script>
-    window.addEventListener('flutter-first-frame', function () {
+    /*
+      L'application retire l'écran d'attente elle-même, quand son premier
+      vrai écran est affiché (lib/utils/web_loader.dart). D'ici là il reste
+      par-dessus Flutter, ce qui évite de voir le logo se redessiner. Secours :
+      il part seul 8 s après le premier frame Flutter.
+    */
+    window.fimusHideLoader = function () {
       var loader = document.getElementById('fimus-loader');
       if (loader) loader.remove();
+    };
+    window.addEventListener('flutter-first-frame', function () {
+      setTimeout(window.fimusHideLoader, 8000);
     });
   </script>
   <script src="flutter_bootstrap.js" async></script>

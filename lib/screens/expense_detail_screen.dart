@@ -15,6 +15,7 @@ import '../utils/app_theme.dart';
 import '../widgets/amount_text.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/app_selectable.dart';
 
 /// Détail complet d'une opération (dépense, revenu, dette ou opération
 /// programmée). Accessible par un clic sur une ligne de l'historique.
@@ -515,17 +516,21 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
   Widget _buildSectionCard(List<Widget> rows) {
     return Card(
       margin: EdgeInsets.zero,
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0)
-              const Divider(
-                height: 1,
-                indent: AppSpacing.lg + 20 + AppSpacing.md,
-              ),
-            rows[i],
+      // Dates, montants, compte, note : sélectionnables à la souris sur le
+      // web, pour les copier (une seule zone pour toute la carte).
+      child: AppSelectable(
+        child: Column(
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0)
+                const Divider(
+                  height: 1,
+                  indent: AppSpacing.lg + 20 + AppSpacing.md,
+                ),
+              rows[i],
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -62,6 +62,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
+            tooltip: l10n.logout,
             icon: const Icon(AppIcons.logout),
             onPressed: () {
               context.read<AuthProvider>().logout(context: context);

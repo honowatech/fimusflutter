@@ -12,6 +12,7 @@ import '../widgets/searchable_country_dropdown.dart';
 import '../widgets/skeleton.dart';
 import '../utils/app_theme.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/app_tappable.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -705,7 +706,7 @@ class _OptionCard extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      child: GestureDetector(
+      child: AppTappable(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),

@@ -194,6 +194,7 @@ class UssdScreenState extends State<UssdScreen> {
                     children: [
                       if (_isEditing) ...[
                         IconButton(
+                          tooltip: l10n.delete,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                           icon: Icon(
@@ -210,6 +211,7 @@ class UssdScreenState extends State<UssdScreen> {
                       if (_isEditing) ...[
                         const SizedBox(width: AppSpacing.sm),
                         IconButton(
+                          tooltip: l10n.modify,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                           icon: Icon(
@@ -692,6 +694,7 @@ class UssdProviderList extends StatelessWidget {
                     ),
                   ),
                   IconButton(
+                    tooltip: l10n.delete,
                     icon: Icon(
                       AppIcons.delete,
                       color: colorScheme.error,

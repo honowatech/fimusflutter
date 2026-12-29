@@ -11,6 +11,8 @@ import '../widgets/app_feedback.dart';
 import '../widgets/app_list_row.dart';
 import '../widgets/product_photo.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/submit_on_enter.dart';
+import '../widgets/app_tappable.dart';
 
 class AddProductScreen extends StatefulWidget {
   final Product? productToEdit;
@@ -189,8 +191,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
     }
   }
 
+  // Entrée dans un champ valide le formulaire, comme son bouton principal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: _isLoading ? null : _saveProduct,
+        child: _buildForm(context),
+      );
+
+  Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     // Un produit existant garde la devise dans laquelle il a été saisi.
@@ -237,7 +245,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               // en ligne, et disparaît s'il n'y en a pas.
               if (_canPickPhotos || _photoProvider != null) ...[
                 Center(
-                  child: GestureDetector(
+                  child: AppTappable(
                     onTap: _canPickPhotos ? _showImageSourceDialog : null,
                     child: Container(
                       width: 128,

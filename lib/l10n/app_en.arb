@@ -920,5 +920,13 @@
   "deleteCategoryConfirm": "Do you really want to delete the category \"{name}\"?",
   "@deleteCategoryConfirm": {"placeholders": {"name": {"type": "String"}}},
   "currentBalance": "Current balance",
-  "scheduleSavedNoReminder": "Scheduled expense saved. The reminder will be sent to your phone."
+  "scheduleSavedNoReminder": "Scheduled expense saved. The reminder will be sent to your phone.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "clearSearch": "Clear search",
+  "copyUsername": "Copy username",
+  "callAction": "Call",
+  "pickContactTooltip": "Pick from contacts",
+  "deleteDigit": "Delete last digit",
+  "clearHistoryTooltip": "Clear history"
 }
