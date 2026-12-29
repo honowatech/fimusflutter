@@ -12,6 +12,10 @@ class EmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// Version resserrée, pour un état vide logé dans une carte ou une section
+  /// plutôt que sur toute la page.
+  final bool compact;
+
   const EmptyState({
     super.key,
     this.icon = AppIcons.empty,
@@ -19,6 +23,7 @@ class EmptyState extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.compact = false,
   });
 
   @override
@@ -29,20 +34,20 @@ class EmptyState extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: EdgeInsets.all(compact ? AppSpacing.lg : AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 72,
-                height: 72,
+                width: compact ? 48 : 72,
+                height: compact ? 48 : 72,
                 decoration: BoxDecoration(
                   color: scheme.primary.withValues(alpha: 0.10),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 32, color: scheme.primary),
+                child: Icon(icon, size: compact ? 24 : 32, color: scheme.primary),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              SizedBox(height: compact ? AppSpacing.md : AppSpacing.lg),
               Text(
                 title,
                 textAlign: TextAlign.center,

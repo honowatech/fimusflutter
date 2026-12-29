@@ -29,6 +29,14 @@ class AppListRow extends StatelessWidget {
   /// Titre en rouge (suppression, déconnexion).
   final bool destructive;
 
+  /// Marges internes ; par défaut celles d'une ligne de liste pleine largeur.
+  /// Passer des marges horizontales nulles pour une ligne posée dans une carte
+  /// qui a déjà les siennes.
+  final EdgeInsetsGeometry padding;
+
+  /// Widget libre sous le sous-titre (puces, barre de progression…).
+  final Widget? footer;
+
   const AppListRow({
     super.key,
     this.icon,
@@ -41,6 +49,11 @@ class AppListRow extends StatelessWidget {
     this.onLongPress,
     this.showChevron = true,
     this.destructive = false,
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: AppSpacing.lg,
+      vertical: AppSpacing.md,
+    ),
+    this.footer,
   });
 
   @override
@@ -68,10 +81,7 @@ class AppListRow extends StatelessWidget {
     }
 
     final row = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
+      padding: padding,
       child: Row(
         children: [
           if (lead != null) ...[lead, const SizedBox(width: AppSpacing.md)],
@@ -99,6 +109,10 @@ class AppListRow extends StatelessWidget {
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
+                ],
+                if (footer != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  footer!,
                 ],
               ],
             ),
