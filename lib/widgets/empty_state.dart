@@ -12,6 +12,9 @@ class EmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// Icône facultative du bouton d'action.
+  final IconData? actionIcon;
+
   /// Version resserrée, pour un état vide logé dans une carte ou une section
   /// plutôt que sur toute la page.
   final bool compact;
@@ -23,6 +26,7 @@ class EmptyState extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.actionIcon,
     this.compact = false,
   });
 
@@ -67,7 +71,14 @@ class EmptyState extends StatelessWidget {
               ],
               if (actionLabel != null) ...[
                 const SizedBox(height: AppSpacing.xl),
-                FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+                if (actionIcon != null)
+                  FilledButton.icon(
+                    onPressed: onAction,
+                    icon: Icon(actionIcon, size: 20),
+                    label: Text(actionLabel!),
+                  )
+                else
+                  FilledButton(onPressed: onAction, child: Text(actionLabel!)),
               ],
             ],
           ),

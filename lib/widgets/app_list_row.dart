@@ -37,6 +37,19 @@ class AppListRow extends StatelessWidget {
   /// Widget libre sous le sous-titre (puces, barre de progression…).
   final Widget? footer;
 
+  /// Nombre de lignes du titre avant troncature (1 par défaut).
+  final int titleMaxLines;
+
+  /// Nombre de lignes du sous-titre avant troncature (2 par défaut) ; `null`
+  /// l'affiche en entier (description d'un réglage).
+  final int? subtitleMaxLines;
+
+  /// Widget posé juste après le titre, sur la même ligne (badge, étiquette).
+  final Widget? titleTrailing;
+
+  /// `false` atténue la ligne et neutralise ses appuis.
+  final bool enabled;
+
   const AppListRow({
     super.key,
     this.icon,
@@ -54,6 +67,10 @@ class AppListRow extends StatelessWidget {
       vertical: AppSpacing.md,
     ),
     this.footer,
+    this.titleMaxLines = 1,
+    this.subtitleMaxLines = 2,
+    this.titleTrailing,
+    this.enabled = true,
   });
 
   @override
@@ -76,7 +93,7 @@ class AppListRow extends StatelessWidget {
     }
 
     Widget? trail = trailing;
-    if (trail == null && onTap != null && showChevron) {
+    if (trail == null && onTap != null && showChevron && enabled) {
       trail = Icon(AppIcons.chevron, size: 20, color: scheme.onSurfaceVariant);
     }
 
@@ -90,21 +107,33 @@ class AppListRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: destructive ? scheme.error : scheme.onSurface,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: titleMaxLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: destructive ? scheme.error : scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    if (titleTrailing != null) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      titleTrailing!,
+                    ],
+                  ],
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: subtitleMaxLines,
+                    overflow: subtitleMaxLines == null
+                        ? null
+                        : TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -122,6 +151,7 @@ class AppListRow extends StatelessWidget {
       ),
     );
 
+    if (!enabled) return Opacity(opacity: 0.5, child: row);
     if (onTap == null && onLongPress == null) return row;
     return InkWell(onTap: onTap, onLongPress: onLongPress, child: row);
   }

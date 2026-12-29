@@ -6,12 +6,14 @@ import '../../providers/account_provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../utils/app_theme.dart';
+import '../../utils/formatters.dart';
+import '../../widgets/amount_text.dart';
 import '../scheduled_expenses_screen.dart';
 import 'currency_display.dart';
 import 'expense_chart_section.dart';
 import 'expense_category_filter.dart';
 import 'expense_date_filters.dart';
-import 'expense_filter_bar.dart';
+import 'expense_filter_bar.dart';
 import '../../widgets/app_icons.dart';
 
 /// Onglet « Tableau de bord » : totaux de la période, rappel des dépenses
@@ -53,15 +55,8 @@ class ExpenseDashboardTab extends StatelessWidget {
 
   Widget _buildDashboard(BuildContext context, Map<String, double> rates) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
-    // Cartes « revenus » / « dépenses » : fonds pleins conservés à l'identique
-    // en clair. En sombre on descend sur des teintes profondes : les jetons
-    // `income`/`expense` y sont des teintes claires, sous lesquelles le contenu
-    // blanc de ces cartes deviendrait illisible.
-    final incomeCardColor =
-        colorScheme.tone(light: Colors.green, dark: const Color(0xFF1B5E20));
-    final expenseCardColor =
-        colorScheme.tone(light: Colors.redAccent, dark: const Color(0xFFB71C1C));
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     // Abonnement limité à cet onglet : une notification d'ExpenseProvider ne
     // reconstruit plus les 4 onglets.
     final expenseProvider = context.watch<ExpenseProvider>();
@@ -95,104 +90,20 @@ class ExpenseDashboardTab extends StatelessWidget {
     final showIncome = typeFilter == 'all' || typeFilter == 'income';
     final showExpense = typeFilter == 'all' || typeFilter == 'expense';
 
-    // Contenu des deux cartes : `Colors.white` est conservé volontairement,
-    // les fonds ci-dessus restant saturés/profonds dans les deux thèmes.
-    final incomeCard = Container(
-      decoration: BoxDecoration(
-        color: incomeCardColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: incomeCardColor.withValues(alpha: 0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(AppIcons.arrowDown, color: Colors.white, size: 16),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.incomes,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              formatAggregate(totalIncome, profileCurrency: currency),
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
-            ),
-          ),
-        ],
-      ),
+    final incomeCard = _TotalCard(
+      icon: AppIcons.arrowDown,
+      label: l10n.incomes,
+      total: totalIncome,
+      currency: currency,
+      tone: AmountTone.income,
     );
 
-    final expenseCard = Container(
-      decoration: BoxDecoration(
-        color: expenseCardColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: expenseCardColor.withValues(alpha: 0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(AppIcons.arrowUp, color: Colors.white, size: 16),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.expenses,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              formatAggregate(totalExpense, profileCurrency: currency),
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
-            ),
-          ),
-        ],
-      ),
+    final expenseCard = _TotalCard(
+      icon: AppIcons.arrowUp,
+      label: l10n.expenses,
+      total: totalExpense,
+      currency: currency,
+      tone: AmountTone.expense,
     );
 
     return RefreshIndicator(
@@ -200,7 +111,7 @@ class ExpenseDashboardTab extends StatelessWidget {
           accountProvider: context.read<AccountProvider>()),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -217,13 +128,16 @@ class ExpenseDashboardTab extends StatelessWidget {
                 onApply: onCategoriesChanged,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             if (expenseProvider.upcomingScheduledExpensesCount > 0) ...[
               Material(
                 color: colorScheme.warningContainer,
-                borderRadius: BorderRadius.circular(12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  side: BorderSide(color: colorScheme.warningOutline),
+                ),
+                clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
                   onTap: () {
                     Navigator.push(
                       context,
@@ -231,52 +145,155 @@ class ExpenseDashboardTab extends StatelessWidget {
                     );
                   },
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
                     child: Row(
                       children: [
                         Icon(
                           AppIcons.schedule,
+                          size: 20,
                           color: colorScheme.onWarningContainer,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Text(
                             l10n.upcomingScheduledExpenses(expenseProvider.upcomingScheduledExpensesCount),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: colorScheme.onWarningContainer,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: AppSpacing.sm),
                         Icon(
                           AppIcons.chevron,
-                          color: colorScheme.onSurfaceVariant,
+                          size: 20,
+                          color: colorScheme.onWarningContainer,
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
             ],
             Row(
               children: [
                 if (showIncome) Expanded(child: incomeCard),
-                if (showIncome && showExpense) const SizedBox(width: 12),
+                if (showIncome && showExpense) const SizedBox(width: AppSpacing.md),
                 if (showExpense) Expanded(child: expenseCard),
               ],
             ),
-            const SizedBox(height: 24),
-            // Chart section with toggle
-            ExpenseChartSection(
-              range: range,
-              expenses: dashboardExpenses,
-              currency: currency,
-              activeRates: rates,
-              showIncome: showIncome,
-              showExpense: showExpense,
-              isBarChart: isBarChart,
-              onChartTypeChanged: onChartTypeChanged,
+            const SizedBox(height: AppSpacing.lg),
+            // Graphique dans une carte à filet, comme les totaux.
+            _DashboardCard(
+              child: ExpenseChartSection(
+                range: range,
+                expenses: dashboardExpenses,
+                currency: currency,
+                activeRates: rates,
+                showIncome: showIncome,
+                showExpense: showExpense,
+                isBarChart: isBarChart,
+                onChartTypeChanged: onChartTypeChanged,
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Carte du tableau de bord : surface neutre détachée du fond par un filet,
+/// sans ombre.
+class _DashboardCard extends StatelessWidget {
+  const _DashboardCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Total de la période (revenus ou dépenses) : pastille d'icône teintée,
+/// libellé atténué et montant coloré selon [tone].
+class _TotalCard extends StatelessWidget {
+  const _TotalCard({
+    required this.icon,
+    required this.label,
+    required this.total,
+    required this.currency,
+    required this.tone,
+  });
+
+  final IconData icon;
+  final String label;
+  final ConvertedTotal total;
+  final String currency;
+  final AmountTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final tint = tone == AmountTone.income ? scheme.income : scheme.expense;
+
+    return _DashboardCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Icon(icon, color: tint, size: 16),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            // « ≈ » : le total résulte d'une conversion (même convention
+            // que `formatAggregate`).
+            child: AmountText(
+              total.amount,
+              currency: MoneyFormatter.label(currency, currency),
+              tone: tone,
+              size: AmountSize.large,
+              approximate: total.converted,
+            ),
+          ),
+        ],
       ),
     );
   }

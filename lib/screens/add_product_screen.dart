@@ -6,7 +6,9 @@ import '../config/platform_capabilities.dart';
 import '../models/product.dart';
 import '../providers/product_provider.dart';
 import '../providers/profile_provider.dart';
+import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_list_row.dart';
 import '../widgets/product_photo.dart';
 import '../widgets/app_icons.dart';
 
@@ -84,52 +86,58 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final theme = Theme.of(context);
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      showDragHandle: true,
       builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Text(
                 l10n.productPhotoTitle,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: const Icon(AppIcons.camera),
-                title: Text(l10n.takePhoto),
+            ),
+            AppListRow(
+              icon: AppIcons.camera,
+              title: l10n.takePhoto,
+              showChevron: false,
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickImage(ImageSource.camera);
+              },
+            ),
+            AppListRow(
+              icon: AppIcons.gallery,
+              title: l10n.chooseFromGallery,
+              showChevron: false,
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+            if (_photoPath != null)
+              AppListRow(
+                icon: AppIcons.delete,
+                title: l10n.deletePhoto,
+                destructive: true,
+                showChevron: false,
                 onTap: () {
                   Navigator.pop(ctx);
-                  _pickImage(ImageSource.camera);
+                  setState(() {
+                    _photoPath = null;
+                  });
                 },
               ),
-              ListTile(
-                leading: const Icon(AppIcons.gallery),
-                title: Text(l10n.chooseFromGallery),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickImage(ImageSource.gallery);
-                },
-              ),
-              if (_photoPath != null)
-                ListTile(
-                  leading: Icon(AppIcons.delete, color: theme.colorScheme.error),
-                  title: Text(
-                    l10n.deletePhoto,
-                    style: TextStyle(color: theme.colorScheme.error),
-                  ),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    setState(() {
-                      _photoPath = null;
-                    });
-                  },
-                ),
-            ],
-          ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
         ),
       ),
     );
@@ -189,12 +197,34 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final profileCurrency = context.watch<ProfileProvider>().profile.currency;
     final currency = widget.productToEdit?.currency ?? profileCurrency;
 
+    final scheme = theme.colorScheme;
+    final labelStyle =
+        theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? l10n.editProductTitle : l10n.newProductTitle),
       ),
+      // Bouton principal collé en bas, remonté au-dessus du clavier.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg).copyWith(
+            bottom: AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: ElevatedButton(
+            onPressed: _isLoading ? null : _saveProduct,
+            child: _isLoading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(isEditing ? l10n.updateAction : l10n.saveProductAction),
+          ),
+        ),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Form(
           key: _formKey,
           child: Column(
@@ -205,80 +235,81 @@ class _AddProductScreenState extends State<AddProductScreen> {
               // colonne `photo_path` synchronisée est limitée à 255
               // caractères) : la tuile ne sert qu'à montrer une photo déjà
               // en ligne, et disparaît s'il n'y en a pas.
-              if (_canPickPhotos || _photoProvider != null)
-              Center(
-                child: GestureDetector(
-                  onTap: _canPickPhotos ? _showImageSourceDialog : null,
-                  child: Container(
-                    width: 140,
-                    height: 140,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant,
-                        width: 1.5,
+              if (_canPickPhotos || _photoProvider != null) ...[
+                Center(
+                  child: GestureDetector(
+                    onTap: _canPickPhotos ? _showImageSourceDialog : null,
+                    child: Container(
+                      width: 128,
+                      height: 128,
+                      decoration: BoxDecoration(
+                        color: scheme.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        border: Border.all(color: scheme.outlineVariant),
+                        image: _photoProvider != null
+                            ? DecorationImage(
+                                image: _photoProvider!,
+                                fit: BoxFit.cover,
+                              )
+                            : null,
                       ),
-                      image: _photoProvider != null
-                          ? DecorationImage(
-                              image: _photoProvider!,
-                              fit: BoxFit.cover,
-                            )
-                          : null,
-                    ),
-                    child: _photoProvider == null
-                        ? Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                AppIcons.addPhoto,
-                                size: 36,
-                                color: theme.colorScheme.primary,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                l10n.addPhoto,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w500,
+                      child: _photoProvider == null
+                          ? Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  AppIcons.addPhoto,
+                                  size: 32,
+                                  color: scheme.primary,
                                 ),
-                              ),
-                            ],
-                          )
-                        : Stack(
-                            children: [
-                              // Pastille « modifier » : seulement là où une
-                              // nouvelle photo peut être choisie.
-                              if (_canPickPhotos)
-                              Positioned(
-                                right: 6,
-                                bottom: 6,
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  // PALETTE FIGÉE : pastille posée sur la photo
-                                  // du produit, pas sur une surface du thème —
-                                  // noir translucide + icône blanche restent le
-                                  // seul couple lisible sur n'importe quel cliché.
-                                  decoration: const BoxDecoration(
-                                    color: Colors.black54,
-                                    shape: BoxShape.circle,
+                                const SizedBox(height: AppSpacing.sm),
+                                Text(
+                                  l10n.addPhoto,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w500,
                                   ),
-                                  child: const Icon(AppIcons.edit, color: Colors.white, size: 16),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            )
+                          : Stack(
+                              children: [
+                                // Pastille « modifier » : seulement là où une
+                                // nouvelle photo peut être choisie.
+                                if (_canPickPhotos)
+                                  Positioned(
+                                    right: AppSpacing.sm,
+                                    bottom: AppSpacing.sm,
+                                    child: Container(
+                                      padding:
+                                          const EdgeInsets.all(AppSpacing.xs),
+                                      // PALETTE FIGÉE : pastille posée sur la
+                                      // photo du produit, pas sur une surface
+                                      // du thème — noir translucide + icône
+                                      // blanche restent le seul couple lisible
+                                      // sur n'importe quel cliché.
+                                      decoration: const BoxDecoration(
+                                        color: Colors.black54,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        AppIcons.edit,
+                                        color: Colors.white,
+                                        size: 16,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.xl),
+              ],
 
               // Product Name
-              Text(
-                l10n.productNameLabel,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+              Text(l10n.productNameLabel, style: labelStyle),
+              const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.sentences,
@@ -293,14 +324,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.lg),
 
               // Product Price
-              Text(
-                l10n.productPriceLabel(currency),
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+              Text(l10n.productPriceLabel(currency), style: labelStyle),
+              const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _priceController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -320,14 +348,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.lg),
 
               // Description
-              Text(
-                l10n.productDescriptionLabel,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+              Text(l10n.productDescriptionLabel, style: labelStyle),
+              const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _descriptionController,
                 maxLines: 3,
@@ -336,32 +361,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   hintText: l10n.productDescriptionHint,
                   alignLabelWithHint: true,
                 ),
-              ),
-              const SizedBox(height: 36),
-
-              // Save Button
-              ElevatedButton(
-                onPressed: _isLoading ? null : _saveProduct,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: theme.colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  elevation: 2,
-                ),
-                child: _isLoading
-                    ? SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(
-                          color: theme.colorScheme.onPrimary,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(
-                        isEditing ? l10n.updateAction : l10n.saveProductAction,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
               ),
             ],
           ),

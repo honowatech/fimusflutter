@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/ussd_provider.dart';
+import '../../utils/app_theme.dart';
+import '../../widgets/app_list_row.dart';
+import '../../widgets/empty_state.dart';
 import '../../widgets/settings_section_card.dart';
 import '../add_operator_screen.dart';
 import '../../widgets/app_icons.dart';
@@ -17,17 +20,13 @@ class ProfileOperatorsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
     return Consumer<UssdProvider>(
       builder: (context, ussdProvider, _) {
         final operators = ussdProvider.operators;
 
         return SettingsSectionCard(
           title: l10n.myOperators,
-          icon: AppIcons.sim,
-          theme: theme,
-          action: OutlinedButton.icon(
+          action: TextButton.icon(
             onPressed: () {
               Navigator.push(
                 context,
@@ -36,62 +35,32 @@ class ProfileOperatorsSection extends StatelessWidget {
                 ),
               );
             },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: theme.colorScheme.primary,
-              side: BorderSide(
-                color: theme.colorScheme.primary.withValues(
-                  alpha: 0.3,
-                ),
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
+            // Même gabarit compact que l'action texte de `SectionHeader`.
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            icon: const Icon(AppIcons.add, size: 16),
+            icon: const Icon(AppIcons.add, size: 18),
             label: Text(l10n.add),
           ),
           children: operators.isEmpty
               ? [
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Text(
-                      l10n.noOperatorAvailable,
-                      style: const TextStyle(
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
+                  EmptyState(
+                    icon: AppIcons.sim,
+                    title: l10n.noOperatorAvailable,
+                    compact: true,
                   ),
                 ]
               : operators
                     .map(
                       (op) => Column(
                         children: [
-                          ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor:
-                                  theme.colorScheme.primaryContainer,
-                              child: Icon(
-                                AppIcons.operator,
-                                color: theme.colorScheme.onPrimaryContainer,
-                              ),
-                            ),
-                            title: Text(
-                              op.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              op.userPhoneNumber ?? l10n.noNumberDefined,
-                            ),
-                            trailing: const Icon(
-                              AppIcons.chevron,
-                              color: Colors.grey,
-                            ),
+                          AppListRow(
+                            icon: AppIcons.operator,
+                            title: op.name,
+                            subtitle:
+                                op.userPhoneNumber ?? l10n.noNumberDefined,
                             onTap: () {
                               Navigator.push(
                                 context,
@@ -103,7 +72,7 @@ class ProfileOperatorsSection extends StatelessWidget {
                             },
                           ),
                           if (op != operators.last)
-                            const Divider(height: 1, indent: 70),
+                            const Divider(height: 1),
                         ],
                       ),
                     )

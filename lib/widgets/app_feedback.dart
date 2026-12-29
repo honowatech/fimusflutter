@@ -10,7 +10,8 @@ enum AppToastKind { neutral, success, error, warning }
 /// Point d'entrée unique des messages brefs (remplace les `SnackBar` écrits à
 /// la main dans les écrans).
 ///
-/// Affiche un bandeau flottant avec une icône selon [kind]. Les messages se
+/// Affiche un bandeau flottant avec une icône selon [kind] ; [icon] la
+/// remplace (nuage barré d'une erreur réseau, par exemple). Les messages se
 /// suivent en file, comme avant : un nouveau message ne ferme pas un bandeau
 /// en cours (par exemple celui qui propose d'annuler une suppression).
 /// Sans [ScaffoldMessenger] au-dessus de [context], ne fait rien.
@@ -21,6 +22,7 @@ void showAppToast(
   Duration? duration,
   String? actionLabel,
   VoidCallback? onAction,
+  IconData? icon,
 }) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
@@ -30,6 +32,7 @@ void showAppToast(
     duration: duration,
     actionLabel: actionLabel,
     onAction: onAction,
+    icon: icon,
   );
 }
 
@@ -42,10 +45,11 @@ extension AppToastMessenger on ScaffoldMessengerState {
     Duration? duration,
     String? actionLabel,
     VoidCallback? onAction,
+    IconData? icon,
   }) {
     if (!mounted) return;
     final scheme = Theme.of(context).colorScheme;
-    final (Color background, IconData? icon) = switch (kind) {
+    final (Color background, IconData? kindIcon) = switch (kind) {
       AppToastKind.neutral => (scheme.inverseSurface, null),
       AppToastKind.success => (scheme.success, AppIcons.success),
       AppToastKind.error => (scheme.error, AppIcons.error),
@@ -59,14 +63,16 @@ extension AppToastMessenger on ScaffoldMessengerState {
             ? Colors.white
             : Colors.black87);
 
+    final shownIcon = icon ?? kindIcon;
+
     showSnackBar(
       SnackBar(
         backgroundColor: background,
         duration: duration ?? const Duration(seconds: 4),
         content: Row(
           children: [
-            if (icon != null) ...[
-              Icon(icon, color: foreground, size: 20),
+            if (shownIcon != null) ...[
+              Icon(shownIcon, color: foreground, size: 20),
               const SizedBox(width: AppSpacing.md),
             ],
             Expanded(

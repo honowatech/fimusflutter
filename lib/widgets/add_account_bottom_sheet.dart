@@ -11,7 +11,9 @@ import '../providers/contact_provider.dart';
 import '../providers/profile_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
-import 'add_contact_bottom_sheet.dart';
+import 'app_feedback.dart';
+import 'empty_state.dart';
+import 'add_contact_bottom_sheet.dart';
 import 'app_icons.dart';
 
 class AddAccountBottomSheet extends StatefulWidget {
@@ -24,9 +26,6 @@ class AddAccountBottomSheet extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(ctx).viewInsets.bottom +
@@ -82,9 +81,6 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (dialogCtx, setSheetState) {
@@ -96,14 +92,15 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                      c.email.toLowerCase().contains(q);
             }).toList();
 
-            final scheme = Theme.of(dialogCtx).colorScheme;
+            final sheetTheme = Theme.of(dialogCtx);
+            final scheme = sheetTheme.colorScheme;
 
             return Container(
               padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 16,
-                bottom: 16 + MediaQuery.of(dialogCtx).padding.bottom,
+                left: AppSpacing.lg,
+                right: AppSpacing.lg,
+                top: AppSpacing.lg,
+                bottom: AppSpacing.lg + MediaQuery.of(dialogCtx).padding.bottom,
               ),
               height: MediaQuery.of(context).size.height * 0.7,
               child: Column(
@@ -112,9 +109,15 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n.selectContacts,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      Expanded(
+                        child: Text(
+                          l10n.selectContacts,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: sheetTheme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(AppIcons.close),
@@ -122,24 +125,13 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  // Search Field
+                  const SizedBox(height: AppSpacing.sm),
+                  // Champ de recherche : fond et contour du thème.
                   TextField(
                     decoration: InputDecoration(
                       hintText: l10n.search,
                       prefixIcon: const Icon(AppIcons.search, size: 20),
                       isDense: true,
-                      filled: true,
-                      // Fond neutre du champ de recherche : gris tres clair
-                      // conserve en clair, surface elevee en sombre.
-                      fillColor: scheme.tone(
-                        light: const Color(0xFFF5F5F5), // Colors.grey.shade100
-                        dark: scheme.surfaceContainerHighest,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
                     ),
                     onChanged: (val) {
                       setSheetState(() {
@@ -147,7 +139,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                       });
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   // Button add new contact
                   OutlinedButton.icon(
                     onPressed: () async {
@@ -164,23 +156,18 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                     },
                     icon: const Icon(AppIcons.contact, size: 18),
                     label: Text(l10n.addContactTitle),
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
                   ),
-                  const SizedBox(height: 8),
-                  const Divider(),
+                  const SizedBox(height: AppSpacing.sm),
+                  const Divider(height: 1),
                   // Contacts list
                   Expanded(
                     child: filteredContacts.isEmpty
-                        ? Center(
-                            child: Text(
-                              allContacts.isEmpty
-                                  ? l10n.noContactToShare
-                                  : l10n.noContactFound,
-                              style: TextStyle(color: scheme.onSurfaceVariant),
-                              textAlign: TextAlign.center,
-                            ),
+                        ? EmptyState(
+                            compact: true,
+                            icon: AppIcons.people,
+                            title: allContacts.isEmpty
+                                ? l10n.noContactToShare
+                                : l10n.noContactFound,
                           )
                         : ListView.builder(
                             itemCount: filteredContacts.length,
@@ -188,27 +175,37 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                               final contact = filteredContacts[index];
                               final isSelected = tempSelected.any((c) => c.id == contact.id);
 
+                              // Case à cocher conservée telle quelle (même
+                              // comportement) ; styles de texte du thème.
                               return CheckboxListTile(
                                 value: isSelected,
-                                activeColor: scheme.primary,
+                                contentPadding: EdgeInsets.zero,
                                 secondary: CircleAvatar(
-                                  backgroundColor: scheme.primaryContainer,
+                                  backgroundColor: scheme.primary.withValues(alpha: 0.12),
                                   child: Text(
                                     contact.displayName.isNotEmpty
                                         ? contact.displayName[0].toUpperCase()
                                         : '?',
-                                    style: TextStyle(
-                                      color: scheme.onPrimaryContainer,
-                                      fontWeight: FontWeight.bold,
+                                    style: sheetTheme.textTheme.titleSmall?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
-                                title: Text(contact.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                title: Text(
+                                  contact.displayName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: sheetTheme.textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
                                 subtitle: Text(
                                   contact.email.isNotEmpty ? contact.email : contact.userCode,
-                                  style: TextStyle(
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: sheetTheme.textTheme.bodySmall?.copyWith(
                                     color: scheme.onSurfaceVariant,
-                                    fontSize: 12,
                                   ),
                                 ),
                                 onChanged: (checked) {
@@ -226,7 +223,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                             },
                           ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   // Validation button
                   ElevatedButton(
                     onPressed: () {
@@ -236,16 +233,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                       });
                       Navigator.pop(sheetContext);
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: scheme.primary,
-                      foregroundColor: scheme.onPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: Text(
-                      'Valider (${tempSelected.length})',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
+                    child: Text('Valider (${tempSelected.length})'),
                   ),
                 ],
               ),
@@ -331,28 +319,16 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
            errorMessage = e.toString().replaceAll('Exception: ', '').replaceAll('Erreur : ', '');
         }
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                Icon(
-                  isNetworkOrSyncError ? AppIcons.offline : AppIcons.warning,
-                  color: Colors.white,
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(errorMessage)),
-              ],
-            ),
-            // Fonds volontairement sombres dans les deux themes (SnackBar
-            // flottante) : le contenu blanc ci-dessus reste donc lisible.
-            backgroundColor: isNetworkOrSyncError
-                ? const Color(0xFF455A64) // Colors.blueGrey.shade700
-                : const Color(0xFFEF6C00), // Colors.orange.shade800
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            margin: const EdgeInsets.all(16),
-            duration: const Duration(seconds: 5),
-          ),
+        // Bandeau commun : neutre pour un souci de réseau (le compte est
+        // enregistré localement), avertissement sinon.
+        showAppToast(
+          context,
+          errorMessage,
+          kind: isNetworkOrSyncError
+              ? AppToastKind.neutral
+              : AppToastKind.warning,
+          icon: isNetworkOrSyncError ? AppIcons.offline : null,
+          duration: const Duration(seconds: 5),
         );
 
         if (isSuccessLocally) {
@@ -374,13 +350,14 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final profileCurrency = Provider.of<ProfileProvider>(context, listen: false).profile.currency;
     // Un compte existant garde sa devise, quelle que soit celle d'affichage.
     final currency = widget.existingAccount?.currency ?? profileCurrency;
 
     return Padding(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Form(
         key: _formKey,
         child: Column(
@@ -389,17 +366,15 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
           children: [
             Text(
               widget.existingAccount == null ? l10n.addAccount : l10n.editAccount,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
             TextFormField(
               controller: _nameController,
               autofocus: true,
               decoration: InputDecoration(
                 labelText: l10n.accountName,
                 prefixIcon: const Icon(AppIcons.expenses),
-                border: const OutlineInputBorder(),
               ),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
@@ -408,7 +383,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                 return null;
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             TextFormField(
               controller: _balanceController,
               decoration: InputDecoration(
@@ -417,20 +392,23 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                     : l10n.currentBalance,
                 prefixIcon: const Icon(AppIcons.money),
                 suffixText: currency,
-                border: const OutlineInputBorder(),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [AmountInputFormatter()],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             
             // Section Partage Multi-Contacts
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.xs,
+                AppSpacing.md,
+              ),
               decoration: BoxDecoration(
                 border: Border.all(color: scheme.outlineVariant),
-                borderRadius: BorderRadius.circular(10),
-                color: scheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,21 +418,28 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                       // Section partage : suit la couleur de marque (teal par
                       // defaut) au lieu d'un teal fige.
                       Icon(AppIcons.people, size: 20, color: scheme.primary),
-                      const SizedBox(width: 8),
-                      Text(
-                        l10n.shareWithContacts,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.shareWithContacts,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                      const Spacer(),
                       TextButton.icon(
                         onPressed: _openMultiContactSelector,
                         icon: const Icon(AppIcons.add, size: 18),
                         label: Text(
                           _selectedContacts.isEmpty ? l10n.addContactsToShare : 'Modifier (${_selectedContacts.length})',
-                          style: const TextStyle(fontSize: 13),
                         ),
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xs,
+                          ),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -462,25 +447,27 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                   ),
                   if (_selectedContacts.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
                       child: Text(
                         // Un compte déjà partagé n'est pas « personnel » : ses
                         // membres se gèrent depuis le bouton de partage.
                         widget.existingAccount?.isShared == true
                             ? l10n.sharedAccountBadge
                             : 'Aucun contact sélectionné (Compte personnel)',
-                        style: TextStyle(
+                        style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
-                          fontSize: 12,
                         ),
                       ),
                     )
                   else
                     Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
+                      padding: const EdgeInsets.only(
+                        top: AppSpacing.xs,
+                        right: AppSpacing.sm,
+                      ),
                       child: Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
                         children: _selectedContacts.map((contact) {
                           return Chip(
                             avatar: CircleAvatar(
@@ -489,31 +476,20 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                                 contact.displayName.isNotEmpty
                                     ? contact.displayName[0].toUpperCase()
                                     : '?',
-                                style: TextStyle(
+                                style: theme.textTheme.labelSmall?.copyWith(
                                   color: scheme.onPrimary,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
-                            label: Text(
-                              contact.displayName,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: scheme.onPrimaryContainer,
-                              ),
-                            ),
+                            // Fond, filet et texte de la puce : ceux du thème.
+                            label: Text(contact.displayName),
                             deleteIcon: const Icon(AppIcons.cancel, size: 16),
                             onDeleted: () {
                               setState(() {
                                 _selectedContacts.removeWhere((c) => c.id == contact.id);
                               });
                             },
-                            backgroundColor: scheme.primaryContainer,
-                            side: BorderSide(
-                              color: scheme.primary.withValues(alpha: 0.35),
-                            ),
                           );
                         }).toList(),
                       ),
@@ -522,35 +498,24 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
               ),
             ),
             
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
+            // Bouton principal : forme, hauteur et couleurs du thème.
             ElevatedButton(
               onPressed: _isLoading ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: scheme.primary,
-                foregroundColor: scheme.onPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
               child: _isLoading
                   ? SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(scheme.onPrimary),
+                        // Le bouton est désactivé pendant l'envoi : la roue
+                        // suit la couleur de son contenu désactivé.
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          scheme.onSurfaceVariant,
+                        ),
                       ),
                     )
-                  : Text(
-                      l10n.save,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: scheme.onPrimary,
-                      ),
-                    ),
+                  : Text(l10n.save),
             ),
           ],
         ),

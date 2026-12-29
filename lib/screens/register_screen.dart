@@ -5,8 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/account_type.dart';
 import '../providers/auth_provider.dart';
 import '../utils/account_type_ui.dart';
+import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/section_header.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -98,28 +100,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      // Barre du thème (plate, sur le fond de page), sans style local.
       appBar: AppBar(
         title: Text(l10n.createAccount),
-        centerTitle: true,
-        // Transparent volontaire : l'AppBar laisse voir le degrade du Container.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
-      body: Container(
-        constraints: const BoxConstraints.expand(),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              theme.colorScheme.primary.withValues(alpha: 0.05),
-              theme.colorScheme.surface,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
+      // Gabarit des écrans d'entrée : fond de page neutre et contenu centré,
+      // limité à `_maxContentWidth` (utile sur le web).
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Center(
+            child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
             child: Form(
               key: _formKey,
               child: Column(
@@ -128,19 +120,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text(
                     l10n.onboardingWelcome,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
-                    ),
+                    style: theme.textTheme.headlineSmall,
                   ),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.registerSubtitle,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: AppSpacing.xxl),
 
                   // Pseudo
                   TextFormField(
@@ -157,14 +147,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.uniqueIdentifierDesc,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
 
                   // Name
                   TextFormField(
@@ -177,7 +167,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? l10n.required : null,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
 
                   // Email
                   TextFormField(
@@ -193,7 +183,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
 
                   // Password
                   TextFormField(
@@ -227,29 +217,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 24),
-
-
 
                   // User type
-                  Text(
-                    l10n.accountType,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  SectionHeader(l10n.accountType),
                   // Les quatre types de l'onboarding, sur deux lignes.
                   for (final pair in const [
                     [AccountType.particulier, AccountType.petitCommerce],
                     [AccountType.entreprise, AccountType.kiosque],
                   ])
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
                       child: Row(
                         children: [
                           for (final type in pair) ...[
-                            if (type != pair.first) const SizedBox(width: 12),
+                            if (type != pair.first)
+                              const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: _TypeCard(
                                 icon: type.icon,
@@ -264,51 +246,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ],
                       ),
                     ),
-                  const SizedBox(height: 20),
+                  // Les cartes portent déjà `AppSpacing.md` en dessous.
+                  const SizedBox(height: AppSpacing.md),
 
                   // Register Button
                   ElevatedButton(
                     onPressed: _isLoading ? null : _register,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      backgroundColor: theme.colorScheme.primary,
-                      foregroundColor: theme.colorScheme.onPrimary,
-                    ),
                     child: _isLoading
-                        ? SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              // Pose sur le bouton rempli en `primary`.
-                              color: theme.colorScheme.onPrimary,
-                              strokeWidth: 2,
-                            ),
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            // Bouton désactivé pendant l'envoi : la roue garde
+                            // la couleur du thème, lisible sur son fond.
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(
-                            l10n.registerAccountAction,
-                            style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1),
-                          ),
+                        : Text(l10n.registerAccountAction),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text.rich(
                       TextSpan(
                         text: l10n.haveAccountQuestion,
-                        style:
-                            TextStyle(color: theme.colorScheme.onSurface),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                         children: [
                           TextSpan(
                             text: l10n.login,
                             style: TextStyle(
                               color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -318,12 +286,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ],
               ),
             ),
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+/// Largeur maximale du contenu des écrans d'entrée (bienvenue, connexion,
+/// inscription…) : au-delà, la colonne reste centrée.
+const double _maxContentWidth = 440;
 
 class _TypeCard extends StatelessWidget {
   final IconData icon;
@@ -343,56 +316,57 @@ class _TypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? theme.colorScheme.primary
-                : theme.colorScheme.outlineVariant,
-            width: isSelected ? 2 : 1,
+    final scheme = theme.colorScheme;
+    // Carte à filet, sans ombre : la sélection se lit au filet d'accent et au
+    // fond `primaryContainer` (même dessin que les cartes de l'onboarding).
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.lg,
+            horizontal: AppSpacing.sm,
           ),
-          color: isSelected
-              ? theme.colorScheme.primary.withValues(alpha: 0.08)
-              // Non selectionne : aucun fond (transparent volontaire).
-              : Colors.transparent,
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              size: 32,
-              color: isSelected
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurfaceVariant,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(
+              color: isSelected ? scheme.primary : scheme.outlineVariant,
+              width: isSelected ? 1.5 : 1,
             ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight:
-                    isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurface,
+            color: isSelected ? scheme.primaryContainer : scheme.surface,
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                size: 28,
+                color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: isSelected
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurface,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

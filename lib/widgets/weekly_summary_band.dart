@@ -8,8 +8,10 @@ import '../providers/profile_provider.dart';
 // calculer de la même façon.
 import '../screens/expense/currency_display.dart';
 import '../utils/app_theme.dart';
-import '../utils/formatters.dart';
+import '../utils/formatters.dart';
+import 'amount_text.dart';
 import 'app_icons.dart';
+import 'section_header.dart';
 
 /// Bandeau récapitulatif : dépenses et entrées sur les 7 derniers jours.
 class WeeklySummaryBand extends StatelessWidget {
@@ -47,65 +49,64 @@ class WeeklySummaryBand extends StatelessWidget {
       activeRates: rates,
     );
 
+    final mutedStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        SectionHeader(
           l10n.last7Days,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         ),
-        const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                theme.colorScheme.surface.withValues(alpha: 0.9),
-              ],
-            ),
-            border: Border.all(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: theme.colorScheme.cardShadow,
-                blurRadius: 12,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
+        // Carte du thème : fond uni, filet `outlineVariant`, aucune ombre.
+        Card(
+          margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-            child: Row(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _SummaryItem(
-                    label: l10n.expenses,
-                    icon: AppIcons.arrowUp,
-                    color: theme.colorScheme.expense,
-                    total: expenses,
-                    currency: currency,
-                  ),
+                // Solde net de la période, en grand : entrées moins dépenses,
+                // sur les deux totaux déjà convertis ci-dessus.
+                Text(l10n.netBalance, style: mutedStyle),
+                const SizedBox(height: AppSpacing.xs),
+                _AggregateAmount(
+                  amount: incomes.amount - expenses.amount,
+                  converted: incomes.converted || expenses.converted,
+                  currency: currency,
+                  tone: AmountTone.bySign,
+                  size: AmountSize.large,
                 ),
-                Container(
-                  width: 1,
-                  height: 40,
-                  margin: const EdgeInsets.symmetric(horizontal: 14),
-                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
-                ),
-                Expanded(
-                  child: _SummaryItem(
-                    label: l10n.incomeEntries,
-                    icon: AppIcons.arrowDown,
-                    color: theme.colorScheme.income,
-                    total: incomes,
-                    currency: currency,
+                const SizedBox(height: AppSpacing.lg),
+                const Divider(height: 1),
+                const SizedBox(height: AppSpacing.lg),
+                IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _SummaryItem(
+                          label: l10n.expenses,
+                          icon: AppIcons.arrowUp,
+                          color: theme.colorScheme.expense,
+                          tone: AmountTone.expense,
+                          total: expenses,
+                          currency: currency,
+                        ),
+                      ),
+                      const VerticalDivider(width: AppSpacing.xl),
+                      Expanded(
+                        child: _SummaryItem(
+                          label: l10n.incomeEntries,
+                          icon: AppIcons.arrowDown,
+                          color: theme.colorScheme.income,
+                          tone: AmountTone.income,
+                          total: incomes,
+                          currency: currency,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -122,6 +123,7 @@ class _SummaryItem extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.color,
+    required this.tone,
     required this.total,
     required this.currency,
   });
@@ -129,6 +131,7 @@ class _SummaryItem extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color;
+  final AmountTone tone;
 
   /// Total de la période, déjà ramené à la devise du profil.
   final ConvertedTotal total;
@@ -137,55 +140,66 @@ class _SummaryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final mutedStyle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: color, size: 22),
+        Row(
+          children: [
+            Icon(icon, color: color, size: 16),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: mutedStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 2),
-              Text(
-                // Le « ≈ » signale un total issu d'une conversion : aucune clé
-                // de traduction ne le dit en mots, et le montant est affiché
-                // séparément de son code devise (ligne suivante).
-                '${total.converted ? '≈ ' : ''}${total.amount.formatAmount()}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              Text(
-                // Devise du profil, normalisée comme partout ailleurs
-                // (`CFA` → `XAF`) : le total y a été converti.
-                MoneyFormatter.label(null, currency),
-                style: mutedStyle?.copyWith(
-                  fontSize: 11,
-                  letterSpacing: 1.1,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+        const SizedBox(height: AppSpacing.xs),
+        _AggregateAmount(
+          amount: total.amount,
+          converted: total.converted,
+          currency: currency,
+          tone: tone,
         ),
       ],
+    );
+  }
+}
+
+/// Montant d'un agrégat : [AmountText] précédé de « ≈ » quand le total est
+/// issu d'une conversion (aucune clé de traduction ne le dit en mots).
+class _AggregateAmount extends StatelessWidget {
+  const _AggregateAmount({
+    required this.amount,
+    required this.converted,
+    required this.currency,
+    required this.tone,
+    this.size = AmountSize.regular,
+  });
+
+  final double amount;
+  final bool converted;
+  final String currency;
+  final AmountTone tone;
+  final AmountSize size;
+
+  @override
+  Widget build(BuildContext context) {
+    return AmountText(
+      amount,
+      // Devise du profil, normalisée comme partout ailleurs (`CFA` → `XAF`) :
+      // le total y a été converti.
+      currency: MoneyFormatter.label(null, currency),
+      tone: tone,
+      size: size,
+      approximate: converted,
     );
   }
 }

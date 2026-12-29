@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../utils/app_theme.dart';
+
 /// Padding commun à tous les blocs de la carte « Préférences ».
 const EdgeInsets kProfileBlockPadding = EdgeInsets.symmetric(
-  horizontal: 16,
-  vertical: 8,
+  horizontal: AppSpacing.lg,
+  vertical: AppSpacing.md,
 );
 
-/// En-tête (icône grise + titre) d'un bloc de la carte « Préférences ».
-/// Repris à l'identique des quatre blocs d'origine (langue, pays, devise,
-/// couleur du thème).
+/// En-tête (icône atténuée + titre) d'un bloc de la carte « Préférences »
+/// (langue, pays, devise, couleur du thème).
 class ProfilePreferenceBlockHeader extends StatelessWidget {
   const ProfilePreferenceBlockHeader({
     super.key,
@@ -21,19 +22,21 @@ class ProfilePreferenceBlockHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Row(
       children: [
         Icon(
           icon,
           size: 20,
-          color: Colors.grey,
+          color: theme.colorScheme.onSurfaceVariant,
         ),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall,
           ),
         ),
       ],

@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/auth_service.dart';
+import '../../../utils/app_theme.dart';
+import '../../../widgets/app_list_row.dart';
 import '../../login_screen.dart';
 import '../../../widgets/app_icons.dart';
 
@@ -24,17 +26,18 @@ void showAccountsSheet(BuildContext context) {
                 : null;
 
             return Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.only(
+                      left: AppSpacing.lg,
+                      right: AppSpacing.sm,
+                      bottom: AppSpacing.sm,
+                    ),
                     child: Row(
                       children: [
-                        Icon(AppIcons.switchAccount,
-                            color: theme.colorScheme.primary),
-                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             l10n.accounts,
@@ -57,37 +60,48 @@ void showAccountsSheet(BuildContext context) {
                     final subtitle = session['email']?.toString() ??
                         session['pseudo']?.toString() ??
                         '';
-                    return ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor:
-                            theme.colorScheme.primary.withValues(alpha: 0.15),
+                    return AppListRow(
+                      // Pastille au gabarit d'`AppListRow` : coche pour le
+                      // compte actif, initiale pour les autres.
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color:
+                              theme.colorScheme.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
                         child: isActive
                             ? Icon(AppIcons.successFilled,
-                                color: theme.colorScheme.primary)
+                                size: 20, color: theme.colorScheme.primary)
                             : Text(
                                 name.isNotEmpty
                                     ? name.characters.first.toUpperCase()
                                     : '?',
-                                style: TextStyle(
-                                    color: theme.colorScheme.primary),
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
                       ),
-                      title: Text(name),
-                      subtitle: subtitle.isEmpty ? null : Text(subtitle),
+                      title: name,
+                      subtitle: subtitle.isEmpty ? null : subtitle,
+                      showChevron: false,
                       trailing: isActive
                           ? Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 2),
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xs,
+                              ),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary
-                                    .withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(12),
+                                color: theme.colorScheme.primaryContainer,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.sm),
                               ),
                               child: Text(
                                 l10n.activeAccount,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: theme.colorScheme.primary,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onPrimaryContainer,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -103,38 +117,33 @@ void showAccountsSheet(BuildContext context) {
                     );
                   }),
                   const Divider(height: 1),
-                  ListTile(
-                    leading: Icon(
-                      AppIcons.contact,
-                      color: authProvider.canAddAccount
-                          ? theme.colorScheme.primary
-                          : theme.disabledColor,
+                  // Limite atteinte : la ligne reste visible, atténuée et
+                  // inerte, avec l'explication en sous-titre.
+                  Opacity(
+                    opacity: authProvider.canAddAccount ? 1 : 0.5,
+                    child: AppListRow(
+                      icon: AppIcons.contact,
+                      iconColor: authProvider.canAddAccount
+                          ? null
+                          : theme.colorScheme.onSurfaceVariant,
+                      title: l10n.addAccount,
+                      subtitle: !authProvider.canAddAccount
+                          ? l10n.deviceAccountLimit(
+                              authProvider.maxAccountsPerDevice)
+                          : null,
+                      onTap: authProvider.canAddAccount
+                          ? () {
+                              Navigator.pop(sheetContext);
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const LoginScreen(
+                                      addAccountMode: true),
+                                ),
+                              );
+                            }
+                          : null,
                     ),
-                    title: Text(
-                      l10n.addAccount,
-                      style: TextStyle(
-                        color: authProvider.canAddAccount
-                            ? null
-                            : theme.disabledColor,
-                      ),
-                    ),
-                    subtitle: !authProvider.canAddAccount
-                        ? Text(l10n.deviceAccountLimit(
-                            authProvider.maxAccountsPerDevice))
-                        : null,
-                    enabled: authProvider.canAddAccount,
-                    onTap: authProvider.canAddAccount
-                        ? () {
-                            Navigator.pop(sheetContext);
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const LoginScreen(
-                                    addAccountMode: true),
-                              ),
-                            );
-                          }
-                        : null,
                   ),
                 ],
               ),

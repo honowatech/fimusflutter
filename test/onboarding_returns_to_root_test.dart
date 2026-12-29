@@ -59,14 +59,14 @@ void main() {
     final l10n = AppLocalizations.of(
         tester.element(find.byType(OnboardingScreen)))!;
 
-    await tester.tap(find.text(l10n.onboardingContinue.toUpperCase()));
+    await tester.tap(find.text(l10n.onboardingContinue));
     await tester.pumpAndSettle();
     tester
         .widget<SearchableCountryDropdown<int>>(
             find.byType(SearchableCountryDropdown<int>))
         .onChanged!(7);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.onboardingContinue.toUpperCase()));
+    await tester.tap(find.text(l10n.onboardingContinue));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.onboardingSkip));
     await tester.pumpAndSettle();

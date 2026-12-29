@@ -102,7 +102,11 @@ void main() {
     expect(find.text('Courses marché'), findsOneWidget);
     // Le profil de test porte encore l'alias historique « CFA » : depuis le
     // passage par MoneyFormatter, il est normalisé en code ISO à l'affichage.
-    expect(find.text('-25 000.00 XAF'), findsOneWidget);
+    // Le montant est rendu par `AmountText` (un `Text.rich` : devise atténuée).
+    expect(
+      find.text('-25 000.00 XAF', findRichText: true),
+      findsOneWidget,
+    );
 
     // Informations détaillées.
     expect(find.text('Détails de l\'opération'), findsOneWidget);

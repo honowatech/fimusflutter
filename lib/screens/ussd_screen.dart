@@ -19,6 +19,9 @@ import '../utils/translation_helper.dart';
 import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/app_list_row.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/skeleton.dart';
 
 class UssdScreen extends StatefulWidget {
   static final GlobalKey<UssdScreenState> globalKey =
@@ -94,66 +97,44 @@ class UssdScreenState extends State<UssdScreen> {
               children: [
                 SizedBox(
                   height: constraints.maxHeight,
-                  child: Center(
-                    child: _isLoadingReference
-                        ? Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                  child: _isLoadingReference
+                      // Chargement de la page : squelette de liste plutôt
+                      // qu'une roue.
+                      ? SingleChildScrollView(
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: const EdgeInsets.only(top: AppSpacing.lg),
+                          child: Column(
                             children: [
-                              const CircularProgressIndicator(),
-                              const SizedBox(height: 16),
                               Text(
                                 l10n.ussdLoadingCodes,
-                                style: TextStyle(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          )
-                        : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                AppIcons.sim,
-                                size: 64,
-                                // Icone decorative : gris clair d'origine rendu
-                                // par une variante attenuee du jeton.
-                                color: colorScheme.onSurfaceVariant
-                                    .withValues(alpha: 0.7),
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                l10n.ussdNoOperatorAvailable,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                l10n.ussdSelectCountryOrAddOperator,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: colorScheme.onSurfaceVariant
-                                      .withValues(alpha: 0.7),
-                                ),
                                 textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 24),
-                              ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const AddOperatorScreen(),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
-                                  );
-                                },
-                                icon: const Icon(AppIcons.add),
-                                label: Text(l10n.addOperator),
                               ),
+                              const SizedBox(height: AppSpacing.sm),
+                              const SkeletonList(count: 5),
                             ],
                           ),
-                  ),
+                        )
+                      : EmptyState(
+                          icon: AppIcons.sim,
+                          title: l10n.ussdNoOperatorAvailable,
+                          message: l10n.ussdSelectCountryOrAddOperator,
+                          actionLabel: l10n.addOperator,
+                          actionIcon: AppIcons.add,
+                          onAction: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const AddOperatorScreen(),
+                              ),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
@@ -223,11 +204,11 @@ class UssdScreenState extends State<UssdScreen> {
                           onPressed: () =>
                               _confirmDeleteOperator(context, provider, op),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                       ],
                       Text(op.name),
                       if (_isEditing) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpacing.sm),
                         IconButton(
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
@@ -267,62 +248,15 @@ class UssdScreenState extends State<UssdScreen> {
                       children: [
                         SizedBox(
                           height: constraints.maxHeight,
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24.0),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary.withOpacity(0.1),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      AppIcons.sim,
-                                      size: 64,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 24),
-                                  Text(
-                                    l10n.addOperator,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    l10n.ussdAddOperatorSubtitle,
-                                    style: TextStyle(
-                                      color: colorScheme.onSurfaceVariant,
-                                      fontSize: 14,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 24),
-                                  ElevatedButton.icon(
-                                    onPressed: () => _showAddOperatorDialog(
-                                      context,
-                                      provider,
-                                    ),
-                                    style: ElevatedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 24,
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                    icon: const Icon(AppIcons.add),
-                                    label: Text(l10n.addOperator),
-                                  ),
-                                ],
-                              ),
+                          child: EmptyState(
+                            icon: AppIcons.sim,
+                            title: l10n.addOperator,
+                            message: l10n.ussdAddOperatorSubtitle,
+                            actionLabel: l10n.addOperator,
+                            actionIcon: AppIcons.add,
+                            onAction: () => _showAddOperatorDialog(
+                              context,
+                              provider,
                             ),
                           ),
                         ),
@@ -365,14 +299,14 @@ class UssdScreenState extends State<UssdScreen> {
               onChanged: (val) => name = val,
               decoration: InputDecoration(labelText: l10n.operatorName),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             TextFormField(
               initialValue: operator.userPhoneNumber,
               keyboardType: TextInputType.phone,
               onChanged: (val) => phone = val,
               decoration: InputDecoration(labelText: l10n.yourPhoneNumber),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             SearchableCountryDropdown<String>(
               countries: CountriesData.countries,
               initialValue: country,
@@ -448,7 +382,7 @@ class UssdScreenState extends State<UssdScreen> {
                     val == null || val.isEmpty ? l10n.required : null,
                 onSaved: (val) => name = val!.trim(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               TextFormField(
                 decoration: InputDecoration(
                   labelText: '${l10n.yourPhoneNumber} (${l10n.optionalLabel})',
@@ -456,7 +390,7 @@ class UssdScreenState extends State<UssdScreen> {
                 keyboardType: TextInputType.phone,
                 onSaved: (val) => phone = val!.trim(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               SearchableCountryDropdown<String>(
                 countries: CountriesData.countries,
                 initialValue: country,
@@ -504,33 +438,37 @@ class UssdScreenState extends State<UssdScreen> {
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (context) {
         return SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.addUssdCodeFor,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
                   ),
-                  textAlign: TextAlign.center,
+                  child: Text(
+                    l10n.addUssdCodeFor,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.sm),
                 if (operators.isEmpty)
-                  Text(l10n.noOperatorAvailable, textAlign: TextAlign.center),
+                  EmptyState(
+                    icon: AppIcons.sim,
+                    title: l10n.noOperatorAvailable,
+                    compact: true,
+                  ),
                 ...operators.map(
-                  (op) => ListTile(
-                    leading: const Icon(AppIcons.sim),
-                    title: Text(op.name),
+                  (op) => AppListRow(
+                    icon: AppIcons.sim,
+                    title: op.name,
                     onTap: () {
                       Navigator.pop(context);
                       Navigator.push(
@@ -542,7 +480,6 @@ class UssdScreenState extends State<UssdScreen> {
                     },
                   ),
                 ),
-                const SizedBox(height: 8),
               ],
             ),
           ),
@@ -583,7 +520,7 @@ class UssdProviderList extends StatelessWidget {
               decoration: InputDecoration(labelText: l10n.operationName),
               onChanged: (val) => name = val,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             TextFormField(
               initialValue: op.defaultTemplate,
               decoration: InputDecoration(labelText: l10n.ussdCodeExample),
@@ -669,126 +606,86 @@ class UssdProviderList extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     IconData iconData = AppIcons.device;
-    Color iconBgColor = colorScheme.primary.withValues(alpha: 0.15);
     Color iconColor = colorScheme.primary;
 
     final lowerCat = op.category.toLowerCase();
     final lowerName = op.name.toLowerCase();
 
+    // Teintes de catégorie : jetons sémantiques du thème, lisibles en clair
+    // comme en sombre. La pastille est dessinée par `AppListRow`.
     if (lowerCat.contains('dépôt') ||
         lowerCat.contains('depot') ||
         lowerName.contains('dépôt') ||
         lowerName.contains('depot') ||
         lowerName.contains('cash-in')) {
       iconData = AppIcons.arrowDown;
-      // Teintes de categorie : litteraux d'origine conserves en clair,
-      // equivalents lisibles sur fond sombre.
-      iconBgColor = colorScheme
-          .tone(light: Colors.green, dark: colorScheme.success)
-          .withValues(alpha: 0.18);
-      iconColor = colorScheme.tone(
-        light: Colors.green.shade700,
-        dark: colorScheme.success,
-      );
+      iconColor = colorScheme.success;
     } else if (lowerCat.contains('retrait') ||
         lowerName.contains('retrait') ||
         lowerName.contains('cash-out')) {
       iconData = AppIcons.arrowUp;
-      iconBgColor = colorScheme
-          .tone(light: Colors.orange, dark: colorScheme.warning)
-          .withValues(alpha: 0.18);
-      iconColor = colorScheme.warning; // clair = Colors.orange.shade800
+      iconColor = colorScheme.warning;
     } else if (lowerCat.contains('marchand') ||
         lowerName.contains('marchand')) {
       iconData = AppIcons.productsSelected;
-      // Pas de jeton semantique pour le violet : teinte figee, variante
-      // pastel en sombre pour rester lisible sur surface foncee.
-      const darkPurple = Color(0xFFD0BCFF);
-      iconBgColor = colorScheme
-          .tone(light: Colors.purple, dark: darkPurple)
-          .withValues(alpha: 0.18);
-      iconColor = colorScheme.tone(light: Colors.purple, dark: darkPurple);
+      // Pas de jeton sémantique pour le violet : teinte figée, variante
+      // pastel en sombre pour rester lisible sur surface foncée.
+      iconColor = colorScheme.tone(
+        light: const Color(0xFF9C27B0),
+        dark: const Color(0xFFD0BCFF),
+      );
     } else if (lowerCat.contains('solde') || lowerName.contains('solde')) {
       iconData = AppIcons.expensesSelected;
-      iconBgColor = colorScheme
-          .tone(light: Colors.blue, dark: colorScheme.info)
-          .withValues(alpha: 0.18);
-      iconColor = colorScheme.tone(
-        light: Colors.blue.shade700,
-        dark: colorScheme.info,
-      );
+      iconColor = colorScheme.info;
     }
 
     final bool isOpEnabled = op.isEnabled;
 
+    final bool isHidden = !isOpEnabled && isEditing;
+
     return Card(
       key: ValueKey(op.id),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      elevation: isEditing ? 2 : 1,
-      color: (!isOpEnabled && isEditing)
-          ? Theme.of(context).cardColor.withValues(alpha: 0.6)
-          : null,
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: isOpEnabled
-              ? iconBgColor
-              : colorScheme.onSurfaceVariant.withValues(alpha: 0.2),
-          child: Icon(
-            iconData,
-            color: isOpEnabled ? iconColor : colorScheme.onSurfaceVariant,
-          ),
-        ),
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.translateUssdAction(op.name),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: (!isOpEnabled && isEditing)
-                      ? colorScheme.onSurfaceVariant
-                      : null,
-                ),
-              ),
-            ),
-            if (!isOpEnabled && isEditing)
-              Container(
-                margin: const EdgeInsets.only(left: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  l10n.ussdHiddenBadge,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        subtitle: Text(
-          op.activeTemplate,
-          style: TextStyle(
-            color: (!isOpEnabled && isEditing)
-                ? colorScheme.onSurfaceVariant
-                : null,
-          ),
-        ),
-        trailing: isEditing
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      // Une opération masquée se distingue par un fond atténué, sans ombre.
+      color: isHidden ? colorScheme.surfaceContainerLow : null,
+      child: AppListRow(
+        icon: iconData,
+        iconColor: isOpEnabled ? iconColor : colorScheme.onSurfaceVariant,
+        title: l10n.translateUssdAction(op.name),
+        subtitle: op.activeTemplate,
+        // En mode édition, les commandes passent sous le texte pour laisser
+        // toute la largeur au nom de l'opération.
+        footer: isEditing
             ? Row(
-                mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (isHidden)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: Text(
+                        l10n.ussdHiddenBadge,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ),
+                  const Spacer(),
                   Tooltip(
                     message: isOpEnabled
                         ? l10n.ussdHideOperation
                         : l10n.ussdShowOperation,
                     child: Switch(
                       value: isOpEnabled,
-                      activeColor: colorScheme.primary,
                       onChanged: (val) {
                         provider.toggleOperationEnabled(op.id, val);
                       },
@@ -802,12 +699,13 @@ class UssdProviderList extends StatelessWidget {
                     onPressed: () =>
                         _confirmDeleteOperation(context, provider, op),
                   ),
-                  Icon(
-                    AppIcons.swapVertical,
-                    size: 28,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
                 ],
+              )
+            : null,
+        trailing: isEditing
+            ? Icon(
+                AppIcons.swapVertical,
+                color: colorScheme.onSurfaceVariant,
               )
             : null,
         onLongPress: isEditing
@@ -905,7 +803,7 @@ class UssdProviderList extends StatelessWidget {
             children: [
               SizedBox(
                 height: constraints.maxHeight,
-                child: Center(child: Text(l10n.noOperationForOperator)),
+                child: EmptyState(title: l10n.noOperationForOperator),
               ),
             ],
           ),
@@ -923,7 +821,7 @@ class UssdProviderList extends StatelessWidget {
           onReorder: (oldIndex, newIndex) {
             provider.reorderOperations(operatorId, oldIndex, newIndex);
           },
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           children: operations
               .map((op) => _buildCard(context, provider, op))
               .toList(),
@@ -936,7 +834,7 @@ class UssdProviderList extends StatelessWidget {
         },
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           itemCount: operations.length,
           itemBuilder: (context, index) {
             return _buildCard(context, provider, operations[index]);

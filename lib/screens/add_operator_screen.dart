@@ -5,6 +5,7 @@ import '../providers/ussd_provider.dart';
 import '../models/operator.dart';
 import '../widgets/searchable_country_dropdown.dart';
 import '../utils/countries_data.dart';
+import '../utils/app_theme.dart';
 
 class AddOperatorScreen extends StatefulWidget {
   final TelecomOperator? operator;
@@ -60,11 +61,27 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
     
     return Scaffold(
       appBar: AppBar(title: Text(widget.operator != null ? l10n.editOperator : l10n.addOperator)),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      // Bouton principal collé en bas, remonté au-dessus du clavier.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: ElevatedButton(
+            onPressed: _save,
+            child: Text(l10n.save),
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Form(
           key: _formKey,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextFormField(
                 initialValue: _name,
@@ -72,14 +89,14 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
                 validator: (val) => val == null || val.isEmpty ? l10n.required : null,
                 onSaved: (val) => _name = val!.trim(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               TextFormField(
                 initialValue: _phone,
                 decoration: InputDecoration(labelText: '${l10n.yourPhoneNumber} (${l10n.optionalLabel})'),
                 keyboardType: TextInputType.phone,
                 onSaved: (val) => _phone = val!.trim(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               SearchableCountryDropdown<String>(
                 countries: CountriesData.countries,
                 initialValue: _country,
@@ -89,11 +106,6 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
                 validator: (val) => val == null || val.isEmpty ? l10n.required : null,
                 onSaved: (val) => _country = val!.trim(),
               ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _save,
-                child: Text(l10n.save),
-              )
             ],
           ),
         ),

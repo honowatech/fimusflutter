@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../models/notification_model.dart';
+import '../utils/app_theme.dart';
 import 'app_icons.dart';
 
 /// Habillage visuel d'une catégorie de notification : icône + couleurs.
@@ -97,7 +98,7 @@ String notificationCategoryLabel(
   }
 }
 
-/// Pastille circulaire portant l'icône de la catégorie.
+/// Pastille (carré arrondi) portant l'icône de la catégorie.
 ///
 /// Taille fixe (indépendante de `textScaler`) pour que la colonne de texte
 /// garde toute la largeur disponible quand la police grossit.
@@ -122,9 +123,10 @@ class NotificationCategoryAvatar extends StatelessWidget {
       child: Container(
         width: 40,
         height: 40,
+        // Même pastille que `AppListRow` : carré arrondi au rayon moyen.
         decoration: BoxDecoration(
           color: visual.background,
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Icon(visual.icon, size: 20, color: visual.foreground),
       ),

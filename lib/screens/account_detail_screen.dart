@@ -14,7 +14,12 @@ import '../utils/currency_converter.dart';
 import '../utils/formatters.dart';
 import '../utils/translation_helper.dart';
 import '../widgets/add_account_bottom_sheet.dart';
+import '../widgets/amount_text.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_list_row.dart';
+import '../widgets/app_pickers.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/section_header.dart';
 import '../widgets/share_account_dialog.dart';
 import 'add_expense_screen.dart';
 import 'expense_detail_screen.dart';
@@ -182,36 +187,35 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
 
   void _showAddTransactionDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    // Pastilles d'identité dépense / entrée : teintes d'origine en clair,
-    // variantes plus denses en sombre pour garder l'icône blanche lisible.
-    final expenseAccent = scheme.tone(
-      light: const Color(0xFFFF5252), // Colors.redAccent
-      dark: const Color(0xFFC62828),
-    );
-    final incomeAccent = scheme.tone(
-      light: const Color(0xFF4CAF50), // Colors.green
-      dark: const Color(0xFF2E7D32),
-    );
-    // Posé sur une pastille toujours saturée : blanc dans les deux thèmes.
-    const onAccent = Colors.white;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    // Forme et fond de la feuille : ceux du thème.
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (context) {
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(l10n.newOperation, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                ),
+                child: Text(
+                  l10n.newOperation,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-              ListTile(
-                leading: CircleAvatar(backgroundColor: expenseAccent, child: const Icon(AppIcons.arrowUp, color: onAccent)),
-                title: Text(l10n.expense),
+              AppListRow(
+                icon: AppIcons.arrowUp,
+                iconColor: scheme.expense,
+                title: l10n.expense,
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
@@ -225,9 +229,10 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                   );
                 },
               ),
-              ListTile(
-                leading: CircleAvatar(backgroundColor: incomeAccent, child: const Icon(AppIcons.arrowDown, color: onAccent)),
-                title: Text(l10n.income),
+              AppListRow(
+                icon: AppIcons.arrowDown,
+                iconColor: scheme.income,
+                title: l10n.income,
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
@@ -241,7 +246,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                   );
                 },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.sm),
             ],
           ),
         );
@@ -252,7 +257,9 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final accountProvider = Provider.of<AccountProvider>(context);
     final authProvider = Provider.of<AuthProvider>(context);
     final expenseProvider = Provider.of<ExpenseProvider>(context);
@@ -267,7 +274,10 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
     if (account.id.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.accounts)),
-        body: Center(child: Text(l10n.accountNotFound)),
+        body: EmptyState(
+          icon: AppIcons.account,
+          title: l10n.accountNotFound,
+        ),
       );
     }
 
@@ -281,12 +291,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
     // blanc reste donc le bon contenu dans les deux thèmes.
     const onAccountColor = Colors.white;
     // Le solde reprend la couleur du compte tant qu'elle contraste avec le
-    // fond ; sinon on retombe sur un contenu neutre : le noir d'origine en
-    // clair (teinte trop claire) et `onSurface` en sombre (teinte trop
-    // foncée, cas de la valeur par défaut `primaryContainer`).
+    // fond ; sinon on retombe sur le contenu neutre du thème (teinte trop
+    // claire en clair, trop foncée en sombre : cas de la valeur par défaut
+    // `primaryContainer`).
     final accountLuminance = accountColor.computeLuminance();
     final balanceColor = scheme.tone(
-      light: accountLuminance > 0.5 ? Colors.black87 : accountColor,
+      light: accountLuminance > 0.5 ? scheme.onSurface : accountColor,
       dark: accountLuminance < 0.25 ? scheme.onSurface : accountColor,
     );
 
@@ -398,7 +408,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(AppIcons.list, size: 18),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(l10n.tabOperations),
                 ],
               ),
@@ -408,7 +418,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(AppIcons.pieChart, size: 18),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(l10n.tabBreakdown),
                 ],
               ),
@@ -420,120 +430,152 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
         children: [
           // Solde du compte Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
             width: double.maxFinite,
             color: accountColor.withValues(alpha: 0.12),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.accountBalance,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    // Le solde est tenu dans la devise du compte : c'est dans
-                    // celle-là qu'il se lit, l'équivalent profil vient dessous.
-                    Text(
-                      MoneyFormatter.format(
-                        account.balance,
-                        rowCurrency: account.currency,
-                        profileCurrency: currency,
-                      ),
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: balanceColor,
-                      ),
-                    ),
-                    if (MoneyFormatter.isForeign(account.currency, currency))
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        '≈ ${MoneyFormatter.formatConverted(
-                          account.balance,
-                          rowCurrency: account.currency,
-                          profileCurrency: currency,
-                          activeRates: _rates,
-                        )}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                        l10n.accountBalance,
+                        style: textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                  ],
-                ),
-                if (account.isShared)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      border: Border.all(color: scheme.primary),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(AppIcons.people, size: 14, color: scheme.onPrimaryContainer),
-                        const SizedBox(width: 4),
+                      const SizedBox(height: AppSpacing.xs),
+                      // Le solde est tenu dans la devise du compte : c'est dans
+                      // celle-là qu'il se lit, l'équivalent profil vient dessous.
+                      AmountText(
+                        account.balance,
+                        currency: MoneyFormatter.label(account.currency, currency),
+                        size: AmountSize.large,
+                        color: balanceColor,
+                        decimalPlaces: 2,
+                      ),
+                      if (MoneyFormatter.isForeign(account.currency, currency))
                         Text(
-                          isOwner ? l10n.sharedAccountBadge : l10n.sharedByBadge(account.ownerName ?? l10n.unknown),
-                          style: TextStyle(fontSize: 11, color: scheme.onPrimaryContainer, fontWeight: FontWeight.bold),
+                          '≈ ${MoneyFormatter.formatConverted(
+                            account.balance,
+                            rowCurrency: account.currency,
+                            profileCurrency: currency,
+                            activeRates: _rates,
+                          )}',
+                          style: textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
-                      ],
+                    ],
+                  ),
+                ),
+                if (account.isShared) ...[
+                  const SizedBox(width: AppSpacing.md),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(AppIcons.people, size: 14, color: scheme.onPrimaryContainer),
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text(
+                              isOwner ? l10n.sharedAccountBadge : l10n.sharedByBadge(account.ownerName ?? l10n.unknown),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+                ],
               ],
             ),
           ),
 
-          // Période selector Bar
+          // Barre de période : sélecteur compact à gauche, bornes à droite.
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            color: scheme.surfaceContainerLow,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: scheme.outlineVariant),
+              ),
+            ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                DropdownButton<String>(
-                  value: _periodFilter,
-                  underline: const SizedBox(),
-                  icon: const Icon(AppIcons.calendar, size: 16),
-                  style: TextStyle(color: scheme.onSurface, fontSize: 13, fontWeight: FontWeight.w600),
-                  items: [
-                    DropdownMenuItem(value: 'month', child: Text(l10n.periodMonth)),
-                    DropdownMenuItem(value: 'last_month', child: Text(l10n.periodLastMonth)),
-                    DropdownMenuItem(value: '30days', child: Text(l10n.period30Days)),
-                    DropdownMenuItem(value: 'year', child: Text(l10n.periodYear)),
-                    DropdownMenuItem(value: 'custom', child: Text(l10n.periodCustom)),
-                  ],
-                  onChanged: (val) async {
-                    if (val == null) return;
-                    if (val == 'custom') {
-                      await _selectCustomDateRange();
-                    } else {
-                      setState(() {
-                        _periodFilter = val;
-                      });
-                    }
-                  },
+                const SizedBox(width: AppSpacing.sm),
+                Icon(AppIcons.calendar, size: 16, color: scheme.onSurfaceVariant),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AppSelectPill<String>(
+                    value: _periodFilter,
+                    title: l10n.selectPeriod,
+                    options: [
+                      AppSelectOption(value: 'month', label: l10n.periodMonth),
+                      AppSelectOption(value: 'last_month', label: l10n.periodLastMonth),
+                      AppSelectOption(value: '30days', label: l10n.period30Days),
+                      AppSelectOption(value: 'year', label: l10n.periodYear),
+                      AppSelectOption(value: 'custom', label: l10n.periodCustom),
+                    ],
+                    onChanged: (val) async {
+                      if (val == 'custom') {
+                        await _selectCustomDateRange();
+                      } else {
+                          setState(() {
+                            _periodFilter = val;
+                          });
+                        }
+                      },
+                    ),
+                  ),
                 ),
                 if (_periodFilter == 'custom' && _customDateRange != null)
                   InkWell(
                     onTap: _selectCustomDateRange,
-                    child: Text(
-                      '${DateFormat('dd/MM').format(_customDateRange!.start)} - ${DateFormat('dd/MM').format(_customDateRange!.end)}',
-                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: Text(
+                        '${DateFormat('dd/MM').format(_customDateRange!.start)} - ${DateFormat('dd/MM').format(_customDateRange!.end)}',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   )
                 else
-                  Text(
-                    '${DateFormat('dd/MM').format(range.start)} - ${DateFormat('dd/MM').format(range.end)}',
-                    style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Text(
+                      '${DateFormat('dd/MM').format(range.start)} - ${DateFormat('dd/MM').format(range.end)}',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -570,41 +612,56 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
     AccountProvider accountProvider,
     ExpenseProvider expenseProvider,
   ) {
-    final scheme = Theme.of(context).colorScheme;
-    // Icône décorative d'état vide : gris clair d'origine en clair, gris
-    // lisible sur fond foncé en sombre.
-    final emptyStateIcon = scheme.tone(
-      light: const Color(0xFFBDBDBD), // Colors.grey.shade400
-      dark: scheme.onSurfaceVariant,
-    );
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Column(
       children: [
-        // Active Filter Chips (if any)
+        // Filtres actifs (pôle, membre), retirables d'un geste.
         if (_categoryFilter != null || _contributorFilter != null)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            width: double.maxFinite,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xs,
+            ),
             color: scheme.primaryContainer,
             child: Row(
               children: [
                 Icon(AppIcons.filter, size: 16, color: scheme.onPrimaryContainer),
-                const SizedBox(width: 6),
-                Text('${l10n.filterLabel} ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: scheme.onPrimaryContainer)),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  '${l10n.filterLabel} ',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
                 if (_categoryFilter != null)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6.0),
-                    child: Chip(
-                      label: Text(l10n.translateCategory(_categoryFilter!), style: const TextStyle(fontSize: 11)),
-                      deleteIcon: const Icon(AppIcons.close, size: 14),
-                      onDeleted: () => setState(() => _categoryFilter = null),
-                      visualDensity: VisualDensity.compact,
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: Chip(
+                        label: Text(
+                          l10n.translateCategory(_categoryFilter!),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        deleteIcon: const Icon(AppIcons.close, size: 14),
+                        onDeleted: () => setState(() => _categoryFilter = null),
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ),
                   ),
                 if (_contributorFilter != null)
-                  Chip(
-                    label: Text(_contributorFilter!, style: const TextStyle(fontSize: 11)),
-                    deleteIcon: const Icon(AppIcons.close, size: 14),
-                    onDeleted: () => setState(() => _contributorFilter = null),
-                    visualDensity: VisualDensity.compact,
+                  Flexible(
+                    child: Chip(
+                      label: Text(
+                        _contributorFilter!,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      deleteIcon: const Icon(AppIcons.close, size: 14),
+                      onDeleted: () => setState(() => _contributorFilter = null),
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
               ],
             ),
@@ -612,22 +669,22 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
 
         Expanded(
           child: transactions.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(AppIcons.receipt, size: 48, color: emptyStateIcon),
-                      const SizedBox(height: 12),
-                      Text(
-                        l10n.noOperationOnAccount,
-                        style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15),
-                      ),
-                    ],
-                  ),
+              ? EmptyState(
+                  icon: AppIcons.receipt,
+                  title: l10n.noOperationOnAccount,
                 )
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              : ListView.separated(
+                  // Marge basse : la dernière ligne reste lisible sous le
+                  // bouton flottant.
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.sm,
+                    bottom: 88,
+                  ),
                   itemCount: transactions.length,
+                  separatorBuilder: (context, index) => const Divider(
+                    height: 1,
+                    indent: AppSpacing.lg + 40 + AppSpacing.md,
+                  ),
                   itemBuilder: (context, index) {
                     final transaction = transactions[index];
                     final isIncome = transaction.type == 'income';
@@ -641,62 +698,58 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                       subtitleText = '${l10n.translateCategory(transaction.category)} • ${l10n.createdBy(transaction.creatorName!)} • ${dateFormat.format(transaction.date.toLocal())}';
                     }
 
-                    return Card(
-                      elevation: 1,
-                      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: (isIncome ? scheme.income : scheme.expense).withValues(alpha: 0.15),
-                          foregroundColor: isIncome ? scheme.income : scheme.expense,
-                          child: Icon(isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
-                        ),
-                        title: Text(transaction.title, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text(subtitleText, style: const TextStyle(fontSize: 12)),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            // Opération isolée : dans sa devise de saisie.
+                    return AppListRow(
+                      icon: isIncome ? AppIcons.arrowDown : AppIcons.arrowUp,
+                      iconColor: isIncome ? scheme.income : scheme.expense,
+                      title: transaction.title,
+                      subtitle: subtitleText,
+                      trailing: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          // Opération isolée : dans sa devise de saisie.
+                          _operationAmount(transaction, currency),
+                          if (MoneyFormatter.isForeign(transaction.currency, currency))
                             Text(
-                              '${isIncome ? '+' : '-'}${MoneyFormatter.format(
+                              '≈ ${MoneyFormatter.formatConverted(
                                 transaction.amount,
                                 rowCurrency: transaction.currency,
                                 profileCurrency: currency,
+                                activeRates: _rates,
                               )}',
-                              style: TextStyle(
-                                color: isIncome ? scheme.income : scheme.expense,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
-                            if (MoneyFormatter.isForeign(transaction.currency, currency))
-                              Text(
-                                '≈ ${MoneyFormatter.formatConverted(
-                                  transaction.amount,
-                                  rowCurrency: transaction.currency,
-                                  profileCurrency: currency,
-                                  activeRates: _rates,
-                                )}',
-                                style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
-                              ),
-                          ],
-                        ),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ExpenseDetailScreen(expense: transaction),
-                            ),
-                          );
-                        },
-                        onLongPress: () => _showExpenseActionBottomSheet(context, transaction),
+                        ],
                       ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ExpenseDetailScreen(expense: transaction),
+                          ),
+                        );
+                      },
+                      onLongPress: () => _showExpenseActionBottomSheet(context, transaction),
                     );
                   },
                 ),
         ),
       ],
+    );
+  }
+
+  /// Montant signé d'une opération, dans sa devise de saisie : `+` vert pour
+  /// une entrée, `-` rouge pour une dépense.
+  Widget _operationAmount(Expense transaction, String currency) {
+    final isIncome = transaction.type == 'income';
+    return AmountText(
+      isIncome ? transaction.amount : -transaction.amount,
+      currency: MoneyFormatter.label(transaction.currency, currency),
+      tone: isIncome ? AmountTone.income : AmountTone.expense,
+      signed: true,
+      decimalPlaces: 2,
     );
   }
 
@@ -741,102 +794,43 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
     final l10n = AppLocalizations.of(context)!;
     final isIncome = transaction.type == 'income';
     final currency = Provider.of<ProfileProvider>(context, listen: false).profile.currency;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12.0),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Handle bar
+                // Poignée
                 Container(
                   width: 40,
                   height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
+                  margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: scheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
-                // Transaction header
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: (isIncome ? scheme.income : scheme.expense).withValues(alpha: 0.15),
-                        foregroundColor: isIncome ? scheme.income : scheme.expense,
-                        child: Icon(isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              transaction.title,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().formatDayMonthYear()}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Text(
-                        '${isIncome ? '+' : '-'}${MoneyFormatter.format(
-                          transaction.amount,
-                          rowCurrency: transaction.currency,
-                          profileCurrency: currency,
-                        )}',
-                        style: TextStyle(
-                          color: isIncome ? scheme.income : scheme.expense,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ],
-                  ),
+                // Rappel de l'opération concernée
+                AppListRow(
+                  icon: isIncome ? AppIcons.arrowDown : AppIcons.arrowUp,
+                  iconColor: isIncome ? scheme.income : scheme.expense,
+                  title: transaction.title,
+                  subtitle:
+                      '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().formatDayMonthYear()}',
+                  trailing: _operationAmount(transaction, currency),
                 ),
-                const SizedBox(height: 8),
-                const Divider(),
+                const Divider(height: 1),
                 // Option Modifier
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      AppIcons.edit,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                  title: Text(
-                    l10n.modify,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    isIncome ? l10n.editIncome : l10n.editExpense,
-                    style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
-                  ),
+                AppListRow(
+                  icon: AppIcons.edit,
+                  title: l10n.modify,
+                  subtitle: isIncome ? l10n.editIncome : l10n.editExpense,
+                  showChevron: false,
                   onTap: () {
                     Navigator.pop(ctx);
                     Navigator.push(
@@ -851,29 +845,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                   },
                 ),
                 // Option Supprimer
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: scheme.errorContainer,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      AppIcons.delete,
-                      color: scheme.onErrorContainer,
-                    ),
-                  ),
-                  title: Text(
-                    l10n.delete,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: scheme.error,
-                    ),
-                  ),
-                  subtitle: Text(
-                    l10n.deleteEntryConfirm,
-                    style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
-                  ),
+                AppListRow(
+                  icon: AppIcons.delete,
+                  title: l10n.delete,
+                  subtitle: l10n.deleteEntryConfirm,
+                  destructive: true,
+                  showChevron: false,
                   onTap: () {
                     Navigator.pop(ctx);
                     _confirmDeleteExpense(context, transaction);
@@ -898,61 +875,26 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
     String currency,
     AppLocalizations l10n,
   ) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final palette = _categoryPalette(scheme);
-    // Icône décorative d'état vide (cf. onglet Opérations).
-    final emptyStateIcon = scheme.tone(
-      light: const Color(0xFFBDBDBD), // Colors.grey.shade400
-      dark: scheme.onSurfaceVariant,
+    // Les agrégats sont déjà ramenés à la devise du profil ligne à ligne.
+    final currencyLabel = MoneyFormatter.label(currency, currency);
+    final rowTitleStyle = textTheme.bodyMedium?.copyWith(
+      fontWeight: FontWeight.w600,
     );
-    // Cartouches de synthèse : les jetons `expense` / `income` sont trop
-    // clairs pour porter un texte de 12 px sur fond pâle, on garde donc les
-    // teintes d'origine en clair et on ne bascule sur les jetons qu'en sombre.
-    final expenseCardBackground = scheme.tone(
-      light: const Color(0xFFFF8A80).withValues(alpha: 0.3), // Colors.redAccent.shade100
-      dark: scheme.expense.withValues(alpha: 0.14),
+    final rowAmountStyle = textTheme.bodyMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final expenseCardBorder = scheme.tone(
-      light: const Color(0xFFFF8A80), // Colors.redAccent.shade100
-      dark: scheme.expense.withValues(alpha: 0.45),
-    );
-    final expenseCardLabel = scheme.tone(
-      light: const Color(0xFFB71C1C), // Colors.red.shade900
-      dark: scheme.expense,
-    );
-    final expenseCardAmount = scheme.tone(
-      light: const Color(0xFFC62828), // Colors.red.shade800
-      dark: scheme.expense,
-    );
-    final incomeCardBackground = scheme.tone(
-      light: const Color(0xFFC8E6C9).withValues(alpha: 0.4), // Colors.green.shade100
-      dark: scheme.income.withValues(alpha: 0.14),
-    );
-    final incomeCardBorder = scheme.tone(
-      light: const Color(0xFFA5D6A7), // Colors.green.shade200
-      dark: scheme.income.withValues(alpha: 0.45),
-    );
-    final incomeCardLabel = scheme.tone(
-      light: const Color(0xFF1B5E20), // Colors.green.shade900
-      dark: scheme.income,
-    );
-    final incomeCardAmount = scheme.tone(
-      light: const Color(0xFF2E7D32), // Colors.green.shade800
-      dark: scheme.income,
+    final rowHintStyle = textTheme.labelSmall?.copyWith(
+      color: scheme.onSurfaceVariant,
     );
     if (periodExpenses == 0 && periodIncomes == 0) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(AppIcons.analytics, size: 54, color: emptyStateIcon),
-            const SizedBox(height: 12),
-            Text(
-              l10n.noExpenseInPeriod,
-              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15),
-            ),
-          ],
-        ),
+      return EmptyState(
+        icon: AppIcons.analytics,
+        title: l10n.noExpenseInPeriod,
       );
     }
 
@@ -965,103 +907,58 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
       ..sort((a, b) => b.value.compareTo(a.value));
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
+      // Marge basse : le contenu reste lisible sous le bouton flottant.
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        88,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 1. Synthèse Chiffrée (Cards)
+          // 1. Synthèse chiffrée
           Row(
             children: [
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: expenseCardBackground,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: expenseCardBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.totalExpenses, style: TextStyle(fontSize: 12, color: expenseCardLabel, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          // Agrégat déjà ramené à la devise du profil ligne à
-                          // ligne : `formatConverted` ne fait plus que libeller.
-                          MoneyFormatter.formatConverted(
-                            periodExpenses,
-                            rowCurrency: currency,
-                            profileCurrency: currency,
-                            activeRates: _rates,
-                          ),
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: expenseCardAmount),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _summaryTile(
+                  label: l10n.totalExpenses,
+                  amount: periodExpenses,
+                  tone: AmountTone.expense,
+                  currencyLabel: currencyLabel,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: incomeCardBackground,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: incomeCardBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.totalIncomes, style: TextStyle(fontSize: 12, color: incomeCardLabel, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          MoneyFormatter.formatConverted(
-                            periodIncomes,
-                            rowCurrency: currency,
-                            profileCurrency: currency,
-                            activeRates: _rates,
-                          ),
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: incomeCardAmount),
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _summaryTile(
+                  label: l10n.totalIncomes,
+                  amount: periodIncomes,
+                  tone: AmountTone.income,
+                  currencyLabel: currencyLabel,
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 24),
-
-          // 2. Répartition par Pôle de dépenses (Catégories)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.spendingByPole,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              if (_categoryFilter != null)
-                TextButton(
-                  onPressed: () => setState(() => _categoryFilter = null),
-                  child: Text(l10n.filterAll, style: const TextStyle(fontSize: 12)),
-                ),
-            ],
+          // 2. Répartition par pôle de dépenses (catégories)
+          SectionHeader(
+            l10n.spendingByPole,
+            actionLabel: _categoryFilter != null ? l10n.filterAll : null,
+            onAction: () => setState(() => _categoryFilter = null),
           ),
-          const SizedBox(height: 10),
 
           Card(
-            elevation: 1.5,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(14.0),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               child: Column(
                 children: [
+                  if (sortedCategories.isEmpty)
+                    EmptyState(
+                      compact: true,
+                      icon: AppIcons.analytics,
+                      title: l10n.noExpenseInPeriod,
+                    ),
                   ...sortedCategories.asMap().entries.map((entry) {
                     final index = entry.key;
                     final catName = entry.value.key;
@@ -1078,38 +975,41 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                           _tabController.animateTo(0); // Switch to transactions tab
                         });
                       },
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                        padding: const EdgeInsets.all(AppSpacing.sm),
                         decoration: BoxDecoration(
                           color: isSelected ? scheme.primaryContainer : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      width: 12,
-                                      height: 12,
-                                      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      l10n.translateCategory(catName),
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '($count)',
-                                      style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 11),
-                                    ),
-                                  ],
+                                Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                                 ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          l10n.translateCategory(catName),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: rowTitleStyle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.xs),
+                                      Text('($count)', style: rowHintStyle),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
                                 Text(
                                   '${MoneyFormatter.formatConverted(
                                     amount,
@@ -1117,13 +1017,13 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                                     profileCurrency: currency,
                                     activeRates: _rates,
                                   )} (${percentage.toStringAsFixed(1)}%)',
-                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                  style: rowAmountStyle,
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: AppSpacing.sm),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                               child: LinearProgressIndicator(
                                 value: percentage / 100,
                                 minHeight: 6,
@@ -1141,31 +1041,18 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
             ),
           ),
 
-          const SizedBox(height: 24),
-
-          // 3. Répartition par Contributeur / Membre de la famille
+          // 3. Répartition par contributeur / membre de la famille
           if (sortedContributors.isNotEmpty) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.spendingByMember,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                if (_contributorFilter != null)
-                  TextButton(
-                    onPressed: () => setState(() => _contributorFilter = null),
-                    child: Text(l10n.filterAll, style: const TextStyle(fontSize: 12)),
-                  ),
-              ],
+            SectionHeader(
+              l10n.spendingByMember,
+              actionLabel: _contributorFilter != null ? l10n.filterAll : null,
+              onAction: () => setState(() => _contributorFilter = null),
             ),
-            const SizedBox(height: 10),
 
             Card(
-              elevation: 1.5,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              margin: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.all(14.0),
+                padding: const EdgeInsets.all(AppSpacing.sm),
                 child: Column(
                   children: [
                     ...sortedContributors.asMap().entries.map((entry) {
@@ -1182,12 +1069,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                             _tabController.animateTo(0); // Switch to transactions tab
                           });
                         },
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                          padding: const EdgeInsets.all(AppSpacing.sm),
                           decoration: BoxDecoration(
                             color: isSelected ? scheme.primaryContainer : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1196,19 +1083,25 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                                 children: [
                                   CircleAvatar(
                                     radius: 14,
-                                    backgroundColor: scheme.primaryContainer,
+                                    backgroundColor: scheme.primary.withValues(alpha: 0.12),
                                     child: Text(
                                       contributorName.isNotEmpty ? contributorName[0].toUpperCase() : '?',
-                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: scheme.onPrimaryContainer),
+                                      style: textTheme.labelSmall?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: scheme.primary,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: AppSpacing.sm),
                                   Expanded(
                                     child: Text(
                                       contributorName,
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: rowTitleStyle,
                                     ),
                                   ),
+                                  const SizedBox(width: AppSpacing.sm),
                                   Text(
                                     '${MoneyFormatter.formatConverted(
                                       amount,
@@ -1216,13 +1109,13 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                                       profileCurrency: currency,
                                       activeRates: _rates,
                                     )} (${percentage.toStringAsFixed(1)}%)',
-                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                    style: rowAmountStyle,
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppSpacing.sm),
                               ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(AppRadius.sm),
                                 child: LinearProgressIndicator(
                                   value: percentage / 100,
                                   minHeight: 6,
@@ -1230,12 +1123,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                                   valueColor: AlwaysStoppedAnimation<Color>(scheme.primary),
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpacing.xs),
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: Text(
                                   l10n.operationsCount(count),
-                                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 10),
+                                  style: rowHintStyle,
                                 ),
                               ),
                             ],
@@ -1248,10 +1141,49 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
               ),
             ),
           ],
-          const SizedBox(height: 24),
         ],
       ),
     );
   }
-}
 
+  /// Cartouche de synthèse : libellé discret et total de la période.
+  Widget _summaryTile({
+    required String label,
+    required double amount,
+    required AmountTone tone,
+    required String currencyLabel,
+  }) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: AmountText(
+                amount,
+                currency: currencyLabel,
+                tone: tone,
+                decimalPlaces: 2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

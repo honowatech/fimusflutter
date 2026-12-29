@@ -8,6 +8,7 @@ import 'expense_bar_chart.dart';
 import 'expense_chart_data.dart';
 import 'expense_line_chart.dart';
 import '../../widgets/app_icons.dart';
+import '../../widgets/empty_state.dart';
 
 /// Section « graphique » du tableau de bord : bascule barres/courbes,
 /// graphique et légende.
@@ -62,7 +63,7 @@ class ExpenseChartSection extends StatelessWidget {
               isActive: isBarChart,
               onTap: () => onChartTypeChanged(true),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             _ChartToggleButton(
               icon: AppIcons.lineChart,
               isActive: !isBarChart,
@@ -70,15 +71,14 @@ class ExpenseChartSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.lg),
         SizedBox(
           height: 220,
           child: dailyData.isEmpty
-              ? Center(
-                  child: Text(
-                    l10n.noOperationPeriod,
-                    style: TextStyle(color: colorScheme.onSurfaceVariant),
-                  ),
+              ? EmptyState(
+                  icon: AppIcons.barChart,
+                  title: l10n.noOperationPeriod,
+                  compact: true,
                 )
               : isBarChart
                   ? buildExpenseBarChart(
@@ -89,50 +89,50 @@ class ExpenseChartSection extends StatelessWidget {
                       converted: converted),
         ),
         if (dailyData.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (showIncome) ...[
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: colorScheme.income,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  l10n.incomes,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
+                _LegendItem(color: colorScheme.income, label: l10n.incomes),
               ],
-              if (showIncome && showExpense) const SizedBox(width: 16),
+              if (showIncome && showExpense) const SizedBox(width: AppSpacing.lg),
               if (showExpense) ...[
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: colorScheme.expense,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  l10n.expenses,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
+                _LegendItem(color: colorScheme.expense, label: l10n.expenses),
               ],
             ],
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Entrée de légende : pastille de couleur et libellé atténué.
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
@@ -151,31 +151,27 @@ class _ChartToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Container(
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
           color: isActive
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)
+              ? scheme.primary.withValues(alpha: 0.12)
               // `Colors.transparent` : état inactif neutre, valide dans les
               // deux thèmes (la surface réelle transparaît).
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           border: Border.all(
-            color: isActive
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.outlineVariant,
-            width: 1.5,
+            color: isActive ? scheme.primary : scheme.outlineVariant,
           ),
         ),
         child: Icon(
           icon,
           size: 20,
-          color: isActive
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).colorScheme.onSurfaceVariant,
+          color: isActive ? scheme.primary : scheme.onSurfaceVariant,
         ),
       ),
     );

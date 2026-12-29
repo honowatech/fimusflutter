@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/theme_provider.dart';
+import '../../utils/app_theme.dart';
 import 'profile_preference_block.dart';
 import '../../widgets/app_icons.dart';
 
@@ -22,9 +23,11 @@ class ProfileBrandColorBlock extends StatelessWidget {
             icon: AppIcons.palette,
             label: l10n.themeColor,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.md),
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, child) {
+              // Couleurs de marque proposées : ce sont des données, pas du
+              // style, elles restent donc littérales.
               final colors = [
                 Colors.deepOrange,
                 Colors.blue,
@@ -36,8 +39,8 @@ class ProfileBrandColorBlock extends StatelessWidget {
                 Colors.pink,
               ];
               return Wrap(
-                spacing: 8.0,
-                runSpacing: 8.0,
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.md,
                 children: colors.map((c) {
                   final isSelected =
                       themeProvider.primaryColor.toARGB32() == c.toARGB32();

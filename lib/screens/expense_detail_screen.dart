@@ -12,6 +12,7 @@ import '../utils/translation_helper.dart';
 import 'add_expense_screen.dart';
 import 'add_scheduled_expense_screen.dart';
 import '../utils/app_theme.dart';
+import '../widgets/amount_text.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_icons.dart';
 
@@ -205,20 +206,18 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.detailsTitle),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildHeader(l10n, currency),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
 
             if (createdByOther) ...[
               _buildSharedAccountBanner(l10n),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
             ],
 
             _buildSectionCard([
@@ -226,17 +225,8 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                 icon: AppIcons.swapVertical,
                 label: l10n.typeLabel,
                 value: _isIncome ? l10n.income : l10n.expense,
-                // Teintes d'origine en clair, jetons `income`/`expense` en
-                // sombre (les rouges/verts bruts y manquent de contraste).
-                valueColor: _isIncome
-                    ? colorScheme.tone(
-                        light: Colors.green,
-                        dark: colorScheme.income,
-                      )
-                    : colorScheme.tone(
-                        light: Colors.red,
-                        dark: colorScheme.expense,
-                      ),
+                valueColor:
+                    _isIncome ? colorScheme.income : colorScheme.expense,
               ),
               _DetailRow(
                 icon: AppIcons.event,
@@ -272,10 +262,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                   label: l10n.currency,
                   value: l10n.amountInCurrency(
                       MoneyFormatter.label(_expense.currency, currency)),
-                  valueColor: colorScheme.tone(
-                    light: Colors.amber.shade800,
-                    dark: colorScheme.warning,
-                  ),
+                  valueColor: colorScheme.warning,
                 ),
               _DetailRow(
                 icon: AppIcons.note,
@@ -287,17 +274,14 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
             ]),
 
             if (isScheduled) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               _buildSectionCard([
                 _DetailRow(
                   icon: AppIcons.schedule,
                   label: l10n.status,
                   value: l10n.scheduledLabel,
-                  // Statut « planifie » : ambre d'avertissement.
-                  valueColor: colorScheme.tone(
-                    light: Colors.amber.shade800,
-                    dark: colorScheme.warning,
-                  ),
+                  // Statut « planifié » : ambre d'avertissement.
+                  valueColor: colorScheme.warning,
                 ),
                 _DetailRow(
                   icon: AppIcons.alarm,
@@ -308,7 +292,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
             ],
 
             if (_expense.debtTag != null && _expense.debtTag!.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               _buildSectionCard([
                 _DetailRow(
                   icon: AppIcons.handshake,
@@ -351,6 +335,14 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                       rowCurrency: _expense.currency,
                       profileCurrency: currency,
                     ),
+                    valueWidget: AmountText(
+                      _expense.installmentAmount!,
+                      currency:
+                          MoneyFormatter.label(_expense.currency, currency),
+                      size: AmountSize.small,
+                      decimalPlaces: 2,
+                      textAlign: TextAlign.right,
+                    ),
                   ),
                 if (_expense.dueDate != null)
                   _DetailRow(
@@ -361,7 +353,8 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
               ]),
             ],
 
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
+            // Forme, hauteur et marges des boutons : celles du thème.
             Row(
               children: [
                 Expanded(
@@ -369,28 +362,18 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                     onPressed: _edit,
                     icon: const Icon(AppIcons.edit),
                     label: Text(l10n.modify),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _confirmDelete,
                     icon: const Icon(AppIcons.delete),
                     label: Text(l10n.delete),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: colorScheme.tone(
-                        light: Colors.red,
-                        dark: colorScheme.error,
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      foregroundColor: colorScheme.error,
+                      side: BorderSide(
+                        color: colorScheme.error.withValues(alpha: 0.5),
                       ),
                     ),
                   ),
@@ -404,15 +387,14 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
   }
 
   Widget _buildHeader(AppLocalizations l10n, String currency) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final color = _isIncome
-        ? colorScheme.tone(light: Colors.green, dark: colorScheme.income)
-        : colorScheme.tone(light: Colors.redAccent, dark: colorScheme.expense);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final color = _isIncome ? colorScheme.income : colorScheme.expense;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Column(
@@ -420,30 +402,35 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                backgroundColor: color,
-                // En sombre `color` devient une teinte pastel claire : le blanc
-                // n'y passerait plus, on bascule sur un contenu sombre.
-                foregroundColor: colorScheme.tone(
-                  light: Colors.white,
-                  dark: Colors.black87,
+              // Pastille teintée, comme sur les lignes d'historique.
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(_isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
+                child: Icon(
+                  _isIncome ? AppIcons.arrowDown : AppIcons.arrowUp,
+                  size: 20,
+                  color: color,
+                ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       _expense.title,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${_isIncome ? l10n.income : l10n.expense} • ${l10n.translateCategory(_expense.category)}',
-                      style: TextStyle(
-                        fontSize: 13,
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -452,7 +439,7 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -460,31 +447,27 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    // Montant affiché dans la devise où il a été saisi, et non
-                    // dans celle du profil : convertir ici donnerait un chiffre
-                    // qui ne correspond à aucune opération réelle.
-                    '${_isIncome ? '+' : '-'}'
-                    '${MoneyFormatter.format(_expense.amount, rowCurrency: _expense.currency, profileCurrency: currency)}',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: color,
-                    ),
+                  // Montant affiché dans la devise où il a été saisi, et non
+                  // dans celle du profil : convertir ici donnerait un chiffre
+                  // qui ne correspond à aucune opération réelle.
+                  child: AmountText(
+                    _isIncome ? _expense.amount : -_expense.amount,
+                    currency: MoneyFormatter.label(_expense.currency, currency),
+                    tone: _isIncome ? AmountTone.income : AmountTone.expense,
+                    size: AmountSize.large,
+                    signed: true,
+                    decimalPlaces: 2,
                   ),
                 ),
               ),
               // Marqueur visuel de devise étrangère : le code seul, noyé dans un
               // montant, ne saute pas aux yeux.
               if (MoneyFormatter.isForeign(_expense.currency, currency)) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Icon(
                   AppIcons.currencyExchange,
                   size: 20,
-                  color: colorScheme.tone(
-                    light: Colors.amber.shade800,
-                    dark: colorScheme.warning,
-                  ),
+                  color: colorScheme.warning,
                 ),
               ],
             ],
@@ -495,45 +478,29 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
   }
 
   Widget _buildSharedAccountBanner(AppLocalizations l10n) {
-    final colorScheme = Theme.of(context).colorScheme;
-    // Bandeau informatif « compte partage » : le teal d'origine n'a pas de
-    // jeton dedie, on le garde en clair et on retombe sur la famille `info*`
-    // en sombre.
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    // Bandeau informatif « compte partagé » : famille `info*`, lisible dans
+    // les deux thèmes.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
       decoration: BoxDecoration(
-        color: colorScheme.tone(
-          light: Colors.teal.shade50,
-          dark: colorScheme.infoContainer,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: colorScheme.tone(
-            light: Colors.teal.shade200,
-            dark: colorScheme.infoOutline,
-          ),
-        ),
+        color: colorScheme.infoContainer,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: colorScheme.infoOutline),
       ),
       child: Row(
         children: [
-          Icon(
-            AppIcons.people,
-            color: colorScheme.tone(
-              light: Colors.teal.shade700,
-              dark: colorScheme.info,
-            ),
-            size: 20,
-          ),
-          const SizedBox(width: 10),
+          Icon(AppIcons.people, color: colorScheme.info, size: 20),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               l10n.sharedAccountOperationBy(_expense.creatorName!.trim()),
-              style: TextStyle(
-                color: colorScheme.tone(
-                  light: Colors.teal.shade900,
-                  dark: colorScheme.onInfoContainer,
-                ),
-                fontSize: 13,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onInfoContainer,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -543,67 +510,82 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
     );
   }
 
+  /// Carte de lignes « libellé / valeur » : filet et rayon du thème, lignes
+  /// séparées par un trait aligné sur le texte.
   Widget _buildSectionCard(List<Widget> rows) {
     return Card(
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0)
-                Divider(
-                  height: 1,
-                  indent: 52,
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
-              rows[i],
-            ],
+      margin: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              const Divider(
+                height: 1,
+                indent: AppSpacing.lg + 20 + AppSpacing.md,
+              ),
+            rows[i],
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
+/// Ligne « libellé / valeur » d'une carte de détail.
+///
+/// `AppListRow` ne convient pas ici : sa zone de droite n'est pas contrainte,
+/// or la valeur peut être longue (note, nom de compte) et doit pouvoir passer
+/// à la ligne.
 class _DetailRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
   final Color? valueColor;
 
+  /// Remplace le texte de [value] (montant mis en forme, par exemple).
+  final Widget? valueWidget;
+
   const _DetailRow({
     required this.icon,
     required this.label,
     required this.value,
     this.valueColor,
+    this.valueWidget,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 12),
+          Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: Text(label, style: const TextStyle(fontSize: 14)),
-          ),
-          const SizedBox(width: 12),
-          Flexible(
             child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color:
-                    valueColor ?? Theme.of(context).colorScheme.onSurface,
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
               ),
             ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Flexible(
+            child: valueWidget ??
+                Text(
+                  value,
+                  textAlign: TextAlign.right,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: valueColor ?? scheme.onSurface,
+                  ),
+                ),
           ),
         ],
       ),

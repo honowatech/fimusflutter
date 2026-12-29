@@ -19,6 +19,8 @@ import '../widgets/app_feedback.dart';
 import '../widgets/app_pickers.dart';
 import 'package:uuid/uuid.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/amount_text.dart';
+import '../widgets/section_header.dart';
 
 class AddDebtOperationScreen extends StatefulWidget {
   final String? initialTag;
@@ -188,25 +190,19 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Teal conservé à l'identique en clair ; variante claire en sombre,
-              // le teal plein manquant de contraste sur la surface du Dialog.
-              CircularProgressIndicator(
-                color: Theme.of(context).colorScheme.tone(
-                      light: Colors.teal,
-                      dark: const Color(0xFF80CBC4),
-                    ),
-              ),
-              const SizedBox(width: 20),
+              const CircularProgressIndicator(),
+              const SizedBox(width: AppSpacing.xl),
               Expanded(
                 child: Text(
                   l10n.savingInProgress,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  style: Theme.of(ctx).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
               ),
             ],
@@ -338,50 +334,27 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
         if (mounted) {
           Navigator.pop(context); // Close loader
 
-          String errorString = e.toString().toLowerCase();
-          bool isNetworkOrSyncError = errorString.contains('dioexception') ||
-                                      errorString.contains('socketexception') ||
-                                      errorString.contains('network') ||
-                                      errorString.contains('connexion') ||
-                                      errorString.contains('404');
-
           // Le push est désormais déclenché par `addExpense` en arrière-plan :
           // une panne réseau ne remonte plus jusqu'ici. Tout ce qui atteint ce
           // `catch` a donc échoué **avant** ou **pendant** l'écriture, qui est
           // alors annulée : plus de « enregistré localement, sera synchronisé ».
-          final String errorMessage = l10n.genericErrorRetry;
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  Icon(
-                    isNetworkOrSyncError ? AppIcons.offline : AppIcons.warning,
-                    // Les deux fonds ci-dessous restent sombres et saturés dans les
-                    // deux thèmes : le blanc y garde un contraste AA.
-                    color: Colors.white,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(errorMessage)),
-                ],
-              ),
-              // SnackBar d'erreur : `warning` (ambre clair en sombre) ne
-              // supporterait pas un contenu blanc ; on garde donc des fonds
-              // profonds via `tone`, identiques aux littéraux d'origine en clair.
-              backgroundColor: isNetworkOrSyncError
-                  ? Theme.of(context).colorScheme.tone(
-                        light: Colors.blueGrey.shade700,
-                        dark: const Color(0xFF37474F),
-                      )
-                  : Theme.of(context).colorScheme.tone(
-                        light: Colors.orange.shade800,
-                        dark: const Color(0xFF8A4300),
-                      ),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              margin: const EdgeInsets.all(16),
-              duration: const Duration(seconds: 5),
-            ),
+          // Une erreur de réseau garde son bandeau neutre au nuage barré ;
+          // les autres sont des avertissements.
+          final errorString = e.toString().toLowerCase();
+          final isNetworkOrSyncError =
+              errorString.contains('dioexception') ||
+                  errorString.contains('socketexception') ||
+                  errorString.contains('network') ||
+                  errorString.contains('connexion') ||
+                  errorString.contains('404');
+          showAppToast(
+            context,
+            l10n.genericErrorRetry,
+            kind: isNetworkOrSyncError
+                ? AppToastKind.neutral
+                : AppToastKind.warning,
+            icon: isNetworkOrSyncError ? AppIcons.offline : null,
+            duration: const Duration(seconds: 5),
           );
         }
       }
@@ -434,9 +407,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    // Accent « échéance » : teal d'origine en clair, variante claire en sombre.
-    final dueDateAccent =
-        colorScheme.tone(light: Colors.teal, dark: const Color(0xFF80CBC4));
+    final textTheme = Theme.of(context).textTheme;
     final expenseProvider = Provider.of<ExpenseProvider>(context);
     final baseCategories = _isIncome ? expenseProvider.incomeCategories : expenseProvider.expenseCategories;
     final categories = baseCategories.contains('Remboursement')
@@ -488,11 +459,10 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
       return true;
     }).toList();
 
-    // Map dropdown value. On ne passe à DropdownButtonFormField qu'une valeur
-    // qui correspond réellement à un item de la liste : une valeur orpheline
-    // (contact retiré de la liste par un fetch concurrent, doublon, etc.)
-    // déclenche l'assertion « There should be exactly one item with
-    // [DropdownButton]'s value » — crash en debug, champ cassé en release.
+    // Valeur du sélecteur de contact. On ne lui passe qu'une valeur qui
+    // correspond réellement à une option : une valeur orpheline (contact
+    // retiré de la liste par un fetch concurrent, doublon, etc.) laisserait
+    // le champ sur une sélection fantôme.
     String? dropdownValue;
     final selectedContactId =
         _selectedDebtorUserId ?? _resolveDebtorUserIdFromTag(contacts);
@@ -515,14 +485,14 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Contact (Debt Tag) Selection at the very top
-              DropdownButtonFormField<String>(
+              AppSelectField<String>(
                 key: ValueKey('debt_tag_$_isIncome'),
                 value: dropdownValue,
                 decoration: InputDecoration(
@@ -533,74 +503,36 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                           : l10n.debtOpRepayToHint(_selectedDebtTag ?? ''))
                       : null,
                 ),
-                items: [
+                options: [
+                  // Nom en libellé, solde en sous-titre.
                   ...contacts.map((contact) {
                     final balance = expenseProvider.getDebtBalance(contact.name);
-                    final isDebt = balance < 0;
-                    final isSettled = balance == 0;
-                    final balanceText = isSettled 
-                        ? l10n.debtOpSettledSuffix 
+                    final balanceText = balance == 0
+                        ? l10n.debtOpSettledSuffix
                         : '(${balance > 0 ? '+' : ''}${balance.toStringAsFixed(0)} $currency)';
-                    return DropdownMenuItem(
+                    return AppSelectOption(
                       value: 'contact_${contact.id}',
-                      child: RichText(
-                        text: TextSpan(
-                          text: '👤 ${contact.displayName} ',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          children: [
-                            TextSpan(
-                              text: balanceText,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isSettled
-                                    ? colorScheme.onSurfaceVariant
-                                    : (isDebt ? colorScheme.expense : colorScheme.income),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      label: contact.displayName,
+                      subtitle: balanceText,
+                      icon: AppIcons.avatar,
                     );
-                  }).toList(),
+                  }),
                   ...remainingTags.map((tag) {
                     final balance = expenseProvider.getDebtBalance(tag);
-                    final isDebt = balance < 0;
-                    final isSettled = balance == 0;
-                    final balanceText = isSettled 
-                        ? l10n.debtOpSettledSuffix 
+                    final balanceText = balance == 0
+                        ? l10n.debtOpSettledSuffix
                         : '(${balance > 0 ? '+' : ''}${balance.toStringAsFixed(0)} $currency)';
-                    return DropdownMenuItem(
+                    return AppSelectOption(
                       value: 'tag_$tag',
-                      child: RichText(
-                        text: TextSpan(
-                          text: '🏷️ $tag ',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          children: [
-                            TextSpan(
-                              text: balanceText,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isSettled
-                                    ? colorScheme.onSurfaceVariant
-                                    : (isDebt ? colorScheme.expense : colorScheme.income),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      label: tag,
+                      subtitle: balanceText,
+                      icon: AppIcons.label,
                     );
-                  }).toList(),
-                  DropdownMenuItem(
+                  }),
+                  AppSelectOption(
                     value: '__add_new__',
-                    child: Row(
-                      children: [
-                        const Icon(AppIcons.add, size: 18),
-                        const SizedBox(width: 8),
-                        Text(l10n.addDebtTag),
-                      ],
-                    ),
+                    label: l10n.addDebtTag,
+                    icon: AppIcons.add,
                   ),
                 ],
                 onChanged: widget.initialTag != null ? null : (val) async {
@@ -610,7 +542,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                       if (result['mode'] == 'fimus' && result['contact'] != null) {
                         final Contact contact = result['contact'];
                         // Garantit que le contact créé est présent dans les
-                        // items du dropdown (un fetch concurrent pourrait
+                        // options du sélecteur (un fetch concurrent pourrait
                         // sinon fournir une liste obsolète).
                         context.read<ContactProvider>().upsertContact(contact);
                         setState(() {
@@ -654,8 +586,8 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                 },
                 validator: (val) => (val == null || val == '__add_new__') ? l10n.required : null,
               ),
-              const SizedBox(height: 16),
-              
+              const SizedBox(height: AppSpacing.lg),
+
               // Type Selection (Income vs Expense)
               SegmentedButton<bool>(
                 segments: widget.initialTag != null
@@ -691,8 +623,8 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                   });
                 },
               ),
-              const SizedBox(height: 16),
-              
+              const SizedBox(height: AppSpacing.lg),
+
               TextFormField(
                 controller: _amountController,
                 decoration: InputDecoration(
@@ -702,9 +634,9 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                       ? l10n.debtOpTotalToRepay(
                           _totalDebtAmount.toStringAsFixed(2), entryCurrency)
                       : null,
-                  helperStyle: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
+                  helperStyle: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 keyboardType: TextInputType.number,
@@ -716,7 +648,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                 },
                 onSaved: (val) => _amount = double.parse(val!.replaceAll(RegExp(r'\s+'), '').replaceAll(',', '.')),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.sm),
               // Devise de saisie annoncée en clair : elle suit le compte imputé
               // quand l'opération touche la trésorerie, sinon le profil. Sur un
               // compte en devise étrangère, le préfixe du champ passe inaperçu.
@@ -724,18 +656,21 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                 children: [
                   Icon(AppIcons.currencyExchange,
                       size: 16, color: colorScheme.onSurfaceVariant),
-                  const SizedBox(width: 6),
-                  Text(
-                    l10n.entryCurrencyHint(entryCurrency),
-                    style: TextStyle(
-                        fontSize: 12, color: colorScheme.onSurfaceVariant),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.entryCurrencyHint(entryCurrency),
+                      style: textTheme.bodySmall
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
 
               if (widget.initialTag == null) ...[
                 SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
                   title: Text(_isIncome
                       ? l10n.interestDebtSimulator
                       : l10n.receivableInterestSimulator),
@@ -750,15 +685,16 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                 ),
                 if (_isCreditSimulation) ...[
                   Card(
-                    elevation: 2,
-                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(l10n.creditDetails, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 16),
+                          SectionHeader(
+                            l10n.creditDetails,
+                            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                          ),
                           Row(
                             children: [
                               Expanded(
@@ -773,16 +709,16 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                                   },
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              const SizedBox(width: AppSpacing.md),
                               Expanded(
                                 flex: 3,
-                                child: DropdownButtonFormField<String>(
+                                child: AppSelectField<String>(
                                   value: _interestPeriodicity,
                                   decoration: InputDecoration(labelText: l10n.periodicity),
-                                  items: ['Annuel', 'Mensuel']
-                                      .map((p) => DropdownMenuItem(
+                                  options: ['Annuel', 'Mensuel']
+                                      .map((p) => AppSelectOption(
                                           value: p,
-                                          child: Text(_periodicityLabel(l10n, p))))
+                                          label: _periodicityLabel(l10n, p)))
                                       .toList(),
                                   onChanged: (val) {
                                     setState(() {
@@ -794,7 +730,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.lg),
                           Row(
                             children: [
                               Expanded(
@@ -809,16 +745,16 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                                   },
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              const SizedBox(width: AppSpacing.md),
                               Expanded(
                                 flex: 3,
-                                child: DropdownButtonFormField<String>(
+                                child: AppSelectField<String>(
                                   value: _durationUnit,
                                   decoration: InputDecoration(labelText: l10n.unit),
-                                  items: ['Mois', 'Années']
-                                      .map((u) => DropdownMenuItem(
+                                  options: ['Mois', 'Années']
+                                      .map((u) => AppSelectOption(
                                           value: u,
-                                          child: Text(_durationUnitLabel(l10n, u))))
+                                          label: _durationUnitLabel(l10n, u)))
                                       .toList(),
                                   onChanged: (val) {
                                     setState(() {
@@ -830,13 +766,13 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
-                          DropdownButtonFormField<String>(
+                          const SizedBox(height: AppSpacing.lg),
+                          AppSelectField<String>(
                             value: _repaymentFrequency,
                             decoration: InputDecoration(labelText: l10n.repaymentFrequency),
-                            items: ['Mensuelle', 'Hebdomadaire', 'Quotidienne', 'Annuelle']
-                                .map((f) => DropdownMenuItem(
-                                    value: f, child: Text(_frequencyLabel(l10n, f))))
+                            options: ['Mensuelle', 'Hebdomadaire', 'Quotidienne', 'Annuelle']
+                                .map((f) => AppSelectOption(
+                                    value: f, label: _frequencyLabel(l10n, f)))
                                 .toList(),
                             onChanged: (val) {
                               setState(() {
@@ -845,23 +781,30 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                               });
                             },
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: AppSpacing.xl),
                           Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(AppSpacing.lg),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(12),
+                              color: colorScheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                             ),
                             child: Column(
                               children: [
-                                Text(l10n.amountPerInstallment, style: const TextStyle(fontSize: 14)),
-                                const SizedBox(height: 8),
                                 Text(
-                                  '${_installmentAmount.toStringAsFixed(2)} $entryCurrency',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                  l10n.amountPerInstallment,
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onPrimaryContainer,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: AmountText(
+                                    _installmentAmount,
+                                    currency: entryCurrency,
+                                    decimalPlaces: 2,
+                                    size: AmountSize.large,
                                   ),
                                 ),
                               ],
@@ -874,10 +817,11 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                 ],
               ],
               
-              const SizedBox(height: 24),
-              
+              const SizedBox(height: AppSpacing.sm),
+
               // Cash flow / Account link toggle
               SwitchListTile(
+                contentPadding: EdgeInsets.zero,
                 title: Text(l10n.linkToCashFlow),
                 subtitle: Text(
                   _isLinkedToCashFlow
@@ -903,17 +847,18 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
               ),
               
               if (_isLinkedToCashFlow) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.sm),
                 if (accounts.isNotEmpty)
-                  DropdownButtonFormField<String>(
+                  AppSelectField<String>(
                     value: (accounts.any((a) => a.id == _selectedAccountId)) ? _selectedAccountId : null,
                     decoration: InputDecoration(
                       labelText: l10n.concernedAccount,
                       hintText: l10n.selectAccount,
                     ),
-                    items: accounts.map((acc) => DropdownMenuItem(
+                    options: accounts.map((acc) => AppSelectOption(
                       value: acc.id,
-                      child: Text(acc.name.isNotEmpty ? acc.name : l10n.untitled),
+                      label: acc.name.isNotEmpty ? acc.name : l10n.untitled,
+                      icon: AppIcons.account,
                     )).toList(),
                     onChanged: (val) {
                       setState(() {
@@ -925,19 +870,19 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                   )
                 else
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                     child: Text(
                       l10n.debtOpNoLinkableAccount,
-                      style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 13),
+                      style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
                     ),
                   ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
+                const SizedBox(height: AppSpacing.lg),
+                AppSelectField<String>(
                   value: (categories.contains(_selectedCategory)) ? _selectedCategory : 'Remboursement',
                   decoration: InputDecoration(labelText: l10n.category),
-                  items: categories.map((cat) => DropdownMenuItem(
+                  options: categories.map((cat) => AppSelectOption(
                     value: cat,
-                    child: Text(l10n.translateCategory(cat)),
+                    label: l10n.translateCategory(cat),
                   )).toList(),
                   onChanged: (val) {
                     setState(() {
@@ -947,20 +892,17 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                   validator: (val) => val == null ? l10n.pleaseChooseCategory : null,
                 ),
               ],
-              const SizedBox(height: 16),
-              ListTile(
-                title: Text(l10n.date),
-                subtitle: Text(_selectedDate.formatDayMonthYear()),
-                trailing: const Icon(AppIcons.calendar),
+              const SizedBox(height: AppSpacing.lg),
+              _buildDateField(
+                label: l10n.date,
+                value: _selectedDate.formatDayMonthYear(),
+                icon: AppIcons.calendar,
                 onTap: _pickDate,
-                shape: RoundedRectangleBorder(
-                  side: BorderSide(color: colorScheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(12),
-                ),
               ),
               if (!_isCreditSimulation) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.sm),
                 SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
                   title: Text(l10n.debtOpSetDueDate),
                   subtitle: Text(l10n.debtOpSetDueDateDesc),
                   value: _hasDueDate,
@@ -974,26 +916,21 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                   },
                 ),
                 if (_hasDueDate) ...[
-                  ListTile(
-                    title: Text(l10n.debtOpDueDatePlanned),
-                    subtitle: Text(
-                      _selectedDueDate != null
-                          ? _selectedDueDate!.formatDayMonthYear()
-                          : l10n.selectDate,
-                      style: TextStyle(fontWeight: FontWeight.bold, color: dueDateAccent),
-                    ),
-                    trailing: Icon(AppIcons.event, color: dueDateAccent),
+                  const SizedBox(height: AppSpacing.sm),
+                  _buildDateField(
+                    label: l10n.debtOpDueDatePlanned,
+                    value: _selectedDueDate != null
+                        ? _selectedDueDate!.formatDayMonthYear()
+                        : l10n.selectDate,
+                    icon: AppIcons.event,
                     onTap: _pickDueDate,
-                    shape: RoundedRectangleBorder(
-                      side: BorderSide(color: dueDateAccent),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
                   ),
                 ],
               ],
-              const SizedBox(height: 16),
-              
+              const SizedBox(height: AppSpacing.sm),
+
               SwitchListTile(
+                contentPadding: EdgeInsets.zero,
                 title: Text(l10n.addComment),
                 value: _addComment,
                 onChanged: (val) {
@@ -1003,36 +940,55 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                 },
               ),
               if (_addComment) ...[
+                const SizedBox(height: AppSpacing.sm),
                 TextFormField(
                   decoration: InputDecoration(
                     labelText: l10n.commentOptional,
-                    border: OutlineInputBorder(),
                   ),
                   maxLines: 2,
                   onSaved: (val) => _comment = val,
                 ),
-                const SizedBox(height: 16),
               ],
-              
-              const SizedBox(height: 32),
-              ElevatedButton.icon(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(AppIcons.save),
-                label: Text(
-                  l10n.save,
-                  style: const TextStyle(fontSize: 18),
-                ),
-              ),
             ],
           ),
+        ),
+      ),
+      // Bouton principal collé en bas, remonté au-dessus du clavier.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg).add(
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          ),
+          child: ElevatedButton.icon(
+            onPressed: _save,
+            icon: const Icon(AppIcons.save),
+            label: Text(l10n.save),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Date présentée comme un champ du formulaire : libellé flottant, valeur
+  /// et icône à droite ; l'appui ouvre le sélecteur de date.
+  Widget _buildDateField({
+    required String label,
+    required String value,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            suffixIcon: Icon(icon, color: theme.colorScheme.onSurfaceVariant),
+          ),
+          child: Text(value, style: theme.textTheme.bodyLarge),
         ),
       ),
     );

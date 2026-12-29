@@ -15,6 +15,9 @@ import '../widgets/app_feedback.dart';
 import '../utils/formatters.dart';
 import '../services/exchange_rate_service.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/amount_text.dart';
+import '../widgets/app_list_row.dart';
+import '../widgets/empty_state.dart';
 
 class DebtDetailScreen extends StatefulWidget {
   final String debtTag;
@@ -138,6 +141,11 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
        }
     }
 
+    final theme = Theme.of(context);
+    final statusColor = isSettled
+        ? scheme.onSurfaceVariant
+        : (isDebt ? scheme.expense : scheme.income);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(displayName),
@@ -145,115 +153,111 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
           if (isCreator)
             IconButton(
               icon: const Icon(AppIcons.delete),
+              tooltip: l10n.delete,
               onPressed: () => _confirmDelete(context, provider),
             ),
         ],
       ),
       body: Column(
         children: [
-          // Balance Header
-          Container(
-            padding: const EdgeInsets.all(24),
-            width: double.infinity,
-            color: isSettled
-                ? scheme.surfaceContainerHighest
-                : (isDebt
-                    ? scheme.expense.withValues(alpha: 0.12)
-                    : scheme.income.withValues(alpha: 0.12)),
-            child: Column(
-              children: [
-                Text(
-                  l10n.debtBalance,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  MoneyFormatter.format(
-                    solde.montant.abs(),
-                    rowCurrency: solde.devise,
-                    profileCurrency: currency,
-                  ),
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: isSettled ? scheme.onSurface : (isDebt ? scheme.expense : scheme.income),
-                  ),
-                ),
-                if (equivalentSolde != null) ...[
-                  const SizedBox(height: 2),
+          // En-tête de solde : carte neutre à filet, la couleur n'est portée
+          // que par le montant et le libellé d'état.
+          Card(
+            margin: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              width: double.infinity,
+              child: Column(
+                children: [
                   Text(
-                    equivalentSolde,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                    l10n.debtBalance,
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                ],
-                const SizedBox(height: 8),
-                Text(
-                  isSettled
-                      ? l10n.debtBadgeSettled
-                      : (isDebt ? l10n.debtKind : l10n.receivableKind),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: isSettled ? scheme.onSurfaceVariant : (isDebt ? scheme.expense : scheme.income),
+                  const SizedBox(height: AppSpacing.sm),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: AmountText(
+                      solde.montant.abs(),
+                      currency: MoneyFormatter.label(solde.devise, currency),
+                      decimalPlaces: 2,
+                      size: AmountSize.large,
+                      tone: isSettled
+                          ? AmountTone.neutral
+                          : (isDebt ? AmountTone.expense : AmountTone.income),
+                    ),
                   ),
-                ),
-                if (!isSettled && transactions.any((t) => t.dueDate != null && !t.isPlanned)) ...[
-                  const SizedBox(height: 10),
-                  Builder(builder: (_) {
-                    final txWithDueDate = transactions.firstWhere((t) => t.dueDate != null && !t.isPlanned);
-                    final dueDate = txWithDueDate.dueDate!;
-                    final isOverdue = dueDate.isBefore(DateTime.now());
-                    final formattedDate = DateFormat('dd/MM/yyyy').format(dueDate);
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: isOverdue ? scheme.errorContainer : scheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isOverdue ? scheme.error : scheme.primary,
-                        ),
+                  if (equivalentSolde != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      equivalentSolde,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: scheme.onSurfaceVariant,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isOverdue ? AppIcons.warning : AppIcons.event,
-                            size: 16,
-                            color: isOverdue ? scheme.onErrorContainer : scheme.onPrimaryContainer,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            isOverdue
-                                ? l10n.debtDueDateOverdue(formattedDate)
-                                : l10n.debtDueDatePlanned(formattedDate),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: isOverdue ? scheme.onErrorContainer : scheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ],
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Text(
+                      isSettled
+                          ? l10n.debtBadgeSettled
+                          : (isDebt ? l10n.debtKind : l10n.receivableKind),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: statusColor,
                       ),
-                    );
-                  }),
+                    ),
+                  ),
+                  if (!isSettled && transactions.any((t) => t.dueDate != null && !t.isPlanned)) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Builder(builder: (_) {
+                      final txWithDueDate = transactions.firstWhere((t) => t.dueDate != null && !t.isPlanned);
+                      final dueDate = txWithDueDate.dueDate!;
+                      final isOverdue = dueDate.isBefore(DateTime.now());
+                      final formattedDate = DateFormat('dd/MM/yyyy').format(dueDate);
+                      return _buildDueDateBadge(
+                        context,
+                        label: isOverdue
+                            ? l10n.debtDueDateOverdue(formattedDate)
+                            : l10n.debtDueDatePlanned(formattedDate),
+                        icon: isOverdue ? AppIcons.warning : AppIcons.event,
+                        isOverdue: isOverdue,
+                      );
+                    }),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-          
+
           // Transactions List
           Expanded(
-            child: transactions.isEmpty 
-              ? Center(child: Text(l10n.noTransaction, style: TextStyle(color: scheme.onSurfaceVariant)))
+            child: transactions.isEmpty
+              ? EmptyState(title: l10n.noTransaction)
               : ListView.builder(
-                  padding: const EdgeInsets.all(8),
+                  // Marge basse : la dernière ligne reste lisible sous le
+                  // bouton flottant.
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    AppSpacing.xxl * 3,
+                  ),
                   itemCount: transactions.length,
                   itemBuilder: (context, index) {
                     final tx = transactions[index];
@@ -282,7 +286,71 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
             }
           }
         },
-        child: Icon(AppIcons.add, color: Theme.of(context).colorScheme.primary, weight: 900, size: 28),
+        child: const Icon(AppIcons.add),
+      ),
+    );
+  }
+
+  /// Pastille d'échéance : conteneur d'erreur si elle est dépassée, accent
+  /// du thème sinon.
+  Widget _buildDueDateBadge(
+    BuildContext context, {
+    required String label,
+    required IconData icon,
+    required bool isOverdue,
+    bool compact = false,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final foreground =
+        isOverdue ? scheme.onErrorContainer : scheme.onPrimaryContainer;
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? AppSpacing.sm : AppSpacing.md,
+        vertical: compact ? 2 : AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: isOverdue ? scheme.errorContainer : scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: compact ? 12 : 16, color: foreground),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Text(
+              label,
+              style: (compact
+                      ? theme.textTheme.labelSmall
+                      : theme.textTheme.labelMedium)
+                  ?.copyWith(fontWeight: FontWeight.w600, color: foreground),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Étiquette pleine d'une ligne d'opération (« Mémo », « Échéance prévue »).
+  Widget _buildTag(
+    BuildContext context,
+    String label, {
+    required Color background,
+    required Color foreground,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context)
+            .textTheme
+            .labelSmall
+            ?.copyWith(color: foreground),
       ),
     );
   }
@@ -291,127 +359,93 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
     final l10n = AppLocalizations.of(context)!;
     final isIncome = op.type == 'income';
     final isPlanned = op.isPlanned;
-    
-    final scheme = Theme.of(context).colorScheme;
+
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final amountColor = isPlanned
         ? scheme.onSurfaceVariant
         : (isIncome ? scheme.income : scheme.expense);
-    // Badge « Mémo » : l'ambre clair d'origine n'a pas d'équivalent exact,
-    // on le fige en clair et on bascule sur le conteneur d'avertissement en sombre.
-    final memoBackground = scheme.tone(
-      light: const Color(0xFFFFECB3), // Colors.amber.shade100
-      dark: scheme.warningContainer,
-    );
-    final sign = isPlanned ? '' : (isIncome ? '+' : '-');
     final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
+    final hasCreator = op.creatorName != null && op.creatorName!.isNotEmpty;
+    final dueDate = isPlanned ? null : op.dueDate;
+    final isOverdue = dueDate != null && dueDate.isBefore(DateTime.now());
+
+    final badges = <Widget>[
+      if (isPlanned)
+        _buildTag(
+          context,
+          l10n.expectedDueDate,
+          background: scheme.infoContainer,
+          foreground: scheme.onInfoContainer,
+        )
+      else ...[
+        if (dueDate != null)
+          _buildDueDateBadge(
+            context,
+            label: l10n.debtDueDateValue(DateFormat('dd/MM/yyyy').format(dueDate)),
+            icon: isOverdue ? AppIcons.error : AppIcons.event,
+            isOverdue: isOverdue,
+            compact: true,
+          ),
+        if (!op.isLinkedToCashFlow)
+          _buildTag(
+            context,
+            l10n.memo,
+            background: scheme.warningContainer,
+            foreground: scheme.onWarningContainer,
+          ),
+      ],
+    ];
 
     return Card(
-      elevation: 1,
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: amountColor.withValues(alpha: 0.1),
-          child: Icon(
-            isPlanned 
-                ? AppIcons.schedule 
-                : (isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
-            color: amountColor,
-          ),
-        ),
-        title: Text(op.title, style: TextStyle(fontWeight: FontWeight.bold, color: isPlanned ? scheme.onSurfaceVariant : null)),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(dateFormat.format(op.date), style: TextStyle(color: isPlanned ? scheme.onSurfaceVariant : null)),
-            if (op.isPlanned)
-              Container(
-                margin: const EdgeInsets.only(top: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: scheme.infoContainer,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(l10n.expectedDueDate, style: TextStyle(fontSize: 10, color: scheme.onInfoContainer)),
-              )
-            else ...[
-              if (op.dueDate != null)
-                Container(
-                  margin: const EdgeInsets.only(top: 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: op.dueDate!.isBefore(DateTime.now())
-                        ? scheme.errorContainer
-                        : scheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: op.dueDate!.isBefore(DateTime.now())
-                          ? scheme.error
-                          : scheme.primary,
-                      width: 0.8,
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: AppListRow(
+        icon: isPlanned
+            ? AppIcons.schedule
+            : (isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
+        iconColor: amountColor,
+        title: op.title,
+        subtitle: dateFormat.format(op.date),
+        footer: (badges.isNotEmpty || hasCreator)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (badges.isNotEmpty)
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: badges,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        op.dueDate!.isBefore(DateTime.now())
-                            ? AppIcons.error
-                            : AppIcons.event,
-                        size: 11,
-                        color: op.dueDate!.isBefore(DateTime.now())
-                            ? scheme.onErrorContainer
-                            : scheme.onPrimaryContainer,
+                  if (hasCreator)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: badges.isNotEmpty ? AppSpacing.xs : 0,
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        l10n.debtDueDateValue(
-                            DateFormat('dd/MM/yyyy').format(op.dueDate!)),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: op.dueDate!.isBefore(DateTime.now())
-                              ? scheme.onErrorContainer
-                              : scheme.onPrimaryContainer,
+                      child: Text(
+                        l10n.createdBy(op.creatorName!),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontStyle: FontStyle.italic,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              if (!op.isLinkedToCashFlow)
-                Container(
-                  margin: const EdgeInsets.only(top: 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: memoBackground,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(l10n.memo, style: TextStyle(fontSize: 10, color: scheme.onWarningContainer)),
-                ),
-            ],
-            if (op.creatorName != null && op.creatorName!.isNotEmpty)
-              Container(
-                margin: const EdgeInsets.only(top: 4),
-                child: Text(l10n.createdBy(op.creatorName!), style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: scheme.onSurfaceVariant)),
-              ),
-          ],
-        ),
+                    ),
+                ],
+              )
+            : null,
         trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             // Opération isolée : dans sa devise de saisie, pas dans celle du
-            // profil.
-            Text(
-              '$sign${MoneyFormatter.format(
-                op.amount,
-                rowCurrency: op.currency,
-                profileCurrency: currency,
-              )}',
-              style: TextStyle(
-                color: amountColor,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
+            // profil. Une échéance prévue reste neutre et sans signe.
+            AmountText(
+              isPlanned || isIncome ? op.amount : -op.amount,
+              currency: MoneyFormatter.label(op.currency, currency),
+              decimalPlaces: 2,
+              signed: !isPlanned,
+              tone: isPlanned
+                  ? AmountTone.neutral
+                  : (isIncome ? AmountTone.income : AmountTone.expense),
             ),
             if (MoneyFormatter.isForeign(op.currency, currency))
               Text(
@@ -421,7 +455,9 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
                   profileCurrency: currency,
                   activeRates: _rates,
                 )}',
-                style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
           ],
         ),

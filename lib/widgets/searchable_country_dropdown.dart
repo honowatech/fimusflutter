@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
+import '../utils/app_theme.dart';
 import 'app_icons.dart';
+import 'app_list_row.dart';
+import 'empty_state.dart';
 
 class SearchableCountryDropdown<T> extends FormField<T> {
   final List<Map<String, dynamic>> countries;
@@ -66,7 +69,7 @@ class SearchableCountryDropdown<T> extends FormField<T> {
 
             return InkWell(
               onTap: showSearchDialog,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: InputDecorator(
                 decoration: inputDecoration,
                 isEmpty: state.value == null || (state.value is String && (state.value as String).isEmpty),
@@ -80,11 +83,8 @@ class SearchableCountryDropdown<T> extends FormField<T> {
                     : Row(
                         children: [
                           if (flag.isNotEmpty) ...[
-                            Text(
-                              flag,
-                              style: const TextStyle(fontSize: 18),
-                            ),
-                            const SizedBox(width: 8),
+                            Text(flag, style: theme.textTheme.titleMedium),
+                            const SizedBox(width: AppSpacing.sm),
                           ],
                           Expanded(
                             child: Text(
@@ -159,14 +159,14 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
     final theme = Theme.of(context);
     final media = MediaQuery.of(context);
 
+    // Forme du dialogue : celle du thème (`dialogTheme`).
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         constraints: BoxConstraints(
           maxHeight: media.size.height * 0.7,
           maxWidth: 400,
         ),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -175,9 +175,7 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
               children: [
                 Text(
                   l10n.country,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: theme.textTheme.titleMedium,
                 ),
                 IconButton(
                   icon: const Icon(AppIcons.close),
@@ -185,7 +183,7 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _searchController,
               decoration: InputDecoration(
@@ -199,17 +197,21 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
                         },
                       )
                     : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                // Bordure et rayon : ceux du thème des champs.
+                isDense: true,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             Expanded(
               child: _filteredCountries.isEmpty
-                  ? Center(
-                      child: Text(l10n.noCountryFound),
+                  // Défilable : clavier ouvert, la hauteur restante peut être
+                  // inférieure à celle de l'état vide.
+                  ? SingleChildScrollView(
+                      child: EmptyState(
+                        icon: AppIcons.search,
+                        title: l10n.noCountryFound,
+                        compact: true,
+                      ),
                     )
                   : ListView.builder(
                       itemCount: _filteredCountries.length,
@@ -220,23 +222,24 @@ class _CountrySearchDialogState<T> extends State<_CountrySearchDialog<T>> {
                         final flag = item['flag'] as String? ?? '';
                         final isSelected = val == widget.initialValue;
 
-                        return ListTile(
+                        return AppListRow(
                           leading: flag.isNotEmpty
-                              ? Text(
-                                  flag,
-                                  style: const TextStyle(fontSize: 24),
+                              ? Text(flag, style: theme.textTheme.titleLarge)
+                              : null,
+                          title: name,
+                          // Le pays choisi est signalé par la coche.
+                          trailing: isSelected
+                              ? Icon(
+                                  AppIcons.check,
+                                  size: 20,
+                                  color: theme.colorScheme.primary,
                                 )
                               : null,
-                          title: Text(
-                            name,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: isSelected ? FontWeight.bold : null,
-                            ),
+                          showChevron: false,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.md,
                           ),
-                          trailing: isSelected
-                              ? Icon(AppIcons.check, color: theme.colorScheme.primary)
-                              : null,
-                          selected: isSelected,
                           onTap: () {
                             widget.onSelected(val);
                             Navigator.pop(context);

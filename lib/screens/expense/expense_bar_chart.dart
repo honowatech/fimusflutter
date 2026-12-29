@@ -32,13 +32,15 @@ Widget buildExpenseBarChart(
       barTouchData: BarTouchData(
         enabled: true,
         touchTooltipData: BarTouchTooltipData(
-          // PALETTE VOLONTAIREMENT FIGÉE : l'infobulle fl_chart flotte
-          // au-dessus du graphique et reste sombre dans les deux thèmes ;
-          // `inverseSurface` deviendrait clair en sombre et ferait
-          // disparaître les libellés vert/rouge clairs ci-dessous.
-          getTooltipColor: (_) => Colors.grey.shade800,
-          tooltipPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          tooltipMargin: 8,
+          // Infobulle en surface inversée (sombre en clair, claire en
+          // sombre) avec son texte assorti : le signe `+`/`-` distingue
+          // revenus et dépenses, sans couleur qui suppose un fond donné.
+          getTooltipColor: (_) => colorScheme.inverseSurface,
+          tooltipPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+          tooltipMargin: AppSpacing.sm,
           getTooltipItem: (group, groupIndex, rod, rodIndex) {
             final d = data[group.x.toInt()];
             final isIncomeBar = rodIndex == 0 && showIncome;
@@ -51,7 +53,7 @@ Widget buildExpenseBarChart(
                 prefix: label,
               ),
               TextStyle(
-                color: isIncomeBar ? Colors.greenAccent : Colors.redAccent.shade100,
+                color: colorScheme.onInverseSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: 12,
               ),
@@ -71,7 +73,7 @@ Widget buildExpenseBarChart(
               if (value == 0) return const SizedBox.shrink();
               if (value == meta.max) return const SizedBox.shrink();
               return Padding(
-                padding: const EdgeInsets.only(right: 4),
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
                 child: Text(
                   formatChartAmount(value),
                   style: TextStyle(fontSize: 10, color: colorScheme.onSurfaceVariant),
@@ -92,7 +94,7 @@ Widget buildExpenseBarChart(
                 return const SizedBox.shrink();
               }
               return Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
                 child: Text(
                   data[index]['label'] as String,
                   style: TextStyle(fontSize: 9, color: colorScheme.onSurfaceVariant),

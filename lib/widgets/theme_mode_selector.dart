@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../providers/theme_provider.dart';
+import '../utils/app_theme.dart';
 import 'app_icons.dart';
 
 /// Sélecteur du mode d'affichage (système / clair / sombre).
@@ -39,7 +40,12 @@ class ThemeModeSelector extends StatelessWidget {
         final current = themeProvider.themeMode;
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -48,28 +54,27 @@ class ThemeModeSelector extends StatelessWidget {
                   Icon(
                     AppIcons.appearance,
                     size: 20,
-                    color: colorScheme.primary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       l10n.displayMode,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.displayModeSubtitle,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               // `SegmentedButton` gère seul les états sélectionné / pressé et
               // reste lisible dans les deux thèmes (jetons secondaryContainer).
               SizedBox(

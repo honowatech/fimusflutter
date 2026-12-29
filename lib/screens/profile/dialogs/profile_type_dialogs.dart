@@ -4,7 +4,9 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../models/account_type.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../utils/account_type_ui.dart';
+import '../../../utils/app_theme.dart';
 import '../../../widgets/app_feedback.dart';
+import '../../../widgets/app_list_row.dart';
 import '../../../widgets/app_icons.dart';
 
 /// Feuille de sélection du nouveau profil d'utilisation (changement unique
@@ -21,39 +23,35 @@ void showProfileSelectionDialog(BuildContext context, String currentKey) {
 
   showModalBottomSheet(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
+    // Forme de la feuille : celle du thème (`bottomSheetTheme`).
     builder: (ctx) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.xl,
+          horizontal: AppSpacing.lg,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               l10n.profileTypeChooseNew,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.profileTypeChangeWarningOnce,
-              style: TextStyle(fontSize: 12, color: Colors.orange.shade800),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.warning,
+              ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
             ...allTypes.map((type) {
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  child: Icon(type.icon, color: theme.colorScheme.onPrimaryContainer),
-                ),
-                title: Text(
-                  type.localizedLabel(l10n),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                trailing: const Icon(AppIcons.chevron),
+              return AppListRow(
+                icon: type.icon,
+                title: type.localizedLabel(l10n),
+                // La feuille a déjà ses marges horizontales.
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 onTap: () {
                   Navigator.pop(ctx);
                   showProfileChangeConfirmation(context, targetType: type.key);
@@ -108,27 +106,17 @@ void showProfileChangeConfirmation(
       bool isLoading = false;
       return StatefulBuilder(
         builder: (ctx, setModalState) {
+          // Forme et style du titre : ceux du thème (`dialogTheme`).
           return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
             title: Row(
               children: [
                 Icon(
                   AppIcons.swap,
                   color: theme.colorScheme.primary,
-                  size: 28,
+                  size: 24,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    l10n.profileChangeTitle,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(child: Text(l10n.profileChangeTitle)),
               ],
             ),
             content: SingleChildScrollView(
@@ -139,13 +127,12 @@ void showProfileChangeConfirmation(
                   // Target profile badge
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer
-                          .withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(12),
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -153,37 +140,39 @@ void showProfileChangeConfirmation(
                         Icon(
                           targetIcon,
                           size: 20,
-                          color: theme.colorScheme.primary,
+                          color: theme.colorScheme.onPrimaryContainer,
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          targetLabel,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: theme.colorScheme.primary,
+                        const SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Text(
+                            targetLabel,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: theme.colorScheme.onPrimaryContainer,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
 
                   // Description
                   Text(
                     description,
-                    style: const TextStyle(fontSize: 14, height: 1.5),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
 
                   // Warning box
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: Colors.amber.shade50,
-                      borderRadius: BorderRadius.circular(12),
+                      color: theme.colorScheme.warningContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
-                        color: Colors.amber.shade300,
-                        width: 1,
+                        color: theme.colorScheme.warningOutline,
                       ),
                     ),
                     child: Row(
@@ -191,18 +180,16 @@ void showProfileChangeConfirmation(
                       children: [
                         Icon(
                           AppIcons.warning,
-                          color: Colors.amber.shade700,
-                          size: 22,
+                          color: theme.colorScheme.onWarningContainer,
+                          size: 20,
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
                             l10n.profileChangeWarning,
-                            style: TextStyle(
-                              fontSize: 13,
+                            style: theme.textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: Colors.amber.shade900,
-                              height: 1.4,
+                              color: theme.colorScheme.onWarningContainer,
                             ),
                           ),
                         ),
@@ -237,18 +224,13 @@ void showProfileChangeConfirmation(
                           );
                         }
                       },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: theme.colorScheme.onPrimary,
-                ),
+                // Roue à la couleur du thème : pendant l'envoi le bouton est
+                // neutralisé, une roue blanche y serait invisible en clair.
                 child: isLoading
                     ? const SizedBox(
                         height: 18,
                         width: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Text(l10n.confirmProfileChange),
               ),

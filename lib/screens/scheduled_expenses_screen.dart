@@ -7,7 +7,10 @@ import '../providers/profile_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../utils/translation_helper.dart';
+import '../widgets/amount_text.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_list_row.dart';
+import '../widgets/empty_state.dart';
 import '../models/expense.dart';
 import 'add_scheduled_expense_screen.dart';
 import '../widgets/app_icons.dart';
@@ -91,6 +94,11 @@ class _ScheduledExpensesScreenState extends State<ScheduledExpensesScreen> {
     final accountProvider = Provider.of<AccountProvider>(context);
     final scheduled = expenseProvider.scheduledExpenses;
 
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final metaStyle =
+        theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.scheduledExpenses)),
       floatingActionButton: FloatingActionButton.extended(
@@ -102,24 +110,21 @@ class _ScheduledExpensesScreenState extends State<ScheduledExpensesScreen> {
         label: Text(l10n.addScheduledExpense),
       ),
       body: scheduled.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    AppIcons.eventAvailable,
-                    size: 64,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(l10n.scheduledExpensesEmpty, style: const TextStyle(fontSize: 16)),
-                ],
-              ),
+          ? EmptyState(
+              icon: AppIcons.eventAvailable,
+              title: l10n.scheduledExpensesEmpty,
             )
           : ListView.separated(
-              padding: const EdgeInsets.all(16),
+              // Marge basse : la dernière carte ne passe pas sous le bouton
+              // flottant.
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                88,
+              ),
               itemCount: scheduled.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final expense = scheduled[index];
                 final reminderAt = expense.reminderAt ?? expense.date;
@@ -127,117 +132,92 @@ class _ScheduledExpensesScreenState extends State<ScheduledExpensesScreen> {
                     ? accountProvider.accounts.where((a) => a.id == expense.accountId).firstOrNull
                     : null;
                 final isProcessing = _processingId == expense.id;
+                final category = l10n.translateCategory(expense.category);
 
                 return Card(
                   margin: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
+                  child: AppListRow(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.md,
+                    ),
+                    icon: AppIcons.schedule,
+                    iconColor: scheme.warning,
+                    title: expense.title,
+                    subtitle: account == null
+                        ? category
+                        : '$category · ${account.name.isNotEmpty ? account.name : l10n.untitled}',
+                    footer: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        CircleAvatar(
-                          backgroundColor:
-                              Theme.of(context).colorScheme.warningContainer,
-                          child: Icon(
-                            AppIcons.schedule,
-                            color: Theme.of(context).colorScheme.onWarningContainer,
-                          ),
+                        Text(
+                          '${_formatDate(reminderAt)} à ${_formatTime(reminderAt)} · ${_countdownLabel(reminderAt, l10n)}',
+                          style: metaStyle,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                expense.title,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${expense.amount.formatAmount()} $currency',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.translateCategory(expense.category),
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                              Text(
-                                '${_formatDate(reminderAt)} à ${_formatTime(reminderAt)} · ${_countdownLabel(reminderAt, l10n)}',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                              if (account != null)
-                                Text(
-                                  account.name.isNotEmpty ? account.name : l10n.untitled,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                            ],
-                          ),
+                        const SizedBox(height: AppSpacing.xs),
+                        AmountText(
+                          expense.amount,
+                          currency: currency,
+                          tone: AmountTone.expense,
                         ),
-                        if (isProcessing)
-                          const Padding(
-                            padding: EdgeInsets.all(8),
+                      ],
+                    ),
+                    trailing: isProcessing
+                        ? const Padding(
+                            padding: EdgeInsets.all(AppSpacing.md),
                             child: SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             ),
                           )
-                        else ...[
-                          IconButton(
-                            tooltip: l10n.confirmNow,
-                            icon: Icon(
-                              AppIcons.success,
-                              color: Theme.of(context).colorScheme.success,
-                            ),
-                            onPressed: () => _confirm(expense),
-                          ),
-                          PopupMenuButton<String>(
-                            onSelected: (value) {
-                              if (value == 'edit') {
-                                _edit(expense);
-                              } else if (value == 'cancel') {
-                                _cancel(expense);
-                              }
-                            },
-                            itemBuilder: (ctx) => [
-                              PopupMenuItem(
-                                value: 'edit',
-                                child: Row(
-                                  children: [
-                                    const Icon(AppIcons.edit, size: 20),
-                                    const SizedBox(width: 8),
-                                    Text(l10n.modify),
-                                  ],
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: l10n.confirmNow,
+                                icon: Icon(
+                                  AppIcons.success,
+                                  color: scheme.success,
                                 ),
+                                onPressed: () => _confirm(expense),
                               ),
-                              PopupMenuItem(
-                                value: 'cancel',
-                                child: Row(
-                                  children: [
-                                    Icon(AppIcons.close, size: 20, color: Theme.of(ctx).colorScheme.error),
-                                    const SizedBox(width: 8),
-                                    Text(l10n.cancelScheduledExpense),
-                                  ],
-                                ),
+                              PopupMenuButton<String>(
+                                icon: const Icon(AppIcons.more),
+                                onSelected: (value) {
+                                  if (value == 'edit') {
+                                    _edit(expense);
+                                  } else if (value == 'cancel') {
+                                    _cancel(expense);
+                                  }
+                                },
+                                itemBuilder: (ctx) => [
+                                  PopupMenuItem(
+                                    value: 'edit',
+                                    child: Row(
+                                      children: [
+                                        const Icon(AppIcons.edit, size: 20),
+                                        const SizedBox(width: AppSpacing.md),
+                                        Text(l10n.modify),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'cancel',
+                                    child: Row(
+                                      children: [
+                                        Icon(AppIcons.close, size: 20, color: scheme.error),
+                                        const SizedBox(width: AppSpacing.md),
+                                        Text(l10n.cancelScheduledExpense),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ],
-                    ),
                   ),
                 );
               },

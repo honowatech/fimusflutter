@@ -6,6 +6,10 @@ import '../providers/expense_provider.dart';
 import '../widgets/add_contact_bottom_sheet.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_icons.dart';
+import '../utils/app_theme.dart';
+import '../widgets/app_list_row.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/skeleton.dart';
 
 class ContactsScreen extends StatefulWidget {
   const ContactsScreen({super.key});
@@ -38,36 +42,26 @@ class _ContactsScreenState extends State<ContactsScreen> {
         title: Text(l10n.myContacts),
       ),
       body: contactProvider.isLoading && contactProvider.contacts.isEmpty
-          ? const Center(child: CircularProgressIndicator())
+          ? const SingleChildScrollView(
+              physics: NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: SkeletonList(),
+            )
           : contactProvider.contacts.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          AppIcons.people,
-                          size: 64,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.noContactSaved,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.addContactsExplanation,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
+              ? EmptyState(
+                  icon: AppIcons.people,
+                  title: l10n.noContactSaved,
+                  message: l10n.addContactsExplanation,
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  // Marge basse : la dernière ligne reste lisible sous le
+                  // bouton flottant.
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    AppSpacing.xxl * 3,
+                  ),
                   itemCount: contactProvider.contacts.length,
                   itemBuilder: (context, index) {
                     final contact = contactProvider.contacts[index];
@@ -77,25 +71,35 @@ class _ContactsScreenState extends State<ContactsScreen> {
                       if (pseudo.isNotEmpty) l10n.pseudoTag(pseudo),
                     ];
                     return Card(
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                      elevation: 1,
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: theme.colorScheme.primaryContainer,
+                      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: AppListRow(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.sm,
+                          AppSpacing.xs,
+                          AppSpacing.sm,
+                        ),
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primaryContainer,
+                            shape: BoxShape.circle,
+                          ),
                           child: Text(
                             contact.displayName.substring(0, 1).toUpperCase(),
-                            style: TextStyle(
+                            style: theme.textTheme.titleMedium?.copyWith(
                               color: theme.colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
-                        title: Text(
-                          contact.displayName,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(subtitleParts.join(' • ')),
+                        title: contact.displayName,
+                        subtitle: subtitleParts.isEmpty
+                            ? null
+                            : subtitleParts.join(' • '),
                         trailing: IconButton(
+                          tooltip: l10n.delete,
                           icon: Icon(
                             AppIcons.delete,
                             color: theme.colorScheme.error,

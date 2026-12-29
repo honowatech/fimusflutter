@@ -64,6 +64,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('accepte une icône libre', (tester) async {
+      await tester.pumpWidget(app(bouton((context) async {
+        showAppToast(context, 'hors ligne', icon: Icons.cloud_off_outlined);
+      })));
+      await tester.tap(find.text('ouvrir'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.cloud_off_outlined), findsOneWidget);
+    });
+
     testWidgets('porte une action', (tester) async {
       var appels = 0;
       await tester.pumpWidget(app(bouton((context) async => showAppToast(
@@ -191,6 +200,69 @@ void main() {
     )));
     final icone = tester.widget<Icon>(find.byType(Icon));
     expect(icone.size, 24);
+  });
+
+  testWidgets('AppListRow : titre sur deux lignes, badge et état désactivé',
+      (tester) async {
+    var appuis = 0;
+    await tester.pumpWidget(app(AppListRow(
+      title: 'Inclure les frais de retrait',
+      titleMaxLines: 2,
+      subtitle: 'Description longue',
+      subtitleMaxLines: null,
+      titleTrailing: const Text('masqué'),
+      enabled: false,
+      onTap: () => appuis++,
+    )));
+    expect(find.text('masqué'), findsOneWidget);
+    final titre = tester.widget<Text>(find.text('Inclure les frais de retrait'));
+    expect(titre.maxLines, 2);
+    expect(tester.widget<Text>(find.text('Description longue')).maxLines,
+        isNull);
+    await tester.tap(find.text('Inclure les frais de retrait'));
+    expect(appuis, 0);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+  });
+
+  testWidgets('AmountText : petite taille et couleur imposée', (tester) async {
+    const teinte = Color(0xFFF57C00);
+    await tester.pumpWidget(app(const AmountText(
+      250,
+      currency: 'XAF',
+      size: AmountSize.small,
+      color: teinte,
+    )));
+    final texte = tester.widget<Text>(find.byType(Text));
+    expect(texte.textSpan?.style?.color, teinte);
+    final theme = Theme.of(tester.element(find.byType(AmountText)));
+    expect(texte.textSpan?.style?.fontSize,
+        theme.textTheme.bodyMedium?.fontSize);
+  });
+
+  testWidgets('AmountText : montant converti et devise étrangère',
+      (tester) async {
+    await tester.pumpWidget(app(const AmountText(
+      1250,
+      currency: 'EUR',
+      approximate: true,
+      italic: true,
+    )));
+    expect(find.text('≈ 1 250 EUR', findRichText: true), findsOneWidget);
+    final texte = tester.widget<Text>(find.byType(Text));
+    expect(texte.textSpan?.style?.fontStyle, FontStyle.italic);
+  });
+
+  testWidgets('EmptyState : icône sur le bouton d\'action', (tester) async {
+    var appuis = 0;
+    await tester.pumpWidget(app(EmptyState(
+      title: 'Aucun opérateur',
+      actionLabel: 'Ajouter un opérateur',
+      actionIcon: Icons.add_rounded,
+      onAction: () => appuis++,
+    )));
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+    await tester.tap(find.text('Ajouter un opérateur'));
+    expect(appuis, 1);
   });
 
   testWidgets('SectionHeader déclenche son action', (tester) async {

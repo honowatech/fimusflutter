@@ -21,6 +21,8 @@ import '../services/notification_permission_service.dart';
 import '../widgets/battery_optimization_banner.dart';
 import '../utils/app_theme.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/section_header.dart';
+import '../widgets/skeleton.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -54,7 +56,7 @@ class HomeScreen extends StatelessWidget {
         onRefresh: () => _handleRefresh(context),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -67,13 +69,13 @@ class HomeScreen extends StatelessWidget {
                     return const SizedBox.shrink();
                   }
                   return Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     // Bandeau d'avertissement (permission notifications) :
                     // famille `warning*`, lisible en clair comme en sombre.
                     decoration: BoxDecoration(
                       color: theme.colorScheme.warningContainer,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: theme.colorScheme.warningOutline),
                     ),
                     child: Row(
@@ -82,11 +84,11 @@ class HomeScreen extends StatelessWidget {
                           AppIcons.warning,
                           color: theme.colorScheme.warning,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Text(
                             l10n.enableNotificationsPrompt,
-                            style: TextStyle(
+                            style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onWarningContainer,
                             ),
                           ),
@@ -123,16 +125,14 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
               const BatteryOptimizationBanner(),
-              // Accès Direct
-              Text(
-                l10n.recentOperations,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
+              // Carte de tête : solde net et totaux des 7 derniers jours.
+              const WeeklySummaryBand(),
+              // Accès direct : deux rangées de trois tuiles plates. Les
+              // teintes viennent des rôles du thème (entrée, sortie, emprunt,
+              // prêt), l'accent pour le reste.
+              SectionHeader(l10n.recentOperations),
+              _actionRow(
+                [
                   Expanded(
                     child: _buildActionCard(
                       context,
@@ -150,16 +150,13 @@ class HomeScreen extends StatelessWidget {
                       },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _buildActionCard(
                       context,
                       title: l10n.addBorrowAction,
                       icon: AppIcons.download,
-                      iconColor: theme.colorScheme.tone(
-                        light: const Color(0xFFFF9100),
-                        dark: const Color(0xFFFFB04D),
-                      ),
+                      iconColor: theme.colorScheme.warning,
                       onTap: () async {
                         final result = await Navigator.push(
                           context,
@@ -174,16 +171,13 @@ class HomeScreen extends StatelessWidget {
                       },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _buildActionCard(
                       context,
                       title: l10n.addAccountAction,
                       icon: AppIcons.expensesSelected,
-                      iconColor: theme.colorScheme.tone(
-                        light: const Color(0xFF00B0FF),
-                        dark: const Color(0xFF6FD0FF),
-                      ),
+                      iconColor: theme.colorScheme.primary,
                       onTap: () {
                         AddAccountBottomSheet.show(context, onSuccess: () {
                           // Redirect to Accounts tab
@@ -195,33 +189,28 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
+              const SizedBox(height: AppSpacing.sm),
+              _actionRow(
+                [
                   Expanded(
                     child: _buildActionCard(
                       context,
                       title: specializedLabel,
                       icon: specializedIcon,
-                      iconColor: theme.colorScheme.tone(
-                        light: const Color(0xFF7C4DFF),
-                        dark: const Color(0xFFB9A5FF),
-                      ),
+                      iconColor: theme.colorScheme.primary,
                       onTap: () {
                         MainScreen.of(context)?.setSelectedIndex(3);
                       },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _buildActionCard(
                       context,
                       title: l10n.addExpenseAction,
                       icon: AppIcons.moneyOff,
-                      iconColor: theme.colorScheme.tone(
-                        light: const Color(0xFFFF5274),
-                        dark: const Color(0xFFFF8FA6),
-                      ),
+                      // Rouge de marque des montants négatifs.
+                      iconColor: theme.colorScheme.expense,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -232,17 +221,13 @@ class HomeScreen extends StatelessWidget {
                       },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _buildActionCard(
                       context,
                       title: l10n.addLendAction,
                       icon: AppIcons.upload,
-                      // Indigo trop sombre sur fond noir : variante eclaircie.
-                      iconColor: theme.colorScheme.tone(
-                        light: const Color(0xFF651FFF),
-                        dark: const Color(0xFFA98BFF),
-                      ),
+                      iconColor: theme.colorScheme.info,
                       onTap: () async {
                         final result = await Navigator.push(
                           context,
@@ -259,20 +244,15 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              
-              const SizedBox(height: 24),
-              const WeeklySummaryBand(),
 
-              const SizedBox(height: 32),
-              
               // Annonces
-              Text(
+              SectionHeader(
                 l10n.announcements,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.xl,
+                  bottom: AppSpacing.sm,
                 ),
               ),
-              const SizedBox(height: 8),
               AnnouncementCarousel(key: _carouselKey),
             ],
           ),
@@ -289,71 +269,60 @@ class HomeScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: iconColor,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: theme.colorScheme.cardShadow,
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
+    final scheme = theme.colorScheme;
+    // Tuile plate : fond de carte, filet `outlineVariant`, aucune ombre. La
+    // couleur ne porte plus que la pastille d'icône.
+    return Material(
+      color: scheme.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 4), // Bottom border effect
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(20),
-              topRight: Radius.circular(20),
-              bottomLeft: Radius.circular(16),
-              bottomRight: Radius.circular(16),
-            ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.md,
+            horizontal: AppSpacing.sm,
           ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 6.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Icon Container
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: iconColor.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        icon,
-                        color: iconColor,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    // Title
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13.44,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                  ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Icon(icon, color: iconColor, size: 20),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: scheme.onSurface,
                 ),
               ),
-            ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Rangée d'actions rapides : les tuiles prennent toutes la hauteur de la
+  /// plus haute (libellé sur deux lignes), pour que la grille reste alignée.
+  Widget _actionRow(List<Widget> children) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
       ),
     );
   }
@@ -460,19 +429,19 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
     super.dispose();
   }
 
-  List<Color> _getFallbackGradient(int index) {
-    switch (index % 3) {
-      // Degrades de repli des visuels d'annonce : palette illustrative
-      // volontairement figee (identique en clair et en sombre). Le texte pose
-      // dessus force donc explicitement `Colors.white`.
-      case 0:
-        return [Colors.deepPurple, Colors.purpleAccent];
-      case 1:
-        return [Colors.orange, Colors.deepOrange];
-      case 2:
-      default:
-        return [Colors.teal, Colors.green];
-    }
+  /// Visuel de repli d'une annonce sans image (ou dont l'image ne charge
+  /// pas) : aplat d'accent du thème, lisible en clair comme en sombre.
+  Widget _fallbackVisual(ColorScheme scheme) {
+    return ColoredBox(
+      color: scheme.primaryContainer,
+      child: Center(
+        child: Icon(
+          AppIcons.announcement,
+          size: 48,
+          color: scheme.onPrimaryContainer,
+        ),
+      ),
+    );
   }
 
   @override
@@ -481,10 +450,17 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
     final theme = Theme.of(context);
 
     if (_isLoading) {
+      // Bloc d'attente à la taille de la carte : la page ne saute pas à
+      // l'arrivée des annonces.
       return const SizedBox(
         height: 220,
-        child: Center(
-          child: CircularProgressIndicator(),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Skeleton(
+            width: double.infinity,
+            height: double.infinity,
+            radius: AppRadius.lg,
+          ),
         ),
       );
     }
@@ -513,13 +489,12 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
             itemCount: slides.length,
             itemBuilder: (context, index) {
               final slide = slides[index];
+              // Carte du thème : rayon `lg`, filet, aucune ombre.
               return Card(
-                clipBehavior: Clip.antiAlias,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.sm,
                 ),
-                elevation: 4,
-                margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -528,42 +503,13 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
                           ? Image.network(
                               '${ApiConfig.storageUrl}/${slide.imagePath}',
                               fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: _getFallbackGradient(index),
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                ),
-                                child: const Center(
-                                  child: Icon(
-                                    AppIcons.announcement,
-                                    size: 48,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
+                              errorBuilder: (context, error, stackTrace) =>
+                                  _fallbackVisual(theme.colorScheme),
                             )
-                          : Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: _getFallbackGradient(index),
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                              ),
-                              child: const Center(
-                                child: Icon(
-                                  AppIcons.announcement,
-                                  size: 48,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
+                          : _fallbackVisual(theme.colorScheme),
                     ),
                     Padding(
-                      padding: const EdgeInsets.all(12.0),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       child: Text(
                         slide.text,
                         maxLines: 2,
@@ -580,18 +526,18 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
             },
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
             slides.length,
             (index) => AnimatedContainer(
               duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: _currentPage == index ? 24 : 8,
-              height: 8,
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              width: _currentPage == index ? AppSpacing.xl : AppSpacing.sm,
+              height: AppSpacing.sm,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 color: _currentPage == index
                     ? theme.colorScheme.primary
                     : theme.colorScheme.primary.withValues(alpha: 0.3),

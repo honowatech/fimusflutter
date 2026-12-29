@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/security_provider.dart';
+import '../../../utils/app_theme.dart';
 import '../../../widgets/app_feedback.dart';
 import '../../../widgets/app_icons.dart';
 
@@ -38,7 +39,7 @@ void showSetPinDialog(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(l10n.enableLockDesc),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 TextFormField(
                   controller: pinController,
                   obscureText: true,
@@ -57,7 +58,7 @@ void showSetPinDialog(BuildContext context) {
                     return null;
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 TextFormField(
                   controller: confirmController,
                   obscureText: true,
@@ -129,7 +130,7 @@ void showDisablePinDialog(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(l10n.disableLockDesc),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 TextFormField(
                   controller: pinController,
                   obscureText: true,
@@ -184,7 +185,9 @@ void showDisablePinDialog(BuildContext context) {
                   ? _buttonSpinner
                   : Text(
                       l10n.disable,
-                      style: const TextStyle(color: Colors.red),
+                      style: TextStyle(
+                        color: Theme.of(ctx).colorScheme.error,
+                      ),
                     ),
             ),
           ],
@@ -236,7 +239,7 @@ void showChangePinDialog(BuildContext context) {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   TextFormField(
                     controller: newPinController,
                     obscureText: true,
@@ -255,7 +258,7 @@ void showChangePinDialog(BuildContext context) {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   TextFormField(
                     controller: confirmController,
                     obscureText: true,

@@ -11,6 +11,7 @@ import 'package:monitrack/providers/contact_provider.dart';
 import 'package:monitrack/providers/auth_provider.dart';
 import 'package:monitrack/screens/expense_screen.dart';
 import 'package:monitrack/screens/add_scheduled_expense_screen.dart';
+import 'package:monitrack/widgets/app_list_row.dart';
 
 /// Providers factices : ce test vérifie uniquement le flux UI (bottom sheet →
 /// formulaire), donc on neutralise tout accès réel à SQLite / réseau pour
@@ -76,7 +77,7 @@ void main() {
     // 4 options, « Dépense programmée » en dernière position.
     final sheetTiles = find.descendant(
       of: find.byType(BottomSheet),
-      matching: find.byType(ListTile),
+      matching: find.byType(AppListRow),
     );
     expect(sheetTiles, findsNWidgets(4));
 

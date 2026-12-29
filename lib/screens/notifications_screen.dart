@@ -9,6 +9,10 @@ import '../widgets/app_feedback.dart';
 import '../widgets/notification_filter_bar.dart';
 import '../widgets/notification_tile.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/section_header.dart';
+import '../widgets/skeleton.dart';
+import '../utils/app_theme.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -200,7 +204,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
           Expanded(
             child: provider.isInitialLoading
-                ? const Center(child: CircularProgressIndicator())
+                // Premier chargement : squelette de liste plutôt qu'une roue.
+                ? const SingleChildScrollView(
+                    physics: NeverScrollableScrollPhysics(),
+                    child: SkeletonList(),
+                  )
                 : RefreshIndicator(
                     onRefresh: provider.fetch,
                     child: notifications.isEmpty
@@ -287,17 +295,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _sectionHeader(BuildContext context, String label) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Semantics(
-        header: true,
-        child: Text(
-          label,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.primary,
-          ),
+    return Semantics(
+      header: true,
+      child: SectionHeader(
+        label,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.sm,
         ),
       ),
     );
@@ -331,7 +337,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
         color: theme.colorScheme.error,
         child: Semantics(
           label: l10n.delete,
@@ -371,26 +377,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     AppLocalizations l10n,
     NotificationProvider provider,
   ) {
+    // `ListView` conservé : le tirer-pour-rafraîchir doit rester possible
+    // sur une liste vide.
     return ListView(
       children: [
-        const SizedBox(height: 100),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Text(
-              provider.fetchFailed
-                  ? l10n.errorFetchNotifications
-                  : l10n.noNotifications,
-              textAlign: TextAlign.center,
-            ),
-          ),
+        const SizedBox(height: AppSpacing.xxl),
+        EmptyState(
+          icon: provider.fetchFailed ? AppIcons.offline : AppIcons.notifications,
+          title: provider.fetchFailed
+              ? l10n.errorFetchNotifications
+              : l10n.noNotifications,
+          actionLabel: provider.fetchFailed ? l10n.retry : null,
+          onAction: provider.fetchFailed ? provider.fetch : null,
         ),
-        if (provider.fetchFailed)
-          TextButton(
-            onPressed: provider.fetch,
-            style: _minTapTarget,
-            child: Text(l10n.retry),
-          ),
       ],
     );
   }
@@ -398,34 +397,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   /// État vide propre au filtre : la liste n'est pas vide, c'est la catégorie
   /// sélectionnée qui ne contient rien parmi les éléments chargés.
   Widget _emptyForFilter(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     return ListView(
       children: [
-        const SizedBox(height: 80),
-        Icon(
-          AppIcons.filterOff,
-          size: 40,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
-            l10n.notificationsEmptyForFilter,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Center(
-          child: TextButton(
-            onPressed: () => setState(() => _filter = NotificationFilter.all),
-            style: _minTapTarget,
-            child: Text(l10n.notificationsShowAllFilters),
-          ),
+        const SizedBox(height: AppSpacing.xxl),
+        EmptyState(
+          icon: AppIcons.filterOff,
+          title: l10n.notificationsEmptyForFilter,
+          actionLabel: l10n.notificationsShowAllFilters,
+          onAction: () => setState(() => _filter = NotificationFilter.all),
         ),
       ],
     );
@@ -450,7 +430,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.sm,
+            ),
             child: Row(
               children: [
                 Icon(
@@ -458,7 +441,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   size: 16,
                   color: theme.colorScheme.onSecondaryContainer,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     label,
@@ -488,7 +471,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget _loadMoreFooter(BuildContext context, NotificationProvider provider) {
     if (provider.isLoadingMore) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
         child: Center(
           child: SizedBox(
             width: 24,
@@ -499,7 +482,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       );
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Center(
         child: TextButton(
           onPressed: provider.loadMore,

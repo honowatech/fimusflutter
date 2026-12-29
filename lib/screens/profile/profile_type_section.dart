@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/profile_provider.dart';
 import '../../utils/account_type_ui.dart';
+import '../../widgets/app_list_row.dart';
 import '../../widgets/settings_section_card.dart';
 import 'dialogs/profile_type_dialogs.dart';
 import '../../widgets/app_icons.dart';
@@ -15,7 +16,7 @@ class ProfileTypeSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+    final scheme = Theme.of(context).colorScheme;
 
     return Consumer<ProfileProvider>(
       builder: (context, profileProv, _) {
@@ -25,72 +26,26 @@ class ProfileTypeSection extends StatelessWidget {
 
         return SettingsSectionCard(
           title: l10n.profileTypeSection,
-          icon: AppIcons.badge,
-          theme: theme,
           children: [
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Icon(
-                  accountType.icon,
-                  color: theme.colorScheme.onPrimaryContainer,
-                ),
-              ),
-              title: Text(
-                l10n.currentProfileType,
-                style: const TextStyle(fontSize: 13, color: Colors.grey),
-              ),
-              subtitle: Text(
-                accountType.localizedLabel(l10n),
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
+            // La valeur porte le titre, son libellé passe en sous-titre.
+            AppListRow(
+              icon: accountType.icon,
+              title: accountType.localizedLabel(l10n),
+              subtitle: l10n.currentProfileType,
             ),
-            const Divider(height: 1, indent: 16),
+            const Divider(height: 1),
             if (isLocked) ...[
-              ListTile(
-                leading: Icon(
-                  AppIcons.lock,
-                  color: Colors.grey.shade500,
-                ),
-                title: Text(
-                  l10n.profileTypePermanent,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-                subtitle: Text(
-                  l10n.profileTypeAlreadyChanged,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade500,
-                  ),
-                ),
+              SettingsRow(
+                icon: AppIcons.lock,
+                iconColor: scheme.onSurfaceVariant,
+                title: l10n.profileTypePermanent,
+                description: l10n.profileTypeAlreadyChanged,
               ),
             ] else ...[
-              ListTile(
-                leading: Icon(
-                  AppIcons.swap,
-                  color: theme.colorScheme.primary,
-                ),
-                title: Text(
-                  l10n.changeProfileAction,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                subtitle: Text(
-                  l10n.profileTypeOneTimeHint,
-                  style: const TextStyle(fontSize: 12),
-                ),
-                trailing: Icon(
-                  AppIcons.chevron,
-                  color: theme.colorScheme.primary,
-                ),
+              AppListRow(
+                icon: AppIcons.swap,
+                title: l10n.changeProfileAction,
+                subtitle: l10n.profileTypeOneTimeHint,
                 onTap: () => showProfileSelectionDialog(
                   context,
                   accountType.key,

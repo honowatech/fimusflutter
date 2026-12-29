@@ -27,7 +27,10 @@ class DevModeBanner extends StatelessWidget {
         return Container(
           width: double.infinity,
           color: bannerBackground,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -36,16 +39,14 @@ class DevModeBanner extends StatelessWidget {
                 color: Colors.white,
                 size: 16,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               Flexible(
                 child: Text(
                   'PRÉPROD : ${appConfig.environment.host} (${appConfig.activeDatabaseName})',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.3,
-                  ),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),

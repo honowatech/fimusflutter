@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/profile_provider.dart';
+import '../../../utils/app_theme.dart';
 
 /// Dialogue d'édition de l'identité affichée dans l'en-tête du profil
 /// (prénom / nom). Extrait tel quel de `profile_screen.dart`.
@@ -26,6 +27,7 @@ void showEditNameDialog(BuildContext context) {
             decoration: InputDecoration(labelText: l10n.firstName),
             onChanged: (val) => firstName = val,
           ),
+          const SizedBox(height: AppSpacing.md),
           TextFormField(
             initialValue: lastName,
             decoration: InputDecoration(labelText: l10n.lastName),
@@ -38,7 +40,7 @@ void showEditNameDialog(BuildContext context) {
           onPressed: () => Navigator.pop(ctx),
           child: Text(l10n.cancel),
         ),
-        TextButton(
+        FilledButton(
           onPressed: () {
             profileProvider.updateProfile(
               profileProvider.profile.copyWith(

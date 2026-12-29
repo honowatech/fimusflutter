@@ -5,8 +5,11 @@ import '../models/ussd_history.dart';
 import '../providers/history_provider.dart';
 import '../services/ussd_service.dart';
 import '../widgets/app_feedback.dart';
-import 'package:uuid/uuid.dart';
+import 'package:uuid/uuid.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/app_list_row.dart';
+import '../widgets/empty_state.dart';
+import '../utils/app_theme.dart';
 
 enum HistorySortType {
   date,
@@ -74,7 +77,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ? Theme.of(context).colorScheme.primary
                           : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Text(l10n.sortByDate),
                   ],
                 ),
@@ -89,7 +92,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ? Theme.of(context).colorScheme.primary
                           : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Text(l10n.sortByOperator),
                   ],
                 ),
@@ -123,12 +126,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
           if (history.isNotEmpty)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
               child: Row(
                 children: operators.map((op) {
                   final isSelected = _selectedOperator == op;
                   return Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
                     child: ChoiceChip(
                       label: Text(op == 'Tous' ? l10n.allLabel : op),
                       selected: isSelected,
@@ -146,12 +152,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
           Expanded(
             child: filteredHistory.isEmpty
-                ? Center(
-                    child: Text(
-                      _selectedOperator == 'Tous' 
-                        ? l10n.noHistory 
-                        : l10n.noHistoryForOperator(_selectedOperator)
-                    ),
+                ? EmptyState(
+                    icon: AppIcons.history,
+                    title: _selectedOperator == 'Tous'
+                        ? l10n.noHistory
+                        : l10n.noHistoryForOperator(_selectedOperator),
                   )
                 : ListView.builder(
                     itemCount: filteredHistory.length,
@@ -163,7 +168,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         background: Container(
                           color: Theme.of(context).colorScheme.error,
                           alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xl,
+                          ),
                           child: Icon(
                             AppIcons.delete,
                             color: Theme.of(context).colorScheme.onError,
@@ -182,11 +189,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         onDismissed: (_) {
                           historyProvider.removeHistoryEntry(entry.id);
                         },
-                        child: ListTile(
-                          leading: const Icon(AppIcons.history),
-                          title: Text(entry.operationName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                          subtitle: Text('${entry.providerName}\n${l10n.historyDate(_formatDate(entry.date))}\n${l10n.historyCode(entry.ussdCode)}'),
-                          isThreeLine: true,
+                        // Opérateur en sous-titre ; date et code USSD en pied
+                        // de ligne, pour garder les trois informations.
+                        child: AppListRow(
+                          icon: AppIcons.history,
+                          title: entry.operationName,
+                          subtitle: entry.providerName,
+                          footer: Text(
+                            '${l10n.historyDate(_formatDate(entry.date))}\n${l10n.historyCode(entry.ussdCode)}',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                          // L'appui relance le code : pas une navigation.
+                          showChevron: false,
                           onLongPress: () async {
                             if (!await showAppConfirm(
                               context,

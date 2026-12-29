@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:monitrack/l10n/app_localizations.dart';
 import '../../widgets/settings_section_card.dart';
 import '../../widgets/theme_mode_selector.dart';
 import 'profile_appearance_section.dart';
@@ -14,10 +15,10 @@ class ProfilePreferencesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return SettingsSectionCard(
-      theme: theme,
+      title: l10n.preferences,
       children: const [
         ProfileLanguageBlock(),
         Divider(height: 1),

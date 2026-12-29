@@ -14,8 +14,11 @@ import '../expense_detail_screen.dart';
 import 'expense_action_sheets.dart';
 import 'expense_category_filter.dart';
 import 'expense_date_filters.dart';
-import 'expense_filter_bar.dart';
+import 'expense_filter_bar.dart';
+import '../../widgets/amount_text.dart';
 import '../../widgets/app_icons.dart';
+import '../../widgets/app_list_row.dart';
+import '../../widgets/empty_state.dart';
 
 /// Onglet « Historique » : liste filtrable des opérations et des dépenses
 /// programmées.
@@ -78,7 +81,10 @@ class ExpenseHistoryTab extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.sm,
+          ),
           child: ExpenseFilterBar(
             periodFilter: periodFilter,
             customDateRange: customDateRange,
@@ -106,12 +112,13 @@ class ExpenseHistoryTab extends StatelessWidget {
                     children: [
                       SizedBox(
                         height: MediaQuery.of(context).size.height * 0.5,
-                        child: Center(
-                          child: Text(
-                            showScheduled
-                                ? l10n.scheduledExpensesEmpty
-                                : l10n.noOperationPeriod,
-                          ),
+                        child: EmptyState(
+                          icon: showScheduled
+                              ? AppIcons.schedule
+                              : AppIcons.receipt,
+                          title: showScheduled
+                              ? l10n.scheduledExpensesEmpty
+                              : l10n.noOperationPeriod,
                         ),
                       ),
                     ],
@@ -128,6 +135,7 @@ class ExpenseHistoryTab extends StatelessWidget {
                         );
                       }
                       final isIncome = transaction.type == 'income';
+                      final scheme = Theme.of(context).colorScheme;
 
                       final authProvider = Provider.of<AuthProvider>(context, listen: false);
                       final currentUserId = authProvider.user?['id']?.toString() ?? authProvider.user?['uuid']?.toString();
@@ -136,46 +144,27 @@ class ExpenseHistoryTab extends StatelessWidget {
                         subtitleText = '${l10n.translateCategory(transaction.category)} • ${l10n.createdBy(transaction.creatorName!)} • ${transaction.date.toLocal().formatDayMonthYear()}';
                       }
 
-                      return ListTile(
-                        leading: CircleAvatar(
-                          // Même dérivation que dans expense_action_sheets :
-                          // pas de jeton conteneur pour income/expense, on tire
-                          // le fond de la teinte elle-même.
-                          backgroundColor: (isIncome
-                                  ? Theme.of(context).colorScheme.income
-                                  : Theme.of(context).colorScheme.expense)
-                              .withValues(alpha: 0.15),
-                          foregroundColor: isIncome
-                              ? Theme.of(context).colorScheme.income
-                              : Theme.of(context).colorScheme.expense,
-                          child: Icon(isIncome ? AppIcons.arrowDown : AppIcons.arrowUp),
-                        ),
-                        title: Text(transaction.title, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text(subtitleText),
-                        trailing: Text(
-                          // Opération isolée : affichée dans la devise où elle
-                          // a été saisie. La convertir reviendrait à réécrire
-                          // le montant saisi ; seuls les agrégats le sont.
-                          '${isIncome ? '+' : '-'}${MoneyFormatter.format(
-                            transaction.amount,
-                            rowCurrency: transaction.currency,
-                            profileCurrency: currency,
-                            decimalPlaces: null,
-                          )}',
-                          style: TextStyle(
-                            color: isIncome
-                                ? Theme.of(context).colorScheme.income
-                                : Theme.of(context).colorScheme.expense,
-                            fontWeight: FontWeight.bold,
-                            // Devise étrangère : l'italique signale que le
-                            // montant n'est pas dans la devise du profil (le
-                            // code ISO affiché le dit, l'italique le montre).
-                            fontStyle: MoneyFormatter.isForeign(
-                                    transaction.currency, currency)
-                                ? FontStyle.italic
-                                : null,
-                            fontSize: 16,
-                          ),
+                      return AppListRow(
+                        icon: isIncome ? AppIcons.arrowDown : AppIcons.arrowUp,
+                        iconColor: isIncome ? scheme.income : scheme.expense,
+                        title: transaction.title,
+                        subtitle: subtitleText,
+                        // Opération isolée : affichée dans la devise où elle
+                        // a été saisie (code ISO de la ligne). La convertir
+                        // reviendrait à réécrire le montant saisi ; seuls les
+                        // agrégats le sont.
+                        trailing: AmountText(
+                          isIncome ? transaction.amount : -transaction.amount,
+                          currency: MoneyFormatter.label(
+                              transaction.currency, currency),
+                          tone: isIncome
+                              ? AmountTone.income
+                              : AmountTone.expense,
+                          signed: true,
+                          // Devise étrangère : l'italique signale que le
+                          // montant n'est pas dans la devise du profil.
+                          italic: MoneyFormatter.isForeign(
+                              transaction.currency, currency),
                         ),
                         onTap: () {
                           Navigator.push(
@@ -210,30 +199,18 @@ class _ScheduledExpenseTile extends StatelessWidget {
     final dateLabel = '${reminderAt.day.toString().padLeft(2, '0')}/${reminderAt.month.toString().padLeft(2, '0')}/${reminderAt.year}';
     final subtitle = '${l10n.translateCategory(expense.category)} • ${l10n.scheduledOn(dateLabel)}';
 
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: Theme.of(context).colorScheme.warningContainer,
-        foregroundColor: Theme.of(context).colorScheme.onWarningContainer,
-        child: const Icon(AppIcons.schedule),
-      ),
-      title: Text(expense.title, style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text(subtitle),
-      trailing: Text(
-        // Échéance isolée : devise de la ligne.
-        '-${MoneyFormatter.format(
-          expense.amount,
-          rowCurrency: expense.currency,
-          profileCurrency: currency,
-          decimalPlaces: null,
-        )}',
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.warning,
-          fontWeight: FontWeight.bold,
-          fontStyle: MoneyFormatter.isForeign(expense.currency, currency)
-              ? FontStyle.italic
-              : null,
-          fontSize: 16,
-        ),
+    return AppListRow(
+      icon: AppIcons.schedule,
+      iconColor: Theme.of(context).colorScheme.warning,
+      title: expense.title,
+      subtitle: subtitle,
+      // Échéance isolée : devise de la ligne. Montant neutre (pas encore
+      // dépensé) ; la pastille ambre porte le statut « programmée ».
+      trailing: AmountText(
+        -expense.amount,
+        currency: MoneyFormatter.label(expense.currency, currency),
+        color: Theme.of(context).colorScheme.warning,
+        italic: MoneyFormatter.isForeign(expense.currency, currency),
       ),
       onTap: () {
         Navigator.push(

@@ -4,7 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../models/notification_preferences.dart';
 import '../providers/notification_preferences_provider.dart';
 import 'app_feedback.dart';
-import 'settings_section_card.dart';
+import 'settings_section_card.dart';
 import 'app_icons.dart';
 
 /// Interrupteurs par catégorie de notification.
@@ -44,15 +44,13 @@ class NotificationPreferencesCard extends StatelessWidget {
           required bool value,
           required NotificationPreferences Function(bool) update,
         }) {
-          return SwitchListTile(
-            secondary: Icon(
-              icon,
-              color: value
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurfaceVariant,
-            ),
-            title: Text(title),
-            subtitle: Text(subtitle),
+          return SettingsRow.toggle(
+            icon: icon,
+            iconColor: value
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurfaceVariant,
+            title: title,
+            description: subtitle,
             value: value,
             onChanged: busy
                 ? null
@@ -62,8 +60,6 @@ class NotificationPreferencesCard extends StatelessWidget {
 
         return SettingsSectionCard(
           title: l10n.notificationCategoriesSection,
-          icon: AppIcons.notifications,
-          theme: theme,
           children: [
             buildSwitch(
               icon: AppIcons.debts,
@@ -72,7 +68,7 @@ class NotificationPreferencesCard extends StatelessWidget {
               value: prefs.notifyDebts,
               update: (v) => prefs.copyWith(notifyDebts: v),
             ),
-            const Divider(height: 1, indent: 16),
+            const Divider(height: 1),
             buildSwitch(
               icon: AppIcons.contact,
               title: l10n.notifyContactsPref,
@@ -80,7 +76,7 @@ class NotificationPreferencesCard extends StatelessWidget {
               value: prefs.notifyContacts,
               update: (v) => prefs.copyWith(notifyContacts: v),
             ),
-            const Divider(height: 1, indent: 16),
+            const Divider(height: 1),
             buildSwitch(
               icon: AppIcons.expenses,
               title: l10n.notifyJointAccountsPref,
@@ -88,7 +84,7 @@ class NotificationPreferencesCard extends StatelessWidget {
               value: prefs.notifyJointAccounts,
               update: (v) => prefs.copyWith(notifyJointAccounts: v),
             ),
-            const Divider(height: 1, indent: 16),
+            const Divider(height: 1),
             buildSwitch(
               icon: AppIcons.recurring,
               title: l10n.notifyScheduledExpensesPref,
@@ -96,7 +92,7 @@ class NotificationPreferencesCard extends StatelessWidget {
               value: prefs.notifyScheduledExpenses,
               update: (v) => prefs.copyWith(notifyScheduledExpenses: v),
             ),
-            const Divider(height: 1, indent: 16),
+            const Divider(height: 1),
             buildSwitch(
               icon: AppIcons.announcement,
               title: l10n.notifyAnnouncementsPref,
@@ -104,7 +100,7 @@ class NotificationPreferencesCard extends StatelessWidget {
               value: prefs.notifyAnnouncements,
               update: (v) => prefs.copyWith(notifyAnnouncements: v),
             ),
-            const Divider(height: 1, indent: 16),
+            const Divider(height: 1),
             // Bilan hebdomadaire (dixième clé du contrat serveur).
             buildSwitch(
               icon: AppIcons.insights,

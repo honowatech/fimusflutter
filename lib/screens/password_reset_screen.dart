@@ -333,35 +333,23 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
+      // Barre du thème (plate, sur le fond de page), sans style local.
       appBar: AppBar(
         title: Text(l10n.passwordResetTitle),
-        centerTitle: true,
-        // Transparent volontaire : laisse voir le dégradé du Container, comme
-        // sur les écrans de connexion et d'inscription.
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
-      body: Container(
-        // Sans cela, le dégradé s'arrête à la hauteur du contenu.
-        constraints: const BoxConstraints.expand(),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              theme.colorScheme.primary.withValues(alpha: 0.05),
-              theme.colorScheme.surface,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
+      // Gabarit des écrans d'entrée : fond de page neutre et contenu centré,
+      // limité à `_maxContentWidth` (utile sur le web).
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Center(
+            child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _StepIndicator(step: _step),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.xxl),
                 if (_noticeMessage != null) ...[
                   _Banner(
                     icon: AppIcons.emailRead,
@@ -370,7 +358,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                     foreground: theme.colorScheme.onInfoContainer,
                     border: theme.colorScheme.infoOutline,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
                 ],
                 if (_errorMessage != null) ...[
                   _Banner(
@@ -380,7 +368,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                     foreground: theme.colorScheme.onErrorContainer,
                     border: theme.colorScheme.error.withValues(alpha: 0.4),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
                 ],
                 switch (_step) {
                   _ResetStep.email => _buildEmailStep(theme, l10n),
@@ -388,6 +376,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                   _ResetStep.password => _buildPasswordStep(theme, l10n),
                 },
               ],
+            ),
             ),
           ),
         ),
@@ -408,7 +397,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
@@ -426,7 +415,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             },
             onFieldSubmitted: (_) => _requestCode(),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
           _PrimaryButton(
             label: waiting != null
                 ? l10n.passwordResetResendIn(_formatDuration(waiting))
@@ -459,7 +448,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
           // Pas de wrapper `Semantics` autour du champ : `labelText` est déjà
           // annoncé par les lecteurs d'écran, et la consigne au-dessus donne le
           // nombre de chiffres attendu.
@@ -477,9 +466,10 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             textAlign: TextAlign.center,
             autofocus: true,
             enabled: !_isSubmitting,
+            // Chiffres à chasse fixe : le code ne « danse » pas à la saisie.
             style: theme.textTheme.headlineSmall?.copyWith(
               letterSpacing: 8,
-              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
             decoration: InputDecoration(
               labelText: l10n.passwordResetCodeLabel,
@@ -495,7 +485,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             },
             onFieldSubmitted: (_) => _verifyCode(),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Icon(
@@ -507,7 +497,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                     ? theme.colorScheme.onSurfaceVariant
                     : theme.colorScheme.warning,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   codeLeft != null
@@ -524,7 +514,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
           _PrimaryButton(
             label: throttleLeft != null
                 ? l10n.passwordResetResendIn(_formatDuration(throttleLeft))
@@ -534,7 +524,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                 ? null
                 : _verifyCode,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           _SecondaryButton(
             icon: AppIcons.refresh,
             label: resendLeft != null
@@ -574,7 +564,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
           TextFormField(
             controller: _passwordController,
             obscureText: _obscurePassword,
@@ -594,7 +584,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             ),
             validator: (v) => _validateNewPassword(v, l10n),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           TextFormField(
             controller: _confirmController,
             obscureText: _obscurePassword,
@@ -614,7 +604,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             },
             onFieldSubmitted: (_) => _submitPassword(),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           _Banner(
             icon: AppIcons.logout,
             message: l10n.passwordResetSessionsWarning,
@@ -623,7 +613,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             border: theme.colorScheme.warningOutline,
           ),
           if (tokenLeft != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             Text(
               l10n.passwordResetCodeValidFor(_formatDuration(tokenLeft)),
               style: theme.textTheme.bodySmall?.copyWith(
@@ -631,7 +621,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               ),
             ),
           ],
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
           _PrimaryButton(
             label: l10n.passwordResetSubmit,
             isLoading: _isSubmitting,
@@ -703,7 +693,7 @@ class _StepIndicator extends StatelessWidget {
                         ),
                       ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 labels[i],
                 style: theme.textTheme.labelSmall?.copyWith(
@@ -745,17 +735,17 @@ class _Banner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 20, color: foreground),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               message,
@@ -768,8 +758,12 @@ class _Banner extends StatelessWidget {
   }
 }
 
-/// Bouton d'action principal : hauteur fixée à 52 dp (au-delà des 48 dp
-/// recommandés) et indicateur de chargement à la place du libellé.
+/// Largeur maximale du contenu des écrans d'entrée (bienvenue, connexion,
+/// inscription…) : au-delà, la colonne reste centrée.
+const double _maxContentWidth = 440;
+
+/// Bouton d'action principal : celui du thème (48 dp de haut, sans style
+/// local), avec un indicateur de chargement à la place du libellé.
 class _PrimaryButton extends StatelessWidget {
   final String label;
   final bool isLoading;
@@ -783,29 +777,17 @@ class _PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return ElevatedButton(
       onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: theme.colorScheme.onPrimary,
-      ),
       child: isLoading
-          ? SizedBox(
-              height: 24,
-              width: 24,
-              child: CircularProgressIndicator(
-                // Posé sur le bouton rempli en `primary`.
-                color: theme.colorScheme.onPrimary,
-                strokeWidth: 2,
-              ),
+          ? const SizedBox(
+              height: 20,
+              width: 20,
+              // Bouton désactivé pendant l'envoi : la roue garde la couleur
+              // du thème, lisible sur son fond.
+              child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Text(
-              label,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
+          : Text(label),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
+import '../../utils/app_theme.dart';
 import 'dialogs/profile_identity_dialog.dart';
 import '../../widgets/app_icons.dart';
 
@@ -41,10 +42,8 @@ class ProfileSliverAppBar extends StatelessWidget {
         centerTitle: true,
         title: Text(
           fullName,
-          style: TextStyle(
+          style: theme.textTheme.titleMedium?.copyWith(
             color: theme.colorScheme.onSurface,
-            fontWeight: FontWeight.w600,
-            fontSize: 18,
           ),
         ),
         background: Container(
@@ -52,7 +51,7 @@ class ProfileSliverAppBar extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.xl),
               Consumer<AuthProvider>(
                 builder: (context, authProvider, _) {
                   final photoUrl = authProvider.user?['photoUrl'];

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../utils/app_theme.dart';
 import '../../widgets/environment_switch_card.dart';
 
 /// Carte « Environnement » du profil : bascule production / préproduction
@@ -19,7 +20,7 @@ class ProfileDevEnvironmentSection extends StatelessWidget {
 
     return const Column(
       children: [
-        SizedBox(height: 16),
+        SizedBox(height: AppSpacing.lg),
         EnvironmentSwitchCard(),
       ],
     );

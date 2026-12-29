@@ -9,6 +9,7 @@ import '../services/notification_permission_service.dart';
 import '../services/notification_service.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/searchable_country_dropdown.dart';
+import '../widgets/skeleton.dart';
 import '../utils/app_theme.dart';
 import '../widgets/app_icons.dart';
 
@@ -140,23 +141,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final localeProvider = Provider.of<LocaleProvider>(context);
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              theme.colorScheme.primary.withValues(alpha: 0.06),
-              theme.colorScheme.surface,
-            ],
-          ),
-        ),
-        child: SafeArea(
+      // Gabarit des écrans d'entrée : fond de page neutre du thème et contenu
+      // centré, limité à `_maxContentWidth` (utile sur le web).
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxContentWidth),
           child: Column(
             children: [
               // Header avec Logo et Bouton Retour
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -178,7 +176,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
               // Barre d'indicateur de progression (4 ÉTAPES)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                  vertical: AppSpacing.sm,
+                ),
                 child: Column(
                   children: [
                     Row(
@@ -188,26 +189,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         return Expanded(
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
-                            height: 6,
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            height: 4,
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs / 2,
+                            ),
                             decoration: BoxDecoration(
                               color: isCurrent
                                   ? theme.colorScheme.primary
                                   : isCompleted
                                       ? theme.colorScheme.primary.withValues(alpha: 0.4)
                                       : theme.colorScheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                           ),
                         );
                       }),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       l10n.onboardingStepProgress(_currentStep + 1, 4),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -237,8 +239,44 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ],
           ),
+          ),
         ),
       ),
+    );
+  }
+
+  /// Titre et texte d'aide d'une étape : mêmes styles et mêmes espacements
+  /// que sur les écrans de connexion et d'inscription.
+  List<Widget> _stepHeader(ThemeData theme, String title, String subtitle) {
+    return [
+      const SizedBox(height: AppSpacing.lg),
+      Text(
+        title,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.headlineSmall,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      Text(
+        subtitle,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      const SizedBox(height: AppSpacing.xxl),
+    ];
+  }
+
+  /// Libellé « Continuer » suivi de sa flèche, pour le bouton principal.
+  Widget _continueLabel(AppLocalizations l10n) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(l10n.onboardingContinue),
+        const SizedBox(width: AppSpacing.sm),
+        const Icon(AppIcons.forward, size: 18),
+      ],
     );
   }
 
@@ -252,28 +290,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     LocaleProvider localeProvider,
   ) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 16),
-          Text(
-            l10n.onboardingWelcome,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.onboardingStep1,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 40),
+          ..._stepHeader(theme, l10n.onboardingWelcome, l10n.onboardingStep1),
           Row(
             children: [
               Expanded(
@@ -285,7 +306,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onTap: () => localeProvider.setLocale(const Locale('fr')),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: _OptionCard(
                   title: l10n.english,
@@ -297,27 +318,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 60),
+          const SizedBox(height: AppSpacing.xl),
           ElevatedButton(
             onPressed: _nextPage,
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              elevation: 2,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  l10n.onboardingContinue.toUpperCase(),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1),
-                ),
-                const SizedBox(width: 8),
-                const Icon(AppIcons.forward),
-              ],
-            ),
+            child: _continueLabel(l10n),
           ),
         ],
       ),
@@ -333,63 +337,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     AppLocalizations l10n,
   ) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 16),
-          Text(
+          ..._stepHeader(
+            theme,
             l10n.onboardingStep2,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
             l10n.onboardingCountryHint,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
           ),
-          const SizedBox(height: 40),
           _isLoadingCountries
-              ? const Center(child: CircularProgressIndicator())
+              // Bloc à la taille du champ : la page ne saute pas à l'arrivée
+              // de la liste des pays.
+              ? const Skeleton(height: 56, radius: AppRadius.md)
               : SearchableCountryDropdown<int>(
                   countries: _countries,
                   initialValue: _selectedCountryId,
                   labelBuilder: (country) => country['name'] as String? ?? '',
                   valueBuilder: (country) => country['id'] as int,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(AppIcons.flag),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(AppIcons.flag),
                   ),
                   hint: l10n.country,
                   onChanged: (v) => setState(() => _selectedCountryId = v),
                 ),
-          const SizedBox(height: 60),
+          const SizedBox(height: AppSpacing.xl),
           ElevatedButton(
             onPressed: _selectedCountryId == null ? null : _nextPage,
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              elevation: 2,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  l10n.onboardingContinue.toUpperCase(),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1),
-                ),
-                const SizedBox(width: 8),
-                const Icon(AppIcons.forward),
-              ],
-            ),
+            child: _continueLabel(l10n),
           ),
         ],
       ),
@@ -406,66 +381,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     AppLocalizations l10n,
   ) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Visual Hero avec Cloche animée
+          // Pastille de la cloche : aplat `primaryContainer`, sans dégradé ni
+          // ombre.
           Center(
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: 110,
-                  height: 110,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                  ),
-                ),
-                Container(
-                  width: 85,
-                  height: 85,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        theme.colorScheme.primary,
-                        theme.colorScheme.primary.withValues(alpha: 0.8),
-                      ],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.35),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    AppIcons.notificationsActive,
-                    // Pose sur le degrade `primary`.
-                    color: theme.colorScheme.onPrimary,
-                    size: 44,
-                  ),
-                ),
-              ],
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.colorScheme.primaryContainer,
+              ),
+              child: Icon(
+                AppIcons.notificationsActive,
+                color: theme.colorScheme.primary,
+                size: 32,
+              ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
 
           // Titre principal clair & lisible
           Text(
             l10n.onboardingNotifHeader,
             textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.onSurface,
-            ),
+            style: theme.textTheme.headlineSmall,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
 
           // Sous-titre expliquant la valeur ajoutée
           Text(
@@ -473,166 +418,65 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
-              height: 1.4,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
 
           // Avantages clés (Checklist de bénéfices UX)
           _BenefitTile(
             icon: AppIcons.alarmOn,
-            iconColor: theme.colorScheme.tone(
-              light: Colors.orange.shade700,
-              dark: theme.colorScheme.warning,
-            ),
+            iconColor: theme.colorScheme.warning,
             title: l10n.onboardingNotifBenefit1Title,
             description: l10n.onboardingNotifBenefit1Desc,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           _BenefitTile(
             icon: AppIcons.teamSelected,
-            iconColor: theme.colorScheme.tone(
-              light: Colors.blue.shade700,
-              dark: theme.colorScheme.info,
-            ),
+            iconColor: theme.colorScheme.info,
             title: l10n.onboardingNotifBenefit2Title,
             description: l10n.onboardingNotifBenefit2Desc,
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.xl),
 
           // Action principale (Autoriser) — le succès n'est affiché que si
           // le système a réellement accordé la permission.
           _notificationHandled && _notificationGranted
-              ? Container(
-                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                  // Cartouche de succes : verts d'origine en clair, jeton
-                  // `success` en sombre.
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme
-                        .tone(
-                          light: Colors.green,
-                          dark: theme.colorScheme.success,
-                        )
-                        .withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: theme.colorScheme.tone(
-                        light: Colors.green.shade400,
-                        dark: theme.colorScheme.success,
-                      ),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        AppIcons.successFilled,
-                        color: theme.colorScheme.tone(
-                          light: Colors.green,
-                          dark: theme.colorScheme.success,
-                        ),
-                        size: 24,
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        l10n.onboardingNotificationsEnabled,
-                        style: TextStyle(
-                          color: theme.colorScheme.tone(
-                            light: Colors.green,
-                            dark: theme.colorScheme.success,
-                          ),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
+              ? _StatusBanner(
+                  icon: AppIcons.successFilled,
+                  message: l10n.onboardingNotificationsEnabled,
+                  background:
+                      theme.colorScheme.success.withValues(alpha: 0.12),
+                  foreground: theme.colorScheme.success,
+                  border: theme.colorScheme.success.withValues(alpha: 0.4),
                 )
               : _notificationHandled && !_notificationGranted
-              ? Container(
-                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                  // Cartouche d'avertissement : oranges d'origine en clair,
-                  // famille `warning*` en sombre.
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme
-                        .tone(
-                          light: Colors.orange,
-                          dark: theme.colorScheme.warning,
-                        )
-                        .withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: theme.colorScheme.tone(
-                        light: Colors.orange.shade400,
-                        dark: theme.colorScheme.warning,
-                      ),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        AppIcons.notificationsOff,
-                        // clair = Colors.orange.shade800
-                        color: theme.colorScheme.warning,
-                        size: 24,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.onboardingNotificationsDenied,
-                          style: TextStyle(
-                            color: theme.colorScheme.tone(
-                              light: Colors.orange.shade900,
-                              dark: theme.colorScheme.warning,
-                            ),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+              ? _StatusBanner(
+                  icon: AppIcons.notificationsOff,
+                  message: l10n.onboardingNotificationsDenied,
+                  background: theme.colorScheme.warningContainer,
+                  foreground: theme.colorScheme.onWarningContainer,
+                  border: theme.colorScheme.warningOutline,
                 )
               : ElevatedButton.icon(
                   onPressed: _isRequestingNotification ? null : _requestNotificationPermission,
                   icon: _isRequestingNotification
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            // Pose sur le bouton rempli en `primary`.
-                            color: theme.colorScheme.onPrimary,
-                            strokeWidth: 2.5,
-                          ),
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          // Bouton désactivé pendant la demande : la roue
+                          // garde la couleur du thème, lisible sur son fond.
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(AppIcons.notificationsActive, size: 22),
-                  label: Text(
-                    l10n.onboardingEnableNotifications,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: theme.colorScheme.onPrimary,
-                    elevation: 3,
-                  ),
+                      : const Icon(AppIcons.notificationsActive, size: 20),
+                  label: Text(l10n.onboardingEnableNotifications),
                 ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
 
           // Option secondaire (Plus tard / Continuer)
           TextButton(
             onPressed: _nextPage,
             child: Text(
               _notificationHandled ? l10n.onboardingContinue : l10n.onboardingSkip,
-              style: TextStyle(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-                fontSize: 15,
-              ),
             ),
           ),
         ],
@@ -649,28 +493,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     AppLocalizations l10n,
   ) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 16),
-          Text(
+          ..._stepHeader(
+            theme,
             l10n.onboardingStep3,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
             l10n.onboardingProfileTypeHint,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
           ),
-          const SizedBox(height: 24),
           Row(
             children: [
               Expanded(
@@ -682,7 +513,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onTap: () => setState(() => _selectedProfileType = 'particulier'),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: _OptionCard(
                   title: l10n.profileTypeSmallBusiness,
@@ -694,7 +525,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
@@ -706,7 +537,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onTap: () => setState(() => _selectedProfileType = 'entreprise'),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: _OptionCard(
                   title: l10n.profileTypeKiosk,
@@ -718,30 +549,66 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 36),
+          const SizedBox(height: AppSpacing.xl),
           ElevatedButton(
             onPressed: (_selectedCountryId == null || _isSaving) ? null : _finishOnboarding,
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              elevation: 3,
-            ),
             child: _isSaving
-                ? SizedBox(
-                    height: 24,
-                    width: 24,
-                    child: CircularProgressIndicator(
-                      // Pose sur le bouton rempli en `primary`.
-                      color: theme.colorScheme.onPrimary,
-                      strokeWidth: 2,
-                    ),
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    // Bouton désactivé pendant l'enregistrement : la roue
+                    // garde la couleur du thème, lisible sur son fond.
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(
-                    l10n.onboardingFinish.toUpperCase(),
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1),
-                  ),
+                : Text(l10n.onboardingFinish),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Largeur maximale du contenu des écrans d'entrée (bienvenue, connexion,
+/// inscription…) : au-delà, la colonne reste centrée.
+const double _maxContentWidth = 440;
+
+// --------------------------------------------------------------------------
+// Cartouche d'état (notifications activées ou refusées)
+// --------------------------------------------------------------------------
+class _StatusBanner extends StatelessWidget {
+  final IconData icon;
+  final String message;
+  final Color background;
+  final Color foreground;
+  final Color border;
+
+  const _StatusBanner({
+    required this.icon,
+    required this.message,
+    required this.background,
+    required this.foreground,
+    required this.border,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: foreground),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              message,
+              style: theme.textTheme.titleSmall?.copyWith(color: foreground),
+            ),
           ),
         ],
       ),
@@ -768,42 +635,38 @@ class _BenefitTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Même dessin que `AppListRow` (pastille 40 px, titre, sous-titre), mais
+    // sans troncature : ces textes d'explication doivent rester entiers.
     return Container(
-      padding: const EdgeInsets.all(14.0),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: iconColor.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Icon(icon, color: iconColor, size: 22),
+            child: Icon(icon, color: iconColor, size: 20),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 3),
+                Text(title, style: theme.textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   description,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.3,
                   ),
                 ),
               ],
@@ -836,60 +699,57 @@ class _OptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected
-                ? theme.colorScheme.primary
-                : theme.colorScheme.outlineVariant,
-            width: isSelected ? 2 : 1,
+    final scheme = theme.colorScheme;
+    // Carte à filet, sans ombre : la sélection se lit au filet d'accent et au
+    // fond `primaryContainer`.
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.lg,
+            horizontal: AppSpacing.md,
           ),
-          color: isSelected ? theme.colorScheme.primary.withValues(alpha: 0.08) : theme.colorScheme.surface,
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.15),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  )
-                ]
-              : null,
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: isSelected
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurfaceVariant,
-              size: 30,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(
+              color: isSelected ? scheme.primary : scheme.outlineVariant,
+              width: isSelected ? 1.5 : 1,
             ),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+            color: isSelected ? scheme.primaryContainer : scheme.surface,
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
+                size: 28,
               ),
-            ),
-            if (subtitle != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.sm),
               Text(
-                subtitle!,
+                title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontSize: 11,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: isSelected
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurface,
                 ),
               ),
-            ]
-          ],
+              if (subtitle != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  subtitle!,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ]
+            ],
+          ),
         ),
       ),
     );
