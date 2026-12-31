@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
+import '../config/platform_capabilities.dart';
 import '../models/account.dart';
 import '../models/notification_preferences.dart';
 import '../providers/account_provider.dart';
@@ -141,6 +142,30 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           ),
         );
     }
+  }
+
+  /// Remplace la carte de permission sur les plateformes sans notification
+  /// (web) : une information, aucun bouton.
+  Widget _buildWebUnavailableCard(ThemeData theme, AppLocalizations l10n) {
+    return SettingsSectionCard(
+      title: l10n.notificationPermissionSection,
+      icon: Icons.verified_user_outlined,
+      theme: theme,
+      children: [
+        ListTile(
+          leading: Icon(
+            Icons.phone_android_rounded,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          title: Text(
+            l10n.webNotificationsUnavailableTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(l10n.webNotificationsUnavailableDesc),
+          isThreeLine: true,
+        ),
+      ],
+    );
   }
 
   Widget _buildPermissionCard(ThemeData theme, AppLocalizations l10n) {
@@ -840,6 +865,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final exactAlarmsCard = _buildExactAlarmsCard(theme, l10n);
+    // Web : ni permission système à demander, ni alertes locales (budget,
+    // solde bas) à déclencher ici. Les préférences serveur, elles, restent
+    // modifiables et s'appliquent au téléphone.
+    final capabilities = PlatformCapabilities.of(context);
+    final supportsLocal = capabilities.canScheduleLocalReminders;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.notificationSettingsTitle)),
@@ -855,13 +885,18 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           padding: const EdgeInsets.all(16),
           children: [
             _buildLoadErrorBanner(theme, l10n),
-            _buildPermissionCard(theme, l10n),
+            if (capabilities.supportsNotifications)
+              _buildPermissionCard(theme, l10n)
+            else
+              _buildWebUnavailableCard(theme, l10n),
             const SizedBox(height: 16),
             const NotificationPreferencesCard(),
             const SizedBox(height: 16),
             _buildReminderCard(theme, l10n),
-            const SizedBox(height: 16),
-            _buildLocalAlertsCard(theme, l10n),
+            if (supportsLocal) ...[
+              const SizedBox(height: 16),
+              _buildLocalAlertsCard(theme, l10n),
+            ],
             if (exactAlarmsCard != null) ...[
               const SizedBox(height: 16),
               exactAlarmsCard,

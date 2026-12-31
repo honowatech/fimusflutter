@@ -38,7 +38,14 @@ class ApiClient {
         onError: (e, handler) async {
           if (e.response?.statusCode == 401) {
             final path = e.requestOptions.path;
-            if (!path.contains('/login') &&
+            // Compte de test local : son jeton factice est toujours refusé
+            // par le serveur. Sans cette garde, le premier appel (p. ex. les
+            // notifications) fermait la session juste après la connexion.
+            final isLocalTestToken =
+                e.requestOptions.headers['Authorization'] ==
+                    'Bearer test-local-token';
+            if (!isLocalTestToken &&
+                !path.contains('/login') &&
                 !path.contains('/auth/google') &&
                 !path.contains('/register')) {
               await AuthService().removeActiveSession();

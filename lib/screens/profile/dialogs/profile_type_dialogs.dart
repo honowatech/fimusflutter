@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../models/account_type.dart';
 import '../../../providers/profile_provider.dart';
+import '../../../utils/account_type_ui.dart';
 
 /// Feuille de sélection du nouveau profil d'utilisation (changement unique
 /// et définitif).
@@ -41,20 +42,13 @@ void showProfileSelectionDialog(BuildContext context, String currentKey) {
             ),
             const SizedBox(height: 16),
             ...allTypes.map((type) {
-              final icon = type == AccountType.particulier
-                  ? Icons.person_rounded
-                  : type == AccountType.petitCommerce
-                      ? Icons.storefront_rounded
-                      : type == AccountType.entreprise
-                          ? Icons.business_rounded
-                          : Icons.point_of_sale_rounded;
               return ListTile(
                 leading: CircleAvatar(
                   backgroundColor: theme.colorScheme.primaryContainer,
-                  child: Icon(icon, color: theme.colorScheme.onPrimaryContainer),
+                  child: Icon(type.icon, color: theme.colorScheme.onPrimaryContainer),
                 ),
                 title: Text(
-                  type.label,
+                  type.localizedLabel(l10n),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 trailing: const Icon(Icons.chevron_right),
@@ -82,7 +76,7 @@ void showProfileChangeConfirmation(
   final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
   final targetAccountType = AccountType.fromString(targetType);
 
-  final String targetLabel = targetAccountType.label;
+  final String targetLabel = targetAccountType.localizedLabel(l10n);
   final String description;
   final IconData targetIcon;
 

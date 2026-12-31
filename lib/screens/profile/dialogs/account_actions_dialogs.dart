@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
-import '../../login_screen.dart';
 
 /// Déconnexion : confirmation puis retour à l'écran de connexion.
 /// Déplacé tel quel depuis le `onTap` de la carte « Compte ».
@@ -33,15 +32,12 @@ Future<void> confirmAndLogout(
     ),
   );
   if (confirm == true && context.mounted) {
+    // `_AuthGate` (racine) affiche l'écran voulu : la connexion, ou l'accueil
+    // d'un autre compte resté connecté sur l'appareil.
+    final navigator = Navigator.of(context);
     await authProvider.logout(context: context);
-    if (context.mounted) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const LoginScreen(),
-        ),
-        (route) => false,
-      );
+    if (navigator.mounted) {
+      navigator.popUntil((route) => route.isFirst);
     }
   }
 }
@@ -75,6 +71,11 @@ Future<void> confirmAndDeleteAccount(
     ),
   );
   if (confirm == true && context.mounted) {
+    // Pris avant l'attente : dès que le compte est supprimé, `_AuthGate`
+    // démonte le profil et `context` n'est plus utilisable, alors que le
+    // voile de progression doit toujours être fermé.
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     try {
       showDialog(
         context: context,
@@ -84,20 +85,13 @@ Future<void> confirmAndDeleteAccount(
         ),
       );
       await authProvider.deleteAccount(context: context);
-      if (context.mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
+      if (navigator.mounted) {
+        navigator.popUntil((route) => route.isFirst);
+        messenger.showSnackBar(
           SnackBar(
             content: Text(l10n.accountDeletedSuccess),
             backgroundColor: Colors.green,
           ),
-        );
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const LoginScreen(),
-          ),
-          (route) => false,
         );
       }
     } catch (e) {

@@ -271,7 +271,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               if (accounts.isNotEmpty) const SizedBox(height: 16),
               ListTile(
                 title: Text(l10n.date),
-                subtitle: Text('${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}'),
+                subtitle: Text(_selectedDate.formatDayMonthYear()),
                 trailing: const Icon(Icons.calendar_today),
                 onTap: _pickDate,
                 shape: RoundedRectangleBorder(

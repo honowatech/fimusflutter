@@ -22,7 +22,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   void _showAddContactBottomSheet() {
-    AddContactBottomSheet.show(context);
+    AddContactBottomSheet.show(context, allowLabel: false);
   }
 
   @override

@@ -38,6 +38,26 @@ void main() {
   group('EnvironmentStore.load', () {
     const launchPreprod = AppEnvironment.preproduction;
 
+    test("l'origine web impose l'environnement, hôte exact seulement", () {
+      expect(EnvironmentStore.forOrigin(Uri.parse('https://fimus.honowa.com/app/')),
+          AppEnvironment.production);
+      expect(
+          EnvironmentStore.forOrigin(
+              Uri.parse('https://PREFIMUS.honowa.com/app/#/login')),
+          AppEnvironment.preproduction);
+      // `flutter run -d chrome` et tout hôte inconnu : pas de verrou.
+      expect(EnvironmentStore.forOrigin(Uri.parse('http://localhost:5000/')),
+          isNull);
+      expect(EnvironmentStore.forOrigin(Uri.parse('https://autre.honowa.com/')),
+          isNull);
+      expect(
+          EnvironmentStore.forOrigin(
+              Uri.parse('https://fimus.honowa.com.evil.example/')),
+          isNull);
+      // Hors web, aucune origine ne verrouille (les tests tournent en VM).
+      expect(EnvironmentStore.lockedByOrigin, isNull);
+    });
+
     test('sans choix enregistré : profil de lancement', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();

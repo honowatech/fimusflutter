@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/account_type.dart';
 import '../providers/auth_provider.dart';
-import 'main_screen.dart';
+import '../utils/account_type_ui.dart';
 import '../utils/app_theme.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -28,10 +29,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
 
   bool _isLoading = false;
-  bool _obscurePassword = false;
+  bool _obscurePassword = true;
 
   int? _selectedCountryId;
-  String _selectedType = 'particulier';
+  AccountType _selectedType = AccountType.particulier;
 
   @override
   void initState() {
@@ -41,11 +42,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _loadCountryFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _selectedCountryId = prefs.getInt('selected_country_id');
       final savedType = prefs.getString('selected_profile_type');
       if (savedType != null) {
-        _selectedType = savedType;
+        _selectedType = AccountType.fromString(savedType);
       }
     });
   }
@@ -70,7 +72,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
         countryId: _selectedCountryId!,
-        type: _selectedType,
+        type: _selectedType.key,
         pseudo: _pseudoController.text.trim(),
       );
       if (mounted) {
@@ -82,11 +84,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 _snackBg(context, light: Colors.green, isError: false),
           ),
         );
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => MainScreen()),
-          (route) => false,
-        );
+        // `_AuthGate` (racine) affiche déjà l'accueil sous cet écran.
+        Navigator.popUntil(context, (route) => route.isFirst);
       }
     } catch (e) {
       // Détail technique gardé dans les logs, message générique à l'écran.
@@ -119,6 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         elevation: 0,
       ),
       body: Container(
+        constraints: const BoxConstraints.expand(),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -251,30 +251,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _TypeCard(
-                          icon: Icons.person_rounded,
-                          label: l10n.individualProfile,
-                          isSelected: _selectedType == 'particulier',
-                          onTap: () =>
-                              setState(() => _selectedType = 'particulier'),
-                        ),
+                  // Les quatre types de l'onboarding, sur deux lignes.
+                  for (final pair in const [
+                    [AccountType.particulier, AccountType.petitCommerce],
+                    [AccountType.entreprise, AccountType.kiosque],
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        children: [
+                          for (final type in pair) ...[
+                            if (type != pair.first) const SizedBox(width: 12),
+                            Expanded(
+                              child: _TypeCard(
+                                icon: type.icon,
+                                label: type.localizedLabel(l10n),
+                                description: type.localizedDescription(l10n),
+                                isSelected: _selectedType == type,
+                                onTap: () =>
+                                    setState(() => _selectedType = type),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _TypeCard(
-                          icon: Icons.business_rounded,
-                          label: l10n.professionalProfile,
-                          isSelected: _selectedType == 'professionnel',
-                          onTap: () =>
-                              setState(() => _selectedType = 'professionnel'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
+                    ),
+                  const SizedBox(height: 20),
 
                   // Register Button
                   ElevatedButton(
@@ -308,8 +310,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: RichText(
-                      text: TextSpan(
+                    child: Text.rich(
+                      TextSpan(
                         text: l10n.haveAccountQuestion,
                         style:
                             TextStyle(color: theme.colorScheme.onSurface),
@@ -338,12 +340,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
 class _TypeCard extends StatelessWidget {
   final IconData icon;
   final String label;
+  final String description;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _TypeCard({
     required this.icon,
     required this.label,
+    required this.description,
     required this.isSelected,
     required this.onTap,
   });
@@ -388,6 +392,16 @@ class _TypeCard extends StatelessWidget {
                 color: isSelected
                     ? theme.colorScheme.primary
                     : theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              description,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],

@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../providers/security_provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/notification_service.dart';
-import 'login_screen.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
@@ -220,11 +219,8 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     await authProvider.logout(context: context);
     if (!mounted) return;
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
+    // `_AuthGate` (racine) affiche l'écran voulu selon l'état de connexion.
+    Navigator.popUntil(context, (route) => route.isFirst);
   }
 
   void _forgotPin() {

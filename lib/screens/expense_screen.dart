@@ -1,3 +1,4 @@
+import '../widgets/segmented_tabs.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
@@ -108,26 +109,15 @@ class ExpenseScreenState extends State<ExpenseScreen> with SingleTickerProviderS
     // For simplicity, we just display the keys.
 
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 0,
-        bottom: TabBar(
-          controller: _tabController,
-          // L'AppBar est peinte en `primary` : les libellés d'onglets suivent
-          // donc `onPrimary` (blanc en clair, sombre sur primaire clair en sombre).
-          labelColor: Theme.of(context).colorScheme.onPrimary,
-          unselectedLabelColor:
-              Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.7),
-          indicatorColor: Theme.of(context).colorScheme.onPrimary,
-          isScrollable: true,
-          tabs: [
-            Tab(text: l10n.dashboard),
-            Tab(text: l10n.history),
-            Tab(text: l10n.accounts),
-            Tab(text: l10n.category),
-          ],
-        ),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+      appBar: SegmentedTabs(
+        controller: _tabController,
+        scrollable: true,
+        labels: [
+          l10n.dashboard,
+          l10n.history,
+          l10n.accounts,
+          l10n.category,
+        ],
       ),
       body: TabBarView(
         controller: _tabController,

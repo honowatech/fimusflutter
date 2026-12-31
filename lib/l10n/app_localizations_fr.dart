@@ -1695,6 +1695,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String environmentLockedByOrigin(String host) {
+    return 'Sur le web, l\'environnement est celui du site visité : $host';
+  }
+
+  @override
   String get testConnection => 'Tester la connexion';
 
   @override
@@ -2931,4 +2936,53 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get forceUpdateFailed =>
       'La mise à jour n\'a pas été lancée. Appuyez sur « Mettre à jour » pour réessayer.';
+
+  @override
+  String ussdCopiedForManualDial(String code) {
+    return 'Code $code copié. Composez-le sur votre téléphone.';
+  }
+
+  @override
+  String get webNotificationsUnavailableTitle =>
+      'Notifications indisponibles sur le web';
+
+  @override
+  String get webNotificationsUnavailableDesc =>
+      'Les rappels et alertes sont envoyés sur votre téléphone. Vos préférences ci-dessous s\'y appliquent.';
+
+  @override
+  String get contactAdded => 'Contact ajouté';
+
+  @override
+  String contactModeUser(String app) {
+    return 'Utilisateur $app';
+  }
+
+  @override
+  String get contactModeLabel => 'Simple libellé';
+
+  @override
+  String get contactLabelExplanation =>
+      'Un nom local pour organiser vos dépenses, sans compte associé.';
+
+  @override
+  String get contactLabelName => 'Nom du libellé';
+
+  @override
+  String get contactLabelHint => 'Ex : Coloc, Pharmacie...';
+
+  @override
+  String get deleteCategoryTitle => 'Supprimer cette catégorie ?';
+
+  @override
+  String deleteCategoryConfirm(String name) {
+    return 'Voulez-vous vraiment supprimer la catégorie « $name » ?';
+  }
+
+  @override
+  String get currentBalance => 'Solde actuel';
+
+  @override
+  String get scheduleSavedNoReminder =>
+      'Dépense programmée enregistrée. Le rappel sera envoyé sur votre téléphone.';
 }

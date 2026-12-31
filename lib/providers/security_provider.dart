@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -158,7 +158,10 @@ class SecurityProvider extends ChangeNotifier {
     _isSettingsLoaded = true;
     notifyListeners();
 
-    // Defer local_auth hardware & root checks post-launch to prevent main thread jank
+    // Defer local_auth hardware & root checks post-launch to prevent main thread jank.
+    // Sur web, `local_auth` n'a pas d'implémentation : l'interrogation lèverait
+    // avant d'être absorbée, pour la même réponse (pas de biométrie).
+    if (kIsWeb) return;
     Future.microtask(() async {
       try {
         final isDeviceSupported = await _localAuth.isDeviceSupported();

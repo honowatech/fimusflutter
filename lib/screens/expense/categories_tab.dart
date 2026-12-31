@@ -106,7 +106,12 @@ class ExpenseCategoriesTab extends StatelessWidget {
                             );
                             return;
                           }
-                          expenseProvider.deleteCategory(cat, isIncome: categoryTypeFilter == 'income');
+                          showDeleteCategoryDialog(
+                            context,
+                            expenseProvider,
+                            cat,
+                            isIncome: categoryTypeFilter == 'income',
+                          );
                         },
                       ),
                     ],

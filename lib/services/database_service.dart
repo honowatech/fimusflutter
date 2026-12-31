@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 // Même API que `sqflite` (les types viennent tous deux de `sqflite_common`),
 // avec un mot de passe à l'ouverture, servi par SQLCipher 4.
@@ -8,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import '../utils/api_config.dart';
 import 'database_encryption.dart';
+import 'platform/legacy_db_copy.dart' as legacy_db;
 
 class DatabaseService {
   static final DatabaseService instance = DatabaseService._init();
@@ -36,7 +36,10 @@ class DatabaseService {
   /// du profil. Aucun remplissage rétroactif n'est tenté : deviner la devise
   /// d'un montant déjà enregistré reviendrait à inventer de la donnée
   /// financière.
-  static const int schemaVersion = 19;
+  ///
+  /// v20 = même règle pour `products.currency` : un prix se lit dans la devise
+  /// où il a été saisi, pas dans celle choisie pour l'affichage.
+  static const int schemaVersion = 20;
 
   /// Palier qui rattrape les écarts hérités du filet `onOpen`.
   static const int _reconciliationVersion = 18;
@@ -166,7 +169,8 @@ class DatabaseService {
         created_at TEXT,
         updated_at TEXT,
         is_synced INTEGER DEFAULT 0,
-        sync_action TEXT DEFAULT 'created'
+        sync_action TEXT DEFAULT 'created',
+        currency TEXT
       )
     ''',
     // Entreprise.
@@ -267,6 +271,7 @@ class DatabaseService {
     // que l'ordre physique d'une base migrée (`ALTER TABLE ADD COLUMN` ajoute
     // toujours à la fin) soit identique à celui d'une base neuve.
     19: ['expenses.currency', 'accounts.currency'],
+    20: ['products.currency'],
   };
 
   /// Anomalies de schéma relevées depuis la dernière ouverture : échec d'une
@@ -356,25 +361,12 @@ class DatabaseService {
   /// Une base héritée en clair sera migrée à l'ouverture de la base du compte ;
   /// une base déjà chiffrée reste lisible, la clé étant celle de l'appareil et
   /// non celle d'un compte.
+  ///
+  /// L'accès aux fichiers est délégué à `platform/legacy_db_copy.dart`
+  /// (import conditionnel) : ce service n'importe plus `dart:io`.
   Future<void> _copyLegacyDbFileIfNeeded(
-      List<String> legacyNames, String targetName) async {
-    try {
-      final dir = await getDatabasesPath();
-      final target = File(join(dir, targetName));
-      if (await target.exists()) return;
-      for (final name in legacyNames) {
-        if (name == targetName) continue;
-        final legacy = File(join(dir, name));
-        if (await legacy.exists()) {
-          await legacy.copy(target.path);
-          return;
-        }
-      }
-    } catch (_) {
-      // Migration best-effort : en cas d'échec, la base du compte démarre
-      // vide et se repeuple depuis le serveur à la première synchronisation.
-    }
-  }
+          List<String> legacyNames, String targetName) =>
+      legacy_db.copyLegacyDbFileIfNeeded(legacyNames, targetName);
 
   /// Purge toutes les données utilisateur de la base active (déconnexion,
   /// suppression de compte) afin qu'elles ne soient pas visibles depuis un

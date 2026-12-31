@@ -954,7 +954,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
               const SizedBox(height: 16),
               ListTile(
                 title: Text(l10n.date),
-                subtitle: Text('${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}'),
+                subtitle: Text(_selectedDate.formatDayMonthYear()),
                 trailing: const Icon(Icons.calendar_today),
                 onTap: _pickDate,
                 shape: RoundedRectangleBorder(
@@ -982,7 +982,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                     title: Text(l10n.debtOpDueDatePlanned),
                     subtitle: Text(
                       _selectedDueDate != null
-                          ? '${_selectedDueDate!.day}/${_selectedDueDate!.month}/${_selectedDueDate!.year}'
+                          ? _selectedDueDate!.formatDayMonthYear()
                           : l10n.selectDate,
                       style: TextStyle(fontWeight: FontWeight.bold, color: dueDateAccent),
                     ),

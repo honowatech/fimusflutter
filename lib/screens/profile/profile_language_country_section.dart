@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/locale_provider.dart';
+import '../../providers/product_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../utils/countries_data.dart';
+import '../../utils/currency_converter.dart';
 import '../../widgets/searchable_country_dropdown.dart';
 import 'profile_preference_block.dart';
 
@@ -142,9 +144,14 @@ class ProfileCurrencyBlock extends StatelessWidget {
                 children: currencies.map((c) {
                   return ChoiceChip(
                     label: Text(c),
-                    selected: currentCurrency == c,
-                    onSelected: (selected) {
+                    // « CFA » et « XAF » désignent la même devise.
+                    selected: CurrencyConverter.normalizeCode(currentCurrency) ==
+                        CurrencyConverter.normalizeCode(c),
+                    onSelected: (selected) async {
                       if (selected) {
+                        await context
+                            .read<ProductProvider>()
+                            .freezeUnknownCurrency(currentCurrency);
                         profileProvider.updateProfile(
                           profileProvider.profile.copyWith(
                             currency: c,

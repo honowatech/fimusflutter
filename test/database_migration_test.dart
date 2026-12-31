@@ -480,6 +480,7 @@ void main() {
         'updated_at',
         'is_synced',
         'sync_action',
+        'currency',
       ]);
       expect(await DatabaseService.describeSchemaGaps(db), isEmpty);
       expect(DatabaseService.schemaIssues, isEmpty,
@@ -630,9 +631,7 @@ void main() {
 
       final db = await _ouvrirParLeService(fichier);
 
-      expect(await _versionUtilisateur(db), 19,
-          reason: 'le palier 19 est la version courante du schéma');
-      expect(DatabaseService.schemaVersion, 19);
+      expect(await _versionUtilisateur(db), DatabaseService.schemaVersion);
 
       // La colonne existe, et elle est la dernière : preuve qu'elle a été
       // rattrapée par un ALTER sur la table existante et non obtenue par une
@@ -655,6 +654,28 @@ void main() {
       expect(await DatabaseService.describeSchemaGaps(db), isEmpty);
       expect(DatabaseService.schemaIssues, isEmpty,
           reason: 'une migration nominale ne doit journaliser aucun écart');
+    });
+
+    test(
+        'palier 20 : currency ajoutée en fin de table sur products, prix '
+        'hérité intact et devise à NULL', () async {
+      const fichier = 'mig_v18_vers_v20.db';
+      await _creerBaseHeritee(fichier, 18, _schemaHeriteV18(),
+          amorcer: (db) async {
+        await db.insert('products', {
+          'id': 'prod-v18',
+          'name': 'Pagne',
+          'price': 19000.0,
+        });
+      });
+
+      final db = await _ouvrirParLeService(fichier);
+
+      expect((await _ordreColonnes(db, 'products')).last, 'currency');
+      final produit = (await db.query('products')).single;
+      expect(produit['price'], 19000.0);
+      expect(produit['currency'], isNull);
+      expect(DatabaseService.schemaIssues, isEmpty);
     });
 
     test(
@@ -716,7 +737,7 @@ void main() {
 
       final db = await _ouvrirParLeService(fichier);
 
-      expect(await _versionUtilisateur(db), 19);
+      expect(await _versionUtilisateur(db), DatabaseService.schemaVersion);
 
       // Palier 18 (rattrapage des colonnes orphelines)…
       expect(await _colonnes(db, 'ussd_operations'),
@@ -790,7 +811,7 @@ void main() {
       // sqlite_master : une empreinte inchangée prouve qu'aucun ALTER n'a été
       // rejoué.
       expect(await _empreinteSchema(seconde), empreinteApresMigration);
-      expect(await _versionUtilisateur(seconde), 19);
+      expect(await _versionUtilisateur(seconde), DatabaseService.schemaVersion);
       final ligne = (await seconde
               .query('expenses', where: 'id = ?', whereArgs: ['dep-idem']))
           .single;

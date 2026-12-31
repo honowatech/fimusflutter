@@ -49,10 +49,19 @@ class UssdOperation {
         lowerName.contains('depot');
   }
 
+  /// Champs à demander : ceux du gabarit réellement composé.
+  ///
+  /// Les champs enregistrés ne servent que faute de gabarit. Les cumuler
+  /// faisait survivre ceux d'un ancien gabarit : `contact` enregistré et
+  /// `phone` dans le gabarit donnaient deux fois « Numéro du destinataire »,
+  /// dont un seul était utilisé.
+  static List<String> _fieldsFor(String template, List<String> stored) =>
+      template.isEmpty
+          ? stored
+          : UssdFormatter.extractFields(template);
+
   void _syncRequiredFields() {
-    final extracted = UssdFormatter.extractFields(activeTemplate);
-    final combined = {...requiredFields, ...extracted}.toList();
-    requiredFields = combined;
+    requiredFields = _fieldsFor(activeTemplate, requiredFields);
   }
 
   Map<String, dynamic> toJson() {
@@ -75,7 +84,6 @@ class UssdOperation {
     final custTplRaw = json['customTemplate'] ?? json['custom_template'];
     final custTpl = custTplRaw != null ? UssdFormatter.normalizeTemplate(custTplRaw.toString()) : defTpl;
     final jsonFields = List<String>.from(json['requiredFields'] ?? json['required_fields'] ?? []);
-    final extracted = UssdFormatter.extractFields(custTpl.isNotEmpty ? custTpl : defTpl);
 
     final rawEnabled = json['is_enabled'] ?? json['isEnabled'];
     final bool enabledVal = rawEnabled != null ? (rawEnabled == 1 || rawEnabled == true || rawEnabled == '1' || rawEnabled == 'true') : true;
@@ -87,7 +95,7 @@ class UssdOperation {
       category: json['category']?.toString() ?? 'Autre',
       defaultTemplate: defTpl,
       customTemplate: custTpl,
-      requiredFields: {...jsonFields, ...extracted}.toList(),
+      requiredFields: jsonFields,
       isEnabled: enabledVal,
       updatedAt: json['updated_at'] != null ? DateTime.tryParse(json['updated_at'].toString()) : (json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'].toString()) : null),
     );
@@ -113,7 +121,6 @@ class UssdOperation {
     final custTplRaw = map['customTemplate'] ?? map['custom_template'];
     final custTpl = custTplRaw != null ? UssdFormatter.normalizeTemplate(custTplRaw.toString()) : defTpl;
     final dbFields = map['requiredFields'] != null ? List<String>.from(jsonDecode(map['requiredFields'])) : <String>[];
-    final extracted = UssdFormatter.extractFields(custTpl.isNotEmpty ? custTpl : defTpl);
 
     final rawEnabled = map['is_enabled'] ?? map['isEnabled'];
     final bool enabledVal = rawEnabled != null ? (rawEnabled == 1 || rawEnabled == true || rawEnabled == '1' || rawEnabled == 'true') : true;
@@ -125,7 +132,7 @@ class UssdOperation {
       category: map['category']?.toString() ?? 'Autre',
       defaultTemplate: defTpl,
       customTemplate: custTpl,
-      requiredFields: {...dbFields, ...extracted}.toList(),
+      requiredFields: dbFields,
       isEnabled: enabledVal,
       updatedAt: map['updated_at'] != null ? DateTime.tryParse(map['updated_at'].toString()) : null,
     );

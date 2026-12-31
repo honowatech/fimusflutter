@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monitrack/widgets/segmented_tabs.dart';
 import 'package:monitrack/screens/expense_detail_screen.dart';
 import 'package:monitrack/screens/expense_screen.dart';
 import 'package:monitrack/providers/expense_provider.dart';
@@ -138,7 +139,7 @@ void main() {
 
     // Onglet Historique.
     await tester.tap(find.descendant(
-      of: find.byType(TabBar),
+      of: find.byType(SegmentedTabs),
       matching: find.text('Historique'),
     ));
     await tester.pumpAndSettle();

@@ -1685,6 +1685,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String environmentLockedByOrigin(String host) {
+    return 'On the web, the environment is the one of the site you opened: $host';
+  }
+
+  @override
   String get testConnection => 'Test connection';
 
   @override
@@ -2916,4 +2921,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get forceUpdateFailed =>
       'The update did not start. Tap “Update” to try again.';
+
+  @override
+  String ussdCopiedForManualDial(String code) {
+    return 'Code $code copied. Dial it on your phone.';
+  }
+
+  @override
+  String get webNotificationsUnavailableTitle =>
+      'Notifications unavailable on the web';
+
+  @override
+  String get webNotificationsUnavailableDesc =>
+      'Reminders and alerts are delivered to your phone. Your preferences below apply there.';
+
+  @override
+  String get contactAdded => 'Contact added';
+
+  @override
+  String contactModeUser(String app) {
+    return '$app user';
+  }
+
+  @override
+  String get contactModeLabel => 'Label only';
+
+  @override
+  String get contactLabelExplanation =>
+      'A local name to organise your expenses, with no linked account.';
+
+  @override
+  String get contactLabelName => 'Label name';
+
+  @override
+  String get contactLabelHint => 'E.g. Flatmate, Pharmacy...';
+
+  @override
+  String get deleteCategoryTitle => 'Delete this category?';
+
+  @override
+  String deleteCategoryConfirm(String name) {
+    return 'Do you really want to delete the category \"$name\"?';
+  }
+
+  @override
+  String get currentBalance => 'Current balance';
+
+  @override
+  String get scheduleSavedNoReminder =>
+      'Scheduled expense saved. The reminder will be sent to your phone.';
 }

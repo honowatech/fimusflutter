@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
-import '../../models/account_type.dart';
 import '../../providers/profile_provider.dart';
+import '../../utils/account_type_ui.dart';
 import '../../widgets/settings_section_card.dart';
 import 'dialogs/profile_type_dialogs.dart';
 
@@ -22,14 +22,6 @@ class ProfileTypeSection extends StatelessWidget {
         final accountType = currentProfile.accountType;
         final isLocked = currentProfile.hasChangedType;
 
-        final currentIcon = accountType == AccountType.particulier
-            ? Icons.person_rounded
-            : accountType == AccountType.petitCommerce
-                ? Icons.storefront_rounded
-                : accountType == AccountType.entreprise
-                    ? Icons.business_rounded
-                    : Icons.point_of_sale_rounded;
-
         return SettingsSectionCard(
           title: l10n.profileTypeSection,
           icon: Icons.badge_outlined,
@@ -39,7 +31,7 @@ class ProfileTypeSection extends StatelessWidget {
               leading: CircleAvatar(
                 backgroundColor: theme.colorScheme.primaryContainer,
                 child: Icon(
-                  currentIcon,
+                  accountType.icon,
                   color: theme.colorScheme.onPrimaryContainer,
                 ),
               ),
@@ -48,7 +40,7 @@ class ProfileTypeSection extends StatelessWidget {
                 style: const TextStyle(fontSize: 13, color: Colors.grey),
               ),
               subtitle: Text(
-                accountType.label,
+                accountType.localizedLabel(l10n),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,

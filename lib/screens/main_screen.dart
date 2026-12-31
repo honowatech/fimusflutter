@@ -15,6 +15,7 @@ import '../providers/profile_provider.dart';
 import '../services/notification_permission_service.dart';
 import '../services/notification_service.dart';
 import '../services/alerts/local_alerts_hook.dart';
+import '../utils/app_theme.dart';
 import 'notifications_screen.dart';
 import 'products_screen.dart';
 import 'staff_screen.dart';
@@ -125,19 +126,23 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final Widget specializedPage;
     final String specializedLabel;
     final IconData specializedIcon;
+    final IconData specializedSelectedIcon;
 
     if (profile.hasProducts) {
       specializedPage = ProductsScreen(key: ProductsScreen.globalKey);
       specializedLabel = l10n.navProducts;
-      specializedIcon = Icons.storefront_rounded;
+      specializedIcon = Icons.storefront_outlined;
+      specializedSelectedIcon = Icons.storefront_rounded;
     } else if (profile.hasStaff) {
       specializedPage = StaffScreen(key: StaffScreen.globalKey);
       specializedLabel = l10n.navStaff;
-      specializedIcon = Icons.badge_rounded;
+      specializedIcon = Icons.badge_outlined;
+      specializedSelectedIcon = Icons.badge_rounded;
     } else {
       specializedPage = UssdScreen(key: UssdScreen.globalKey);
       specializedLabel = l10n.ussdMenu;
-      specializedIcon = Icons.dialpad;
+      specializedIcon = Icons.dialpad_rounded;
+      specializedSelectedIcon = Icons.dialpad_rounded;
     }
 
     final List<Widget> pages = [
@@ -148,76 +153,91 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       ProfileScreen(),
     ];
 
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final titles = [
+      l10n.home,
+      l10n.expenses,
+      l10n.debtsAndReceivables,
+      specializedLabel,
+      l10n.profile,
+    ];
+    final hasAddAction = _selectedIndex >= 1 && _selectedIndex <= 3;
+
+    void onAdd() {
+      if (_selectedIndex == 1) {
+        ExpenseScreen.globalKey.currentState?.handleFabPress();
+      } else if (_selectedIndex == 2) {
+        DebtScreen.globalKey.currentState?.handleFabPress();
+      } else if (_selectedIndex == 3) {
+        if (profile.hasProducts) {
+          ProductsScreen.globalKey.currentState?.handleFabPress();
+        } else if (profile.hasStaff) {
+          StaffScreen.globalKey.currentState?.handleFabPress();
+        } else {
+          UssdScreen.globalKey.currentState?.handleFabPress();
+        }
+      }
+    }
+
     return Scaffold(
+      // En-tête à plat, sur le fond de page : grand titre de l'onglet à
+      // gauche, actions à droite. L'ancien bouton flottant « + » devient une
+      // action d'en-tête, visible sur les onglets qui créent quelque chose.
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        toolbarHeight: 64,
+        titleSpacing: AppSpacing.lg,
         title: Text(
-          _selectedIndex == 0
-              ? l10n.home
-              : _selectedIndex == 1
-                  ? l10n.expenses
-                  : _selectedIndex == 2
-                      ? l10n.debtsAndReceivables
-                      : _selectedIndex == 3
-                          ? specializedLabel
-                          : l10n.profile,
+          titles[_selectedIndex.clamp(0, titles.length - 1)],
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
+          ),
         ),
         actions: [
+          if (hasAddAction)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.xs),
+              child: FilledButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(l10n.add),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: const StadiumBorder(),
+                  textStyle: theme.textTheme.labelLarge?.copyWith(fontSize: 14),
+                ),
+              ),
+            ),
           Consumer<NotificationProvider>(
             builder: (context, notificationProvider, child) {
-              return Stack(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.notifications),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const NotificationsScreen()),
-                      );
-                    },
-                  ),
-                  if (notificationProvider.unreadCount > 0)
-                    Positioned(
-                      right: 8,
-                      top: 8,
-                      child: Badge(
-                        label: Text(
-                          notificationProvider.unreadCount.toString(),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onError,
-                            fontSize: 10,
-                          ),
-                        ),
-                        backgroundColor: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                ],
+              final unread = notificationProvider.unreadCount;
+              return IconButton(
+                tooltip: l10n.notifications,
+                icon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text(unread > 99 ? '99+' : unread.toString()),
+                  backgroundColor: scheme.error,
+                  textColor: scheme.onError,
+                  child: const Icon(Icons.notifications_none_rounded),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const NotificationsScreen()),
+                  );
+                },
               );
             },
           ),
+          const SizedBox(width: AppSpacing.sm),
         ],
       ),
-      floatingActionButton: (_selectedIndex >= 1 && _selectedIndex <= 3)
-          ? FloatingActionButton(
-              onPressed: () {
-                if (_selectedIndex == 1) {
-                  ExpenseScreen.globalKey.currentState?.handleFabPress();
-                } else if (_selectedIndex == 2) {
-                  DebtScreen.globalKey.currentState?.handleFabPress();
-                } else if (_selectedIndex == 3) {
-                  if (profile.hasProducts) {
-                    ProductsScreen.globalKey.currentState?.handleFabPress();
-                  } else if (profile.hasStaff) {
-                    StaffScreen.globalKey.currentState?.handleFabPress();
-                  } else {
-                    UssdScreen.globalKey.currentState?.handleFabPress();
-                  }
-                }
-              },
-              child: Icon(Icons.add, color: Theme.of(context).colorScheme.primary, weight: 900, size: 28),
-            )
-          : null,
       body: PageView(
         controller: _pageController,
         onPageChanged: (index) {
@@ -227,36 +247,134 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         },
         children: pages,
       ),
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: _BottomNav(
         currentIndex: _selectedIndex.clamp(0, pages.length - 1),
         onTap: _onItemTapped,
         items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.home),
-            label: l10n.home,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.account_balance_wallet),
-            label: l10n.expenses,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.compare_arrows),
-            label: l10n.debtsAndReceivables,
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(specializedIcon),
-            label: specializedLabel,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.person),
-            label: l10n.profile,
-          ),
+          _NavItem(Icons.home_outlined, Icons.home_rounded, l10n.home),
+          _NavItem(Icons.account_balance_wallet_outlined,
+              Icons.account_balance_wallet_rounded, l10n.expenses),
+          _NavItem(Icons.compare_arrows_rounded, Icons.compare_arrows_rounded,
+              l10n.debtsAndReceivables),
+          _NavItem(specializedIcon, specializedSelectedIcon, specializedLabel),
+          _NavItem(Icons.person_outline_rounded, Icons.person_rounded,
+              l10n.profile),
         ],
-        selectedItemColor: Theme.of(context).colorScheme.primary,
-        unselectedItemColor: Theme.of(context).colorScheme.onSurfaceVariant,
-        type: BottomNavigationBarType.fixed,
-        showSelectedLabels: true,
-        showUnselectedLabels: true,
+      ),
+    );
+  }
+}
+
+class _NavItem {
+  const _NavItem(this.icon, this.selectedIcon, this.label);
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+}
+
+/// Barre d'onglets du bas : filet supérieur, pas d'ombre ni de pastille
+/// Material. L'onglet actif se distingue par l'icône pleine, la couleur
+/// d'accent et un court trait au-dessus de l'icône.
+class _BottomNav extends StatelessWidget {
+  const _BottomNav({
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  final List<_NavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: _NavButton(
+                    item: items[i],
+                    selected: i == currentIndex,
+                    onTap: () => onTap(i),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavButton extends StatelessWidget {
+  const _NavButton({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _NavItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = selected ? scheme.primary : scheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              height: 2,
+              width: selected ? 24 : 0,
+              decoration: BoxDecoration(
+                color: scheme.primary,
+                borderRadius: BorderRadius.circular(1),
+              ),
+            ),
+            const Spacer(),
+            Icon(selected ? item.selectedIcon : item.icon,
+                size: 24, color: color),
+            const SizedBox(height: 3),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 11,
+                  letterSpacing: 0,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: color,
+                ),
+              ),
+            ),
+            const Spacer(),
+          ],
+        ),
       ),
     );
   }

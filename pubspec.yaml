@@ -77,6 +77,10 @@ dependencies:
   safe_device:
     path: third_party/safe_device
   google_sign_in: ^7.2.0
+  # Déjà tiré transitivement par google_sign_in ; déclaré ici parce que
+  # lib/widgets/google_web_sign_in_button_web.dart importe `web_only.dart`
+  # (bouton Google Identity Services, seule connexion interactive sur web).
+  google_sign_in_web: ^1.1.3
   flutter_native_splash: ^2.4.4
   fl_chart: ^0.70.2
   image_picker: ^1.1.2

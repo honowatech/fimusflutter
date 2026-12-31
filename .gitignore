@@ -28,3 +28,6 @@ ios/Runner/GoogleService-Info.plist
 # Dossier de travail d'outillage (captures d'écran de recette, plans de
 # session, scripts d'inspection) : jetable, jamais une source.
 /.zcode/
+
+# Rapports de recette : décrivent des anomalies encore ouvertes, à garder hors du dépôt
+docs/recette-*.md

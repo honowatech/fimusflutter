@@ -3203,6 +3203,12 @@ abstract class AppLocalizations {
   /// **'Connecté à la production : {host}'**
   String connectedToOnlineServer(String host);
 
+  /// No description provided for @environmentLockedByOrigin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le web, l\'environnement est celui du site visité : {host}'**
+  String environmentLockedByOrigin(String host);
+
   /// No description provided for @testConnection.
   ///
   /// In fr, this message translates to:
@@ -5169,6 +5175,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La mise à jour n\'a pas été lancée. Appuyez sur « Mettre à jour » pour réessayer.'**
   String get forceUpdateFailed;
+
+  /// No description provided for @ussdCopiedForManualDial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code {code} copié. Composez-le sur votre téléphone.'**
+  String ussdCopiedForManualDial(String code);
+
+  /// No description provided for @webNotificationsUnavailableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications indisponibles sur le web'**
+  String get webNotificationsUnavailableTitle;
+
+  /// No description provided for @webNotificationsUnavailableDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les rappels et alertes sont envoyés sur votre téléphone. Vos préférences ci-dessous s\'y appliquent.'**
+  String get webNotificationsUnavailableDesc;
+
+  /// No description provided for @contactAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contact ajouté'**
+  String get contactAdded;
+
+  /// No description provided for @contactModeUser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateur {app}'**
+  String contactModeUser(String app);
+
+  /// No description provided for @contactModeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simple libellé'**
+  String get contactModeLabel;
+
+  /// No description provided for @contactLabelExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un nom local pour organiser vos dépenses, sans compte associé.'**
+  String get contactLabelExplanation;
+
+  /// No description provided for @contactLabelName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du libellé'**
+  String get contactLabelName;
+
+  /// No description provided for @contactLabelHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex : Coloc, Pharmacie...'**
+  String get contactLabelHint;
+
+  /// No description provided for @deleteCategoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette catégorie ?'**
+  String get deleteCategoryTitle;
+
+  /// No description provided for @deleteCategoryConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voulez-vous vraiment supprimer la catégorie « {name} » ?'**
+  String deleteCategoryConfirm(String name);
+
+  /// No description provided for @currentBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde actuel'**
+  String get currentBalance;
+
+  /// No description provided for @scheduleSavedNoReminder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense programmée enregistrée. Le rappel sera envoyé sur votre téléphone.'**
+  String get scheduleSavedNoReminder;
 }
 
 class _AppLocalizationsDelegate

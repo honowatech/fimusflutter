@@ -64,7 +64,7 @@ void showScheduledExpenseActionBottomSheet(BuildContext context, Expense expense
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${l10n.translateCategory(expense.category)} • ${l10n.scheduledOn('${reminderAt.day}/${reminderAt.month}/${reminderAt.year}')}',
+                            '${l10n.translateCategory(expense.category)} • ${l10n.scheduledOn(reminderAt.formatDayMonthYear())}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -226,7 +226,7 @@ void showExpenseActionBottomSheet(BuildContext context, Expense transaction) {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().day}/${transaction.date.toLocal().month}/${transaction.date.toLocal().year}',
+                            '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().formatDayMonthYear()}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),

@@ -108,7 +108,7 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
                               Text(l10n.shareWithContact, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                               TextButton.icon(
                                 onPressed: () async {
-                                  final result = await AddContactBottomSheet.show(context);
+                                  final result = await AddContactBottomSheet.show(context, allowLabel: false);
                                   if (result != null) {
                                     await contactProvider.fetchContacts();
                                     setDialogState(() {});

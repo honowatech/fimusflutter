@@ -1,13 +1,14 @@
 {
-    "name": "monitrack",
-    "short_name": "monitrack",
+    "name": "FIMUS",
+    "short_name": "FIMUS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#ffffff",
+    "theme_color": "#07929C",
+    "description": "Suivi des comptes Mobile Money, dépenses, dettes et contacts.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "lang": "fr",
     "icons": [
         {
             "src": "icons/Icon-192.png",

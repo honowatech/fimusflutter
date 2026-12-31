@@ -36,6 +36,7 @@ import 'package:safe_device/safe_device.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/welcome_screen.dart';
 import 'config/environment_store.dart';
+import 'config/platform_capabilities.dart';
 import 'utils/api_config.dart';
 import 'utils/app_routes.dart';
 import 'utils/app_theme.dart';
@@ -115,14 +116,22 @@ void main() async {
   bool jailbroken = false;
   var environment = AppEnvironment.production;
   try {
+    // Sur web, ni `safe_device` ni Firebase n'ont d'implémentation : les
+    // appeler coûtait leurs délais d'expiration (jusqu'à 2 s) à chaque
+    // lancement pour un résultat toujours absorbé. Un navigateur n'est pas un
+    // appareil « rooté », et les pushs web sont hors périmètre
+    // (docs/plan-compatibilite-web.md §0.2).
     final results = await Future.wait<dynamic>([
-      SafeDevice.isJailBroken
-          .timeout(const Duration(milliseconds: 800), onTimeout: () => false)
-          .catchError((e) {
-        debugPrint("Jailbreak detection failed: $e");
-        return false;
-      }),
-      _initFirebaseSafe(),
+      if (kIsWeb)
+        Future<bool>.value(false)
+      else
+        SafeDevice.isJailBroken
+            .timeout(const Duration(milliseconds: 800), onTimeout: () => false)
+            .catchError((e) {
+          debugPrint("Jailbreak detection failed: $e");
+          return false;
+        }),
+      if (kIsWeb) Future<void>.value() else _initFirebaseSafe(),
       SharedPreferences.getInstance().timeout(
         const Duration(seconds: 2),
       ).catchError((e) {
@@ -179,6 +188,9 @@ void main() async {
       child: EnvironmentScope(
         builder: (_) => MultiProvider(
       providers: [
+        // Capacités de la plateforme (USSD, contacts, biométrie, notifications,
+        // photos) : les écrans s'y replient sur web au lieu de tester kIsWeb.
+        Provider<PlatformCapabilities>.value(value: PlatformCapabilities.current),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => SecurityProvider()),
         ChangeNotifierProvider(create: (_) => UssdProvider()),
@@ -219,8 +231,10 @@ void main() async {
     ),
   );
 
-  // Defer non-critical services initialization post-launch
+  // Defer non-critical services initialization post-launch.
+  // Sur web, aucune notification locale ni push (voir NotificationService.init).
   Future.microtask(() async {
+    if (kIsWeb) return;
     try {
       await NotificationService().init();
     } catch (e) {
@@ -293,6 +307,7 @@ class FimusApp extends StatelessWidget {
       theme: AppTheme.light(seed),
       darkTheme: AppTheme.dark(seed),
       themeMode: themeProvider.themeMode,
+      scrollBehavior: const AppScrollBehavior(),
       navigatorKey: navigatorKey,
       onGenerateRoute: AppRoutes.onGenerateRoute,
       builder: (context, child) {

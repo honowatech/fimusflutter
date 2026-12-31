@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../models/product.dart';
 import '../services/database_service.dart';
 import '../services/sync_service.dart';
+import '../utils/currency_converter.dart';
 
 class ProductProvider with ChangeNotifier {
   List<Product> _products = [];
@@ -54,11 +55,34 @@ class ProductProvider with ChangeNotifier {
     }
   }
 
+  /// Fige [currency] sur les produits dont la devise est inconnue.
+  ///
+  /// À appeler juste avant un changement de la devise d'affichage : ces prix
+  /// se lisaient jusque-là dans l'ancienne devise et deviendraient faux. Rien
+  /// n'est renvoyé au serveur, qui ne stocke pas cette colonne.
+  Future<void> freezeUnknownCurrency(String currency) async {
+    final code = CurrencyConverter.normalizeCode(currency);
+    if (code == null) return;
+    try {
+      final db = await DatabaseService.instance.database;
+      await db.update('products', {'currency': code},
+          where: 'currency IS NULL');
+      _products = [
+        for (final p in _products)
+          p.currency == null ? p.copyWith(currency: code) : p,
+      ];
+      notifyListeners();
+    } catch (e) {
+      debugPrint('[ProductProvider] Error freezing product currency: $e');
+    }
+  }
+
   Future<void> addProduct({
     required String name,
     required double price,
     String? photoPath,
     String? description,
+    String? currency,
   }) async {
     final nowStr = DateTime.now().toIso8601String();
     final newProduct = Product(
@@ -67,6 +91,7 @@ class ProductProvider with ChangeNotifier {
       price: price,
       photoPath: photoPath,
       description: description?.trim(),
+      currency: currency,
       createdAt: nowStr,
       updatedAt: nowStr,
       isSynced: false,
