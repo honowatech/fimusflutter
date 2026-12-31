@@ -45,6 +45,7 @@ void showAccountsSheet(BuildContext context) {
                           ),
                         ),
                         IconButton(
+                          tooltip: l10n.close,
                           icon: const Icon(AppIcons.close),
                           onPressed: () => Navigator.pop(sheetContext),
                         ),

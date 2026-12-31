@@ -574,7 +574,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               labelText: l10n.passwordResetNewPassword,
               prefixIcon: const Icon(AppIcons.lock),
               suffixIcon: IconButton(
-                tooltip: l10n.passwordResetNewPassword,
+                tooltip: _obscurePassword ? l10n.showPassword : l10n.hidePassword,
                 icon: Icon(
                   _obscurePassword ? AppIcons.hidden : AppIcons.visible,
                 ),

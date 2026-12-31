@@ -6,6 +6,7 @@ import '../models/operator.dart';
 import '../widgets/searchable_country_dropdown.dart';
 import '../utils/countries_data.dart';
 import '../utils/app_theme.dart';
+import '../widgets/submit_on_enter.dart';
 
 class AddOperatorScreen extends StatefulWidget {
   final TelecomOperator? operator;
@@ -55,8 +56,14 @@ class _AddOperatorScreenState extends State<AddOperatorScreen> {
     }
   }
 
+  // Entrée dans un champ valide le formulaire, comme son bouton principal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: _save,
+        child: _buildForm(context),
+      );
+
+  Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     
     return Scaffold(

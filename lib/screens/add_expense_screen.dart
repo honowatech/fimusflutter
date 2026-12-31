@@ -16,6 +16,7 @@ import 'package:uuid/uuid.dart';
 import 'expense_screen.dart';
 import 'main_screen.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/submit_on_enter.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   final bool isIncome;
@@ -178,8 +179,14 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     }
   }
 
+  // Entrée dans un champ valide le formulaire, comme son bouton principal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: _save,
+        child: _buildForm(context),
+      );
+
+  Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final categories = _isIncome
         ? Provider.of<ExpenseProvider>(context).incomeCategories

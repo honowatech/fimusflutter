@@ -671,12 +671,14 @@ class _OperationScreenState extends State<OperationScreen> {
                         suffixIcon: _isPhoneField(field)
                             ? (PlatformCapabilities.of(context).canPickContact
                                 ? IconButton(
+                                    tooltip: l10n.pickContactTooltip,
                                     icon: Icon(AppIcons.contactPhone, color: _operatorAccentColor),
                                     onPressed: () => _pickContact(controller),
                                   )
                                 : null)
                             : _isMerchantCodeField(field)
                                 ? IconButton(
+                                    tooltip: l10n.scanMerchantCode,
                                     icon: Icon(AppIcons.qrScan, color: _operatorAccentColor),
                                     onPressed: () async {
                                       final result = await Navigator.push(
@@ -774,6 +776,7 @@ class _OperationScreenState extends State<OperationScreen> {
                               // Pas de carnet d'adresses sur web : saisie manuelle.
                               suffixIcon: PlatformCapabilities.of(context).canPickContact
                                   ? IconButton(
+                                      tooltip: l10n.pickContactTooltip,
                                       icon: Icon(AppIcons.contactPhone, color: _operatorAccentColor),
                                       onPressed: () => _pickContact(_controllers['contact']!),
                                     )

@@ -100,6 +100,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ],
           ),
           IconButton(
+            tooltip: l10n.clearHistoryTooltip,
             icon: const Icon(AppIcons.deleteAll),
             onPressed: () async {
               if (!await showAppConfirm(

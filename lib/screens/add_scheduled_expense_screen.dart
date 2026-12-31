@@ -14,6 +14,7 @@ import '../widgets/app_pickers.dart';
 import '../widgets/category_form_field.dart';
 import 'package:uuid/uuid.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/submit_on_enter.dart';
 
 /// Formulaire de création / modification d'une dépense programmée.
 /// Calqué sur [AddExpenseScreen] mais avec une date ET une heure d'échéance,
@@ -182,8 +183,14 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
     return '$date à $time';
   }
 
+  // Entrée dans un champ valide le formulaire, comme son bouton principal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: _save,
+        child: _buildForm(context),
+      );
+
+  Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final categories = Provider.of<ExpenseProvider>(context).expenseCategories;
     final accounts = Provider.of<AccountProvider>(context).accounts;

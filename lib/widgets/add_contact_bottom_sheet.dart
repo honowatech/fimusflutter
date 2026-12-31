@@ -5,6 +5,7 @@ import '../providers/contact_provider.dart';
 import '../utils/app_theme.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
+import 'submit_on_enter.dart';
 
 class AddContactBottomSheet extends StatefulWidget {
   const AddContactBottomSheet({super.key, this.allowLabel = true});
@@ -88,8 +89,14 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
     }
   }
 
+  // Entrée dans un champ valide le formulaire, comme son bouton principal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: _isLoading ? null : _submit,
+        child: _buildForm(context),
+      );
+
+  Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;

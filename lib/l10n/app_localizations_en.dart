@@ -2970,4 +2970,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scheduleSavedNoReminder =>
       'Scheduled expense saved. The reminder will be sent to your phone.';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get copyUsername => 'Copy username';
+
+  @override
+  String get callAction => 'Call';
+
+  @override
+  String get pickContactTooltip => 'Pick from contacts';
+
+  @override
+  String get deleteDigit => 'Delete last digit';
+
+  @override
+  String get clearHistoryTooltip => 'Clear history';
 }

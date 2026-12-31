@@ -15,6 +15,7 @@ import 'app_feedback.dart';
 import 'empty_state.dart';
 import 'add_contact_bottom_sheet.dart';
 import 'app_icons.dart';
+import 'submit_on_enter.dart';
 
 class AddAccountBottomSheet extends StatefulWidget {
   final VoidCallback? onSuccess;
@@ -120,6 +121,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                         ),
                       ),
                       IconButton(
+                        tooltip: l10n.close,
                         icon: const Icon(AppIcons.close),
                         onPressed: () => Navigator.pop(sheetContext),
                       ),
@@ -347,8 +349,14 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
     }
   }
 
+  // Entrée dans un champ valide le formulaire, comme son bouton principal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: _isLoading ? null : _submit,
+        child: _buildForm(context),
+      );
+
+  Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;

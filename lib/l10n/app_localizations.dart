@@ -5253,6 +5253,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Dépense programmée enregistrée. Le rappel sera envoyé sur votre téléphone.'**
   String get scheduleSavedNoReminder;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le mot de passe'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le mot de passe'**
+  String get hidePassword;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la recherche'**
+  String get clearSearch;
+
+  /// No description provided for @copyUsername.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier l\'identifiant'**
+  String get copyUsername;
+
+  /// No description provided for @callAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get callAction;
+
+  /// No description provided for @pickContactTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans les contacts'**
+  String get pickContactTooltip;
+
+  /// No description provided for @deleteDigit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer le dernier chiffre'**
+  String get deleteDigit;
+
+  /// No description provided for @clearHistoryTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer l\'historique'**
+  String get clearHistoryTooltip;
 }
 
 class _AppLocalizationsDelegate

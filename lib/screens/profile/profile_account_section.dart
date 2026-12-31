@@ -34,13 +34,16 @@ class ProfileAccountSection extends StatelessWidget {
                 icon: AppIcons.profileSelected,
                 title: authProvider.user?['name'] ?? l10n.user,
                 subtitle: email.isEmpty ? null : email,
+                selectable: true,
               ),
               const Divider(height: 1),
               AppListRow(
                 icon: AppIcons.key,
                 title: l10n.myPseudo,
                 subtitle: authProvider.userPseudo ?? l10n.notDefined,
+                selectable: true,
                 trailing: IconButton(
+                  tooltip: l10n.copyUsername,
                   icon: const Icon(AppIcons.copy),
                   onPressed: () {
                     final pseudo = authProvider.userPseudo;

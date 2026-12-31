@@ -5,6 +5,7 @@ import '../../providers/theme_provider.dart';
 import '../../utils/app_theme.dart';
 import 'profile_preference_block.dart';
 import '../../widgets/app_icons.dart';
+import '../../widgets/app_tappable.dart';
 
 /// Bloc « Couleur du thème » : palette de couleurs de marque.
 class ProfileBrandColorBlock extends StatelessWidget {
@@ -44,7 +45,7 @@ class ProfileBrandColorBlock extends StatelessWidget {
                 children: colors.map((c) {
                   final isSelected =
                       themeProvider.primaryColor.toARGB32() == c.toARGB32();
-                  return GestureDetector(
+                  return AppTappable(
                     onTap: () => themeProvider.setPrimaryColor(c),
                     child: CircleAvatar(
                       backgroundColor: c,

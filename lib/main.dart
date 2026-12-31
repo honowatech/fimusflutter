@@ -26,8 +26,11 @@ import 'screens/main_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/complete_profile_screen.dart';
 import 'providers/app_config_provider.dart';
+import 'widgets/app_loading_screen.dart';
 import 'widgets/dev_mode_banner.dart';
 import 'widgets/force_update_gate.dart';
+import 'widgets/keyboard_focus_ring.dart';
+import 'widgets/web_app_frame.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -40,6 +43,7 @@ import 'config/platform_capabilities.dart';
 import 'utils/api_config.dart';
 import 'utils/app_routes.dart';
 import 'utils/app_theme.dart';
+import 'utils/web_loader.dart';
 import 'services/database_service.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -324,27 +328,40 @@ class FimusApp extends StatelessWidget {
             textDirection: TextDirection.ltr,
             // Mise à jour Play Store obligatoire dès que l'appareil est en
             // ligne : l'écran bloquant recouvre tout, dialogues compris.
-            child: ForceUpdateGate(
-              child: Column(
-                children: [
-                  // En edge-to-edge, la banner DEV doit passer sous la barre de
-                  // statut ; le navigateur perd alors son padding top (déjà
-                  // consommé par la banner) pour éviter un double décalage.
-                  if (showDevBanner)
-                    const SafeArea(
-                      bottom: false,
-                      child: DevModeBanner(),
+            //
+            // Sur le web : anneau de focus au clavier par-dessus tout, et
+            // colonne centrée quand la fenêtre est large (phase 5 de
+            // docs/plan-refonte-visuelle.md). Sans effet sur mobile.
+            child: KeyboardFocusRing(
+              child: WebAppFrame(
+                child: ForceUpdateGate(
+                  // `Builder` : le contexte doit être pris sous le cadre, dont
+                  // le MediaQuery porte la largeur de la colonne.
+                  child: Builder(
+                    builder: (context) => Column(
+                      children: [
+                        // En edge-to-edge, la banner DEV doit passer sous la
+                        // barre de statut ; le navigateur perd alors son
+                        // padding top (déjà consommé par la banner) pour
+                        // éviter un double décalage.
+                        if (showDevBanner)
+                          const SafeArea(
+                            bottom: false,
+                            child: DevModeBanner(),
+                          ),
+                        Expanded(
+                          child: showDevBanner
+                              ? MediaQuery.removePadding(
+                                  context: context,
+                                  removeTop: true,
+                                  child: child ?? const SizedBox.shrink(),
+                                )
+                              : child ?? const SizedBox.shrink(),
+                        ),
+                      ],
                     ),
-                  Expanded(
-                    child: showDevBanner
-                        ? MediaQuery.removePadding(
-                            context: context,
-                            removeTop: true,
-                            child: child ?? const SizedBox.shrink(),
-                          )
-                        : child ?? const SizedBox.shrink(),
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -445,30 +462,44 @@ class _AuthGateState extends State<_AuthGate> with WidgetsBindingObserver {
     }
   }
 
+  bool _webLoaderDismissed = false;
+
+  /// Web : retire l'écran d'attente HTML une fois le premier vrai écran
+  /// affiché (il recouvrait jusque-là l'écran d'attente Flutter, identique).
+  void _dismissWebLoader() {
+    if (_webLoaderDismissed) return;
+    _webLoaderDismissed = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => dismissWebLoader());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Logo de l'écran de connexion décodé d'avance, pour qu'il soit là dès
+    // le premier affichage de l'écran.
+    if (kIsWeb) {
+      precacheImage(const AssetImage('assets/images/logo.png'), context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_hasSeenOnboarding == null) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const AppLoadingScreen();
     }
 
     if (!_hasSeenOnboarding!) {
+      _dismissWebLoader();
       return const WelcomeScreen();
     }
 
     final authStatus = context.watch<AuthProvider>().status;
+    if (authStatus != AuthStatus.unknown) _dismissWebLoader();
     final securityProvider = context.watch<SecurityProvider>();
 
     switch (authStatus) {
       case AuthStatus.unknown:
-        return const Scaffold(
-          body: Center(
-            child: CircularProgressIndicator(),
-          ),
-        );
+        return const AppLoadingScreen();
       case AuthStatus.authenticated:
         if (!context.watch<AuthProvider>().isProfileComplete) {
           return const CompleteProfileScreen();

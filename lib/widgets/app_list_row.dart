@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_theme.dart';
 import 'app_icons.dart';
+import 'app_selectable.dart';
 
 /// Ligne de liste maison (historiques, réglages) : pastille d'icône, titre,
 /// sous-titre optionnel et zone de droite libre (montant, interrupteur…).
@@ -50,6 +51,11 @@ class AppListRow extends StatelessWidget {
   /// `false` atténue la ligne et neutralise ses appuis.
   final bool enabled;
 
+  /// Rend titre et sous-titre sélectionnables à la souris sur le web, pour
+  /// une ligne qui affiche une valeur à copier (identifiant, référence,
+  /// code). Sans effet sur une ligne cliquable ni sur mobile.
+  final bool selectable;
+
   const AppListRow({
     super.key,
     this.icon,
@@ -71,6 +77,7 @@ class AppListRow extends StatelessWidget {
     this.subtitleMaxLines = 2,
     this.titleTrailing,
     this.enabled = true,
+    this.selectable = false,
   });
 
   @override
@@ -97,55 +104,61 @@ class AppListRow extends StatelessWidget {
       trail = Icon(AppIcons.chevron, size: 20, color: scheme.onSurfaceVariant);
     }
 
+    final Widget textColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                maxLines: titleMaxLines,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: destructive ? scheme.error : scheme.onSurface,
+                ),
+              ),
+            ),
+            if (titleTrailing != null) ...[
+              const SizedBox(width: AppSpacing.sm),
+              titleTrailing!,
+            ],
+          ],
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle!,
+            maxLines: subtitleMaxLines,
+            overflow: subtitleMaxLines == null ? null : TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+        if (footer != null) ...[const SizedBox(height: AppSpacing.xs), footer!],
+      ],
+    );
+    // Texte sélectionnable à la souris sur le web (identifiant, référence,
+    // code à copier). Une ligne cliquable garde son clic.
+    final canSelect = selectable &&
+        enabled &&
+        onTap == null &&
+        onLongPress == null &&
+        AppSelectable.active &&
+        !AppSelectable.isInsideTappable(context);
+    final texts = canSelect
+        ? AppSelectable(enabled: true, child: textColumn)
+        : textColumn;
+
     final row = Padding(
       padding: padding,
       child: Row(
         children: [
           if (lead != null) ...[lead, const SizedBox(width: AppSpacing.md)],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        title,
-                        maxLines: titleMaxLines,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: destructive ? scheme.error : scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    if (titleTrailing != null) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      titleTrailing!,
-                    ],
-                  ],
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle!,
-                    maxLines: subtitleMaxLines,
-                    overflow: subtitleMaxLines == null
-                        ? null
-                        : TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-                if (footer != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  footer!,
-                ],
-              ],
-            ),
-          ),
+          Expanded(child: texts),
           if (trail != null) ...[const SizedBox(width: AppSpacing.md), trail],
         ],
       ),

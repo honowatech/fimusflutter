@@ -18,6 +18,7 @@ import '../widgets/app_icons.dart';
 import '../widgets/section_header.dart';
 import '../widgets/skeleton.dart';
 import '../utils/app_theme.dart';
+import '../widgets/submit_on_enter.dart';
 
 class LoginScreen extends StatefulWidget {
   /// Mode « Ajouter un compte » (multicompte) : ouvert depuis le profil
@@ -624,8 +625,14 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  // Entrée dans un champ valide le formulaire, comme son bouton principal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: _isLoading ? null : _login,
+        child: _buildForm(context),
+      );
+
+  Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     
@@ -646,6 +653,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: IconButton(
+                        tooltip: l10n.back,
                         icon: const Icon(AppIcons.back),
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -683,6 +691,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       labelText: l10n.password,
                       prefixIcon: const Icon(AppIcons.lock),
                       suffixIcon: IconButton(
+                        tooltip: _obscurePassword ? l10n.showPassword : l10n.hidePassword,
                         icon: Icon(
                           _obscurePassword ? AppIcons.hidden : AppIcons.visible,
                         ),

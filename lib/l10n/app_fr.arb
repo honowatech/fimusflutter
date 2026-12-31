@@ -953,5 +953,13 @@
   "deleteCategoryConfirm": "Voulez-vous vraiment supprimer la catégorie « {name} » ?",
   "@deleteCategoryConfirm": {"placeholders": {"name": {"type": "String"}}},
   "currentBalance": "Solde actuel",
-  "scheduleSavedNoReminder": "Dépense programmée enregistrée. Le rappel sera envoyé sur votre téléphone."
+  "scheduleSavedNoReminder": "Dépense programmée enregistrée. Le rappel sera envoyé sur votre téléphone.",
+  "showPassword": "Afficher le mot de passe",
+  "hidePassword": "Masquer le mot de passe",
+  "clearSearch": "Effacer la recherche",
+  "copyUsername": "Copier l'identifiant",
+  "callAction": "Appeler",
+  "pickContactTooltip": "Choisir dans les contacts",
+  "deleteDigit": "Effacer le dernier chiffre",
+  "clearHistoryTooltip": "Effacer l'historique"
 }

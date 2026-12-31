@@ -398,6 +398,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                             ? _buildIconButton(
                                 AppIcons.fingerprint,
                                 _triggerBiometrics,
+                                tooltip: l10n.fingerprintFaceId,
                                 color: theme.colorScheme.primary,
                                 enabled: canType,
                               )
@@ -406,6 +407,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                         _buildIconButton(
                           AppIcons.backspace,
                           _onDelete,
+                          tooltip: l10n.deleteDigit,
                           enabled: canType,
                         ),
                       ],
@@ -455,6 +457,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
   Widget _buildIconButton(
     IconData icon,
     VoidCallback onPressed, {
+    required String tooltip,
     Color? color,
     bool enabled = true,
   }) {
@@ -463,6 +466,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
       width: _keySize,
       height: _keySize,
       child: IconButton(
+        tooltip: tooltip,
         onPressed: enabled ? onPressed : null,
         icon: Icon(
           icon,

@@ -1,3 +1,4 @@
+import 'submit_on_enter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
@@ -63,7 +64,10 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
         widget.onChanged?.call(selection);
       },
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-        return TextFormField(
+        // Entrée choisit la suggestion surlignée : elle ne doit pas valider
+        // le formulaire englobant.
+        return NoSubmitOnEnter(
+          child: TextFormField(
           controller: controller,
           focusNode: focusNode,
           decoration: InputDecoration(labelText: widget.labelText),
@@ -90,6 +94,7 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
             widget.onSaved?.call(normalized);
           },
           onFieldSubmitted: (_) => onFieldSubmitted(),
+          ),
         );
       },
       optionsViewBuilder: (context, onSelected, options) {

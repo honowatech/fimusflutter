@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
+import 'app_selectable.dart';
 
 /// Ton d'un montant : neutre, revenu, dépense, ou déduit du signe.
 enum AmountTone { neutral, income, expense, bySign }
@@ -40,6 +41,11 @@ class AmountText extends StatelessWidget {
   /// profil.
   final bool italic;
 
+  /// Sélection du montant à la souris (web). `null` : automatique, c'est-à-dire
+  /// sélectionnable sauf dans un élément cliquable, où la sélection prendrait
+  /// le clic destiné à la ligne ou au bouton.
+  final bool? selectable;
+
   const AmountText(
     this.amount, {
     super.key,
@@ -52,6 +58,7 @@ class AmountText extends StatelessWidget {
     this.color,
     this.approximate = false,
     this.italic = false,
+    this.selectable,
   });
 
   @override
@@ -81,7 +88,7 @@ class AmountText extends StatelessWidget {
         : amount.abs().formatAmountDouble(decimalPlaces: decimalPlaces!);
     final sign = amount < 0 ? '-' : (signed && amount > 0 ? '+' : '');
 
-    return Text.rich(
+    final text = Text.rich(
       TextSpan(
         style: base?.copyWith(
           color: color,
@@ -115,5 +122,9 @@ class AmountText extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
+
+    final canSelect = AppSelectable.active &&
+        (selectable ?? !AppSelectable.isInsideTappable(context));
+    return canSelect ? AppSelectable(enabled: true, child: text) : text;
   }
 }

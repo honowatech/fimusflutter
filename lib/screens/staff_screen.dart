@@ -103,6 +103,7 @@ class StaffScreenState extends State<StaffScreen> {
                 prefixIcon: const Icon(AppIcons.search),
                 suffixIcon: searching
                     ? IconButton(
+                        tooltip: l10n.clearSearch,
                         icon: const Icon(AppIcons.close),
                         onPressed: () {
                           _searchController.clear();
@@ -238,6 +239,7 @@ class StaffScreenState extends State<StaffScreen> {
                                     // Appel direct
                                     if (hasPhone)
                                       IconButton(
+                                        tooltip: l10n.callAction,
                                         icon: Icon(
                                           AppIcons.phone,
                                           color: scheme.primary,
