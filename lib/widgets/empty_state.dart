@@ -34,8 +34,12 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    // Défilable : dans une zone de hauteur fixe (graphique, page courte), un
+    // texte agrandi par la taille de police système défile au lieu de
+    // déborder.
     return Center(
-      child: ConstrainedBox(
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
         child: Padding(
           padding: EdgeInsets.all(compact ? AppSpacing.lg : AppSpacing.xl),
@@ -82,6 +86,7 @@ class EmptyState extends StatelessWidget {
               ],
             ],
           ),
+        ),
         ),
       ),
     );

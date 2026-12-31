@@ -55,6 +55,39 @@ class SubmitOnEnter extends StatelessWidget {
   }
 }
 
+/// Variante pour un dialogue à champs de saisie : Entrée dans un champ d'une
+/// ligne actionne le bouton principal du dialogue, c'est-à-dire le dernier de
+/// ses boutons d'action (« Enregistrer », « Activer »…). Si ce bouton est
+/// désactivé (envoi en cours), la touche est sans effet.
+class SubmitDialogOnEnter extends StatelessWidget {
+  const SubmitDialogOnEnter({super.key, required this.child});
+
+  final Widget child;
+
+  static void _pressPrimaryButton(BuildContext context) {
+    ButtonStyleButton? primary;
+    void visit(Element element) {
+      final widget = element.widget;
+      if (widget is TextButton ||
+          widget is FilledButton ||
+          widget is ElevatedButton ||
+          widget is OutlinedButton) {
+        primary = widget as ButtonStyleButton;
+      }
+      element.visitChildren(visit);
+    }
+
+    (context as Element).visitChildren(visit);
+    primary?.onPressed?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) => SubmitOnEnter(
+        onSubmit: () => _pressPrimaryButton(context),
+        child: child,
+      );
+}
+
 /// Soustrait un champ à [SubmitOnEnter] : Entrée y garde son rôle propre
 /// (choisir la suggestion d'une liste d'autocomplétion, par exemple).
 class NoSubmitOnEnter extends StatelessWidget {

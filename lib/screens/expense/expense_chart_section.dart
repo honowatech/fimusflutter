@@ -90,16 +90,16 @@ class ExpenseChartSection extends StatelessWidget {
         ),
         if (dailyData.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          // `Wrap` : en grande police, la seconde entrée passe à la ligne.
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.xs,
             children: [
-              if (showIncome) ...[
+              if (showIncome)
                 _LegendItem(color: colorScheme.income, label: l10n.incomes),
-              ],
-              if (showIncome && showExpense) const SizedBox(width: AppSpacing.lg),
-              if (showExpense) ...[
+              if (showExpense)
                 _LegendItem(color: colorScheme.expense, label: l10n.expenses),
-              ],
             ],
           ),
         ],

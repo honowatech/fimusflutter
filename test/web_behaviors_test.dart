@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import 'package:monitrack/models/contact.dart';
 import 'package:monitrack/providers/contact_provider.dart';
+import 'package:monitrack/providers/profile_provider.dart';
+import 'package:monitrack/screens/profile/dialogs/profile_identity_dialog.dart';
 import 'package:monitrack/screens/login_screen.dart';
 import 'package:monitrack/utils/app_theme.dart';
 import 'package:monitrack/widgets/add_contact_bottom_sheet.dart';
@@ -230,6 +232,87 @@ void main() {
       await entree(tester);
       await tester.pumpAndSettle();
       expect(contacts.appels, 1);
+    });
+
+    testWidgets(
+        'dialogue à champ : Entrée actionne le bouton principal, pas '
+        '« Annuler »', (tester) async {
+      var enregistrements = 0;
+      var annulations = 0;
+      await tester.pumpWidget(app(Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (ctx) => SubmitDialogOnEnter(
+              child: AlertDialog(
+                content: const TextField(),
+                actions: [
+                  TextButton(
+                    onPressed: () => annulations++,
+                    child: const Text('Annuler'),
+                  ),
+                  TextButton(
+                    onPressed: () => enregistrements++,
+                    child: const Text('Enregistrer'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          child: const Text('ouvrir'),
+        ),
+      )));
+      await tester.tap(find.text('ouvrir'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      await entree(tester);
+      expect(enregistrements, 1);
+      expect(annulations, 0);
+    });
+
+    testWidgets('dialogue à champ : bouton principal désactivé, Entrée sans '
+        'effet', (tester) async {
+      var annulations = 0;
+      await tester.pumpWidget(app(SubmitDialogOnEnter(
+        child: Column(
+          children: [
+            const TextField(),
+            TextButton(
+              onPressed: () => annulations++,
+              child: const Text('Annuler'),
+            ),
+            const TextButton(onPressed: null, child: Text('Activer')),
+          ],
+        ),
+      )));
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      await entree(tester);
+      expect(annulations, 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('dialogue d’identité du profil : Entrée enregistre',
+        (tester) async {
+      final profil = ProfileProvider();
+      await tester.pumpWidget(ChangeNotifierProvider<ProfileProvider>.value(
+        value: profil,
+        child: app(Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showEditNameDialog(context),
+            child: const Text('ouvrir'),
+          ),
+        )),
+      ));
+      await tester.tap(find.text('ouvrir'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Awa');
+      await tester.pump();
+      await entree(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(profil.profile.firstName, 'Awa');
     });
   });
 

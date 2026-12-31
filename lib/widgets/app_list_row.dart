@@ -159,7 +159,18 @@ class AppListRow extends StatelessWidget {
         children: [
           if (lead != null) ...[lead, const SizedBox(width: AppSpacing.md)],
           Expanded(child: texts),
-          if (trail != null) ...[const SizedBox(width: AppSpacing.md), trail],
+          if (trail != null) ...[
+            const SizedBox(width: AppSpacing.md),
+            // Un montant long en grande police ne doit ni pousser la ligne
+            // hors de l'écran ni écraser le titre : il est borné, et tronqué
+            // au besoin.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.5,
+              ),
+              child: trail,
+            ),
+          ],
         ],
       ),
     );

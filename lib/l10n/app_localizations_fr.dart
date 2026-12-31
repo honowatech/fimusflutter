@@ -151,6 +151,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accounts => 'Comptes';
 
   @override
+  String get accountSingular => 'Compte';
+
+  @override
   String get newOperation => 'Nouvelle opération';
 
   @override

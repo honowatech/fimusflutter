@@ -653,19 +653,31 @@ class _StepIndicator extends StatelessWidget {
     ];
     final current = _ResetStep.values.indexOf(step);
 
-    return Row(
-      children: [
-        for (var i = 0; i < labels.length; i++) ...[
+    // Chaque étape dispose au plus d'un tiers de la largeur (moins les
+    // traits de liaison) : en grande police ou avec un libellé long, le texte
+    // passe sur deux lignes au lieu de déborder.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxStepWidth =
+            (constraints.maxWidth - 2 * AppSpacing.lg) / labels.length;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < labels.length; i++) ...[
           if (i > 0)
             Expanded(
               child: Container(
                 height: 2,
+                // À mi-hauteur des pastilles de 28 px.
+                margin: const EdgeInsets.only(top: 13),
                 color: i <= current
                     ? theme.colorScheme.primary
                     : theme.colorScheme.outlineVariant,
               ),
             ),
-          Column(
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxStepWidth),
+            child: Column(
             children: [
               Container(
                 width: 28,
@@ -696,6 +708,9 @@ class _StepIndicator extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 labels[i],
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: i == current
                       ? theme.colorScheme.primary
@@ -706,9 +721,12 @@ class _StepIndicator extends StatelessWidget {
                 ),
               ),
             ],
+            ),
           ),
-        ],
-      ],
+            ],
+          ],
+        );
+      },
     );
   }
 }

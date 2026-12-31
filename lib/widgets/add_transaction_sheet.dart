@@ -74,7 +74,7 @@ class AddTransactionSheet {
                 AppListRow(
                   icon: AppIcons.account,
                   iconColor: scheme.info,
-                  title: 'Compte',
+                  title: l10n.accountSingular,
                   onTap: () {
                     Navigator.pop(dialogContext);
                     WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -43,29 +43,72 @@ class AppTheme {
 
   static ThemeData dark(Color seed) => _build(_scheme(seed, Brightness.dark));
 
-  /// Accent lisible dans le mode demandé. La couleur de marque par défaut
-  /// (#07929C) passe telle quelle en clair ; une couleur trop claire (jaune…)
-  /// est assombrie, et en sombre l'accent est éclairci et un peu désaturé.
+  // Fonds neutres de référence, communs au schéma et au calcul de l'accent.
+  static const _lightSurface = Colors.white;
+  static const _lightPage = Color(0xFFF6F7F8);
+  static const _lightInverseSurface = Color(0xFF1C2024);
+  static const _darkSurface = Color(0xFF171A1D);
+  static const _darkPage = Color(0xFF0F1113);
+  static const _darkInverseSurface = Color(0xFFECEFF1);
+
+  /// Contraste minimal du texte courant (WCAG 2.1 AA).
+  static const _minTextContrast = 4.5;
+
+  /// Rapport de contraste WCAG entre deux couleurs opaques.
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+  }
+
+  /// Ajuste la seule luminosité de [color] (teinte et saturation conservées)
+  /// jusqu'à atteindre le contraste AA sur [background] : vers le sombre sur
+  /// un fond clair, vers le clair sur un fond sombre.
+  static Color _readableOn(Color color, Color background) {
+    final darken = background.computeLuminance() > 0.5;
+    final hsl = HSLColor.fromColor(color);
+    var lightness = hsl.lightness;
+    var result = color;
+    while (_contrast(result, background) < _minTextContrast &&
+        (darken ? lightness > 0 : lightness < 1)) {
+      lightness = (lightness + (darken ? -0.01 : 0.01)).clamp(0.0, 1.0);
+      result = hsl.withLightness(lightness).toColor();
+    }
+    return result;
+  }
+
+  /// Accent lisible dans le mode demandé : il sert de couleur de texte (liens,
+  /// boutons texte) et de fond de bouton plein, donc il doit tenir 4,5:1 sur
+  /// le fond de page comme sur les cartes. En clair, la couleur choisie est
+  /// assombrie juste ce qu'il faut (la couleur de marque #07929C devient
+  /// #067B84) ; en sombre, elle est éclaircie et un peu désaturée.
   static Color _accent(Color seed, Brightness brightness) {
     final hsl = HSLColor.fromColor(seed);
     if (brightness == Brightness.light) {
-      return hsl.lightness <= 0.42 ? seed : hsl.withLightness(0.42).toColor();
+      final base =
+          hsl.lightness <= 0.42 ? seed : hsl.withLightness(0.42).toColor();
+      // Le fond de page est le plus sombre des fonds clairs : s'il passe, les
+      // cartes blanches passent aussi.
+      return _readableOn(base, _lightPage);
     }
-    return hsl
+    final base = hsl
         .withLightness(math.max(hsl.lightness, 0.50))
         .withSaturation(math.min(hsl.saturation, 0.62))
         .toColor();
+    return _readableOn(base, _darkSurface);
   }
 
   static ColorScheme _scheme(Color seed, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final accent = _accent(seed, brightness);
+    // Texte sur bouton plein : celui du blanc ou du noir qui contraste le plus.
+    const darkInk = Color(0xFF0F1113);
     final onAccent =
-        ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
+        _contrast(Colors.white, accent) >= _contrast(darkInk, accent)
             ? Colors.white
-            : const Color(0xFF0F1113);
+            : darkInk;
 
-    final surface = isDark ? const Color(0xFF171A1D) : Colors.white;
+    final surface = isDark ? _darkSurface : _lightSurface;
     final onSurface =
         isDark ? const Color(0xFFECEFF1) : const Color(0xFF14181B);
     final accentContainer = Color.alphaBlend(
@@ -106,16 +149,18 @@ class AppTheme {
           isDark ? const Color(0xFF252A2E) : const Color(0xFFE7EAEC),
       surfaceContainerHighest:
           isDark ? const Color(0xFF2C3237) : const Color(0xFFE1E4E7),
-      outline: isDark ? const Color(0xFF4A535B) : const Color(0xFFB4BCC4),
+      // Bordure des champs, cases et boutons à contour : 3:1 sur la page et
+      // sur les cartes, seuil des éléments d'interface.
+      outline: isDark ? const Color(0xFF5C6872) : const Color(0xFF828F9D),
       outlineVariant:
           isDark ? const Color(0xFF2A3035) : const Color(0xFFE3E6E9),
-      inverseSurface:
-          isDark ? const Color(0xFFECEFF1) : const Color(0xFF1C2024),
+      inverseSurface: isDark ? _darkInverseSurface : _lightInverseSurface,
       onInverseSurface:
           isDark ? const Color(0xFF171A1D) : const Color(0xFFF2F4F5),
-      inversePrimary: _accent(
-        seed,
-        isDark ? Brightness.light : Brightness.dark,
+      // Action des toasts : l'accent de l'autre mode, lisible sur leur fond.
+      inversePrimary: _readableOn(
+        _accent(seed, isDark ? Brightness.light : Brightness.dark),
+        isDark ? _darkInverseSurface : _lightInverseSurface,
       ),
       surfaceTint: Colors.transparent,
     );
@@ -124,9 +169,7 @@ class AppTheme {
   /// Fond de page : un cran sous `surface`, pour que cartes et champs s'en
   /// détachent par un simple filet, sans ombre.
   static Color _pageBackground(ColorScheme scheme) =>
-      scheme.brightness == Brightness.dark
-          ? const Color(0xFF0F1113)
-          : const Color(0xFFF6F7F8);
+      scheme.brightness == Brightness.dark ? _darkPage : _lightPage;
 
   static TextTheme _textTheme(ColorScheme scheme) {
     final base = GoogleFonts.outfitTextTheme().apply(
@@ -387,18 +430,25 @@ class AppTheme {
       ),
       // Interrupteur plein, sans le contour ni la pastille grise de Material 3.
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled)
-              ? scheme.surface.withValues(alpha: 0.7)
-              : Colors.white,
-        ),
+        // Pastille blanche, sauf sur une piste active claire (thème sombre)
+        // où elle prend la couleur du texte sur accent pour rester visible.
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return scheme.surface.withValues(alpha: 0.7);
+          }
+          return states.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : Colors.white;
+        }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return states.contains(WidgetState.disabled)
                 ? scheme.primary.withValues(alpha: 0.4)
                 : scheme.primary;
           }
-          return isDark ? scheme.outline : scheme.surfaceContainerHighest;
+          // Piste inactive : 3:1 sur la carte, sinon l'interrupteur éteint
+          // (pastille blanche sur gris très clair) ne se distingue pas.
+          return scheme.outline;
         }),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
         thumbIcon: const WidgetStatePropertyAll(null),
@@ -543,7 +593,7 @@ extension AppSemanticColors on ColorScheme {
   /// Teinte d'avertissement (orange/ambre) lisible dans les deux thèmes.
   Color get warning => _isDark
       ? const Color(0xFFFFB951) // ambre désaturé, contraste AA sur fond sombre
-      : const Color(0xFFEF6C00); // Colors.orange.shade800 historique
+      : const Color(0xFFB75300); // orange foncé : 4,5:1 sur le fond de page
 
   /// Fond des bandeaux et cartouches d'avertissement.
   Color get warningContainer =>
@@ -551,7 +601,7 @@ extension AppSemanticColors on ColorScheme {
 
   /// Texte et icônes posés sur [warningContainer].
   Color get onWarningContainer =>
-      _isDark ? const Color(0xFFFFDFA8) : const Color(0xFFFF6F00);
+      _isDark ? const Color(0xFFFFDFA8) : const Color(0xFFBA5100);
 
   /// Bordure des cartouches d'avertissement.
   Color get warningOutline =>
@@ -579,11 +629,11 @@ extension AppSemanticColors on ColorScheme {
 
   /// Teinte de dépense / montant négatif.
   Color get expense =>
-      _isDark ? const Color(0xFFFF8A80) : const Color(0xFFE53935);
+      _isDark ? const Color(0xFFFF8A80) : const Color(0xFFDC211C);
 
   /// Teinte de revenu / montant positif.
   Color get income =>
-      _isDark ? const Color(0xFF69F0AE) : const Color(0xFF00C853);
+      _isDark ? const Color(0xFF69F0AE) : const Color(0xFF008336);
 
   /// Ombre discrète des cartes, plus marquée en sombre pour rester perceptible.
   Color get cardShadow => _isDark

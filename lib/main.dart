@@ -340,15 +340,12 @@ class FimusApp extends StatelessWidget {
                   child: Builder(
                     builder: (context) => Column(
                       children: [
-                        // En edge-to-edge, la banner DEV doit passer sous la
-                        // barre de statut ; le navigateur perd alors son
+                        // En edge-to-edge, la banner DEV s'étend sous la
+                        // barre de statut (elle y peint sa couleur, sinon la
+                        // zone reste noire) ; le navigateur perd alors son
                         // padding top (déjà consommé par la banner) pour
                         // éviter un double décalage.
-                        if (showDevBanner)
-                          const SafeArea(
-                            bottom: false,
-                            child: DevModeBanner(),
-                          ),
+                        if (showDevBanner) const DevModeBanner(),
                         Expanded(
                           child: showDevBanner
                               ? MediaQuery.removePadding(

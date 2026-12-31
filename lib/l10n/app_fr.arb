@@ -48,6 +48,7 @@
   "dashboard": "Tableau de bord",
   "history": "Historique",
   "accounts": "Comptes",
+  "accountSingular": "Compte",
   "newOperation": "Nouvelle opération",
   "ussdMenu": "USSD",
   "expense": "Dépense",

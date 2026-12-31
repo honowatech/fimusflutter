@@ -268,7 +268,14 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
       // Gabarit des écrans d'entrée : fond de page neutre du thème et contenu
       // centré, limité à `_maxContentWidth` (utile sur le web).
       body: SafeArea(
-        child: Center(
+        // Sur un écran bas ou en grande police, le contenu défile au lieu de
+        // déborder ; sinon il occupe toute la hauteur, réparti comme avant.
+        child: LayoutBuilder(
+          builder: (context, viewport) => SingleChildScrollView(
+          child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: viewport.maxHeight),
+          child: IntrinsicHeight(
+          child: Center(
           child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _maxContentWidth),
           child: Column(
@@ -424,6 +431,10 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
             ],
           ),
           ),
+          ),
+          ),
+          ),
+          ),
         ),
       ),
     );
@@ -449,7 +460,12 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        child: Text(digit),
+        // La touche a une taille fixe : le chiffre suit la taille de police
+        // système jusqu'à ×1,3.
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: Text(digit),
+        ),
       ),
     );
   }

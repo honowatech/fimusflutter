@@ -22,6 +22,7 @@ import '../widgets/app_icons.dart';
 import '../widgets/app_list_row.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/skeleton.dart';
+import '../widgets/submit_on_enter.dart';
 
 class UssdScreen extends StatefulWidget {
   static final GlobalKey<UssdScreenState> globalKey =
@@ -291,7 +292,8 @@ class UssdScreenState extends State<UssdScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => SubmitDialogOnEnter(
+        child: AlertDialog(
         title: Text(l10n.editOperator),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -342,6 +344,7 @@ class UssdScreenState extends State<UssdScreen> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -371,7 +374,8 @@ class UssdScreenState extends State<UssdScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => SubmitDialogOnEnter(
+        child: AlertDialog(
         title: Text(l10n.addOperator),
         content: Form(
           key: formKey,
@@ -430,6 +434,7 @@ class UssdScreenState extends State<UssdScreen> {
             child: Text(l10n.save),
           ),
         ],
+      ),
       ),
     );
   }
@@ -512,7 +517,8 @@ class UssdProviderList extends StatelessWidget {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => SubmitDialogOnEnter(
+        child: AlertDialog(
         title: Text(l10n.editOperation),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -549,6 +555,7 @@ class UssdProviderList extends StatelessWidget {
             child: Text(l10n.save),
           ),
         ],
+      ),
       ),
     );
   }
