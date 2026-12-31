@@ -14,6 +14,10 @@ import 'password_reset_screen.dart';
 import 'register_screen.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/google_web_sign_in_button.dart';
+import '../widgets/app_icons.dart';
+import '../widgets/section_header.dart';
+import '../widgets/skeleton.dart';
+import '../utils/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
   /// Mode « Ajouter un compte » (multicompte) : ouvert depuis le profil
@@ -170,8 +174,8 @@ class _LoginScreenState extends State<LoginScreen> {
     return showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
-      // Transparent volontaire : la feuille dessine son propre fond arrondi.
-      backgroundColor: Colors.transparent,
+      // Fond, arrondi et poignée : ceux du thème (`bottomSheetTheme`).
+      showDragHandle: true,
       builder: (BuildContext context) {
         final l10n = AppLocalizations.of(context)!;
         return StatefulBuilder(
@@ -190,58 +194,42 @@ class _LoginScreenState extends State<LoginScreen> {
             }
 
             final theme = Theme.of(context);
-            return Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-              ),
+            return Padding(
               padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 24,
+                left: AppSpacing.xl,
+                right: AppSpacing.xl,
                 bottom: MediaQuery.of(context).viewInsets.bottom +
                     MediaQuery.of(context).padding.bottom +
-                    24,
+                    AppSpacing.xl,
               ),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.outlineVariant,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
                     Text(
                       l10n.finalizeRegistration,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
-                      ),
+                      style: theme.textTheme.titleLarge,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       l10n.finalizeRegistrationDesc,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.xl),
                     if (errorMessage != null)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 16.0),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                         child: Text(
                           errorMessage,
-                          style: TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.bold),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.error,
+                            fontWeight: FontWeight.w600,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -250,29 +238,28 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: pseudoController,
                       decoration: InputDecoration(
                         labelText: l10n.username,
-                        prefixIcon: const Icon(Icons.alternate_email),
+                        prefixIcon: const Icon(AppIcons.at),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       l10n.uniqueIdentifierDesc,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                     if (suggestions.isNotEmpty) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.md),
                       Text(
                         l10n.suggestionsLabel,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.primary,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.sm),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
                         children: suggestions.map((suggestion) {
                           final isSelected = pseudoController.text.trim() == suggestion;
                           return ChoiceChip(
@@ -285,140 +272,47 @@ class _LoginScreenState extends State<LoginScreen> {
                                 });
                               }
                             },
-                            selectedColor: theme.colorScheme.primaryContainer,
-                            labelStyle: TextStyle(
-                              fontSize: 12,
+                            labelStyle: theme.textTheme.labelMedium?.copyWith(
                               color: isSelected
                                   ? theme.colorScheme.onPrimaryContainer
                                   : theme.colorScheme.onSurface,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             ),
                           );
                         }).toList(),
                       ),
                     ],
-                    const SizedBox(height: 24),
 
-                    Text(
-                      l10n.accountType,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                    SectionHeader(l10n.accountType),
                     Row(
                       children: [
                         Expanded(
-                          child: InkWell(
+                          child: _TypeChoice(
+                            icon: AppIcons.profileSelected,
+                            label: l10n.individualProfile,
+                            isSelected: selectedType == 'particulier',
                             onTap: () {
                               setModalState(() => selectedType = 'particulier');
                             },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: selectedType == 'particulier'
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.outlineVariant,
-                                  width: selectedType == 'particulier' ? 2 : 1,
-                                ),
-                                color: selectedType == 'particulier'
-                                    ? theme.colorScheme.primary.withValues(alpha: 0.08)
-                                    // Non selectionne : aucun fond (transparent
-                                    // volontaire, la bordure suffit).
-                                    : Colors.transparent,
-                              ),
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    Icons.person_rounded,
-                                    color: selectedType == 'particulier'
-                                        ? theme.colorScheme.primary
-                                        : theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    l10n.individualProfile,
-                                    style: TextStyle(
-                                      fontWeight: selectedType == 'particulier'
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                      color: selectedType == 'particulier'
-                                          ? theme.colorScheme.primary
-                                          : theme.colorScheme.onSurface,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(
-                          child: InkWell(
+                          child: _TypeChoice(
+                            icon: AppIcons.business,
+                            label: l10n.professionalProfile,
+                            isSelected: selectedType == 'professionnel',
                             onTap: () {
                               setModalState(() => selectedType = 'professionnel');
                             },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: selectedType == 'professionnel'
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.outlineVariant,
-                                  width: selectedType == 'professionnel' ? 2 : 1,
-                                ),
-                                color: selectedType == 'professionnel'
-                                    ? theme.colorScheme.primary.withValues(alpha: 0.08)
-                                    // Non selectionne : aucun fond (transparent
-                                    // volontaire, la bordure suffit).
-                                    : Colors.transparent,
-                              ),
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    Icons.business_rounded,
-                                    color: selectedType == 'professionnel'
-                                        ? theme.colorScheme.primary
-                                        : theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    l10n.professionalProfile,
-                                    style: TextStyle(
-                                      fontWeight: selectedType == 'professionnel'
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                      color: selectedType == 'professionnel'
-                                          ? theme.colorScheme.primary
-                                          : theme.colorScheme.onSurface,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
 
-                    Text(
-                      l10n.countryOfResidence,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                    SectionHeader(l10n.countryOfResidence),
                     isLoadingCountries
-                        ? const Center(child: Padding(
-                            padding: EdgeInsets.all(12.0),
-                            child: CircularProgressIndicator(),
-                          ))
+                        // Bloc à la taille du champ pendant le chargement.
+                        ? const Skeleton(height: 56, radius: AppRadius.md)
                         : SearchableCountryDropdown<int>(
                             countries: countries,
                             initialValue: selectedCountryId,
@@ -426,13 +320,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             valueBuilder: (country) => country['id'] as int,
                             hint: l10n.selectCountry,
                             decoration: const InputDecoration(
-                              prefixIcon: Icon(Icons.flag_outlined),
+                              prefixIcon: Icon(AppIcons.flag),
                             ),
                             onChanged: (v) {
                               setModalState(() => selectedCountryId = v);
                             },
                           ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: AppSpacing.xl),
 
                     ElevatedButton(
                       onPressed: selectedCountryId == null
@@ -458,22 +352,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 'pseudo': pseudo,
                               });
                             },
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: theme.colorScheme.onPrimary,
-                      ),
-                      child: Text(
-                        l10n.confirmAndRegister,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                        ),
-                      ),
+                      child: Text(l10n.confirmAndRegister),
                     ),
                   ],
                 ),
@@ -751,21 +630,14 @@ class _LoginScreenState extends State<LoginScreen> {
     final l10n = AppLocalizations.of(context)!;
     
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              theme.colorScheme.primary.withValues(alpha: 0.1),
-              theme.colorScheme.surface,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+      // Gabarit des écrans d'entrée : fond de page neutre du thème et contenu
+      // centré, limité à `_maxContentWidth` (utile sur le web).
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxContentWidth),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -774,45 +646,45 @@ class _LoginScreenState extends State<LoginScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: IconButton(
-                        icon: const Icon(Icons.arrow_back),
+                        icon: const Icon(AppIcons.back),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                   ],
                   Image.asset(
                     'assets/images/logo.png',
-                    height: 120,
+                    height: 96,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.lg),
                   Text(
                     widget.addAccountMode
                         ? l10n.addAccountSubtitle
                         : l10n.loginSubtitle,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 48),
+                  const SizedBox(height: AppSpacing.xxl),
                   TextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
                       labelText: l10n.emailOrUsername,
-                      prefixIcon: Icon(Icons.person_outline),
+                      prefixIcon: Icon(AppIcons.profile),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
                   TextField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       labelText: l10n.password,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          _obscurePassword ? AppIcons.hidden : AppIcons.visible,
                         ),
                         onPressed: () {
                           setState(() => _obscurePassword = !_obscurePassword);
@@ -820,64 +692,43 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.xs),
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: _isLoading ? null : _openPasswordReset,
-                      child: Text(
-                        l10n.forgotPassword,
-                        style: TextStyle(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      child: Text(l10n.forgotPassword),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.md),
                   ElevatedButton(
                     onPressed: _isLoading ? null : _login,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      backgroundColor: theme.colorScheme.primary,
-                      foregroundColor: theme.colorScheme.onPrimary,
-                    ),
                     child: _isLoading
-                        ? SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              // Pose sur le bouton rempli en `primary`.
-                              color: theme.colorScheme.onPrimary,
-                              strokeWidth: 2,
-                            ),
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            // Bouton désactivé pendant l'envoi : la roue garde
+                            // la couleur du thème, lisible sur son fond.
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(
-                            l10n.loginAction,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1,
-                            ),
-                          ),
+                        : Text(l10n.loginAction),
                   ),
                   // Connexion Google : bouton natif sur mobile ; sur web,
                   // bouton Google Identity Services, et seulement si un
                   // identifiant client Web a été fourni au build (sinon la
                   // section entière disparaît, séparateur compris).
                   if (GoogleSignInConfig.isAvailable) ...[
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.xl),
                     Row(
                       children: [
                         const Expanded(child: Divider()),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                          ),
                           child: Text(
                             l10n.orSeparator,
-                            style: TextStyle(
+                            style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
@@ -885,7 +736,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const Expanded(child: Divider()),
                       ],
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.xl),
                     if (kIsWeb)
                       // Le bouton GIS n'apparaît qu'une fois le SDK
                       // initialisé ; pendant le chargement, la place est
@@ -898,17 +749,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     else
                       OutlinedButton.icon(
                         onPressed: _isLoading ? null : _loginWithGoogle,
-                        icon: Image.asset('assets/images/google_logo.png', height: 24, width: 24),
+                        icon: Image.asset('assets/images/google_logo.png', height: 20, width: 20),
                         label: Text(l10n.continueWithGoogle),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
                       ),
                   ],
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.lg),
                   TextButton(
                     onPressed: () {
                       Navigator.push(
@@ -919,13 +764,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Text.rich(
                       TextSpan(
                         text: l10n.noAccountQuestion,
-                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                         children: [
                           TextSpan(
                             text: l10n.registerNow,
                             style: TextStyle(
                               color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -935,6 +782,75 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Largeur maximale du contenu des écrans d'entrée (bienvenue, connexion,
+/// inscription…) : au-delà, la colonne reste centrée.
+const double _maxContentWidth = 440;
+
+/// Carte de choix du type de compte (feuille d'inscription Google) : filet
+/// d'accent et fond `primaryContainer` quand elle est sélectionnée.
+class _TypeChoice extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _TypeChoice({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.md,
+            horizontal: AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(
+              color: isSelected ? scheme.primary : scheme.outlineVariant,
+              width: isSelected ? 1.5 : 1,
+            ),
+            // Non sélectionné : aucun fond (transparent volontaire, le filet
+            // suffit).
+            color: isSelected ? scheme.primaryContainer : Colors.transparent,
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: isSelected
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurface,
+                ),
+              ),
+            ],
           ),
         ),
       ),

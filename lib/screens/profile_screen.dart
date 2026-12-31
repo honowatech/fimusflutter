@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../utils/app_theme.dart';
 import 'profile/profile_account_section.dart';
 import 'profile/profile_dev_section.dart';
 import 'profile/profile_header.dart';
@@ -32,6 +33,15 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen>
     with SingleTickerProviderStateMixin {
+  /// Marges communes aux deux onglets : les groupes de réglages n'ont plus de
+  /// marge propre.
+  static const EdgeInsets _tabPadding = EdgeInsets.fromLTRB(
+    AppSpacing.lg,
+    AppSpacing.lg,
+    AppSpacing.lg,
+    AppSpacing.xxl,
+  );
+
   late TabController _tabController;
 
   @override
@@ -61,32 +71,30 @@ class _ProfileScreenState extends State<ProfileScreen>
           children: [
             // Onglet « Mon compte »
             SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: _tabPadding,
               child: Column(
                 key: const ValueKey('mon_compte_tab'),
                 children: const [
                   ProfileAccountSection(),
-                  SizedBox(height: 16),
+                  SizedBox(height: AppSpacing.lg),
                   ProfileOperatorsSection(),
-                  SizedBox(height: 30),
                 ],
               ),
             ),
             // Onglet « Paramètres »
             SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: _tabPadding,
               child: Column(
                 key: const ValueKey('parametres_tab'),
                 children: const [
                   ProfilePreferencesSection(),
-                  SizedBox(height: 16),
+                  SizedBox(height: AppSpacing.lg),
                   ProfileTypeSection(),
-                  SizedBox(height: 16),
+                  SizedBox(height: AppSpacing.lg),
                   ProfileNotificationsSection(),
-                  SizedBox(height: 16),
+                  SizedBox(height: AppSpacing.lg),
                   ProfileSecuritySection(),
                   ProfileDevEnvironmentSection(),
-                  SizedBox(height: 30),
                 ],
               ),
             ),

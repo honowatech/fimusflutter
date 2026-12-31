@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../utils/app_theme.dart';
+import 'app_icons.dart';
 
 /// Bandeau Android : sans exemption Doze, les rappels locaux (Tecno, Infinix,
 /// Xiaomi…) sont souvent tués. Un tap ouvre la demande système.
@@ -58,21 +59,23 @@ class _BatteryOptimizationBannerState extends State<BatteryOptimizationBanner> {
     final scheme = Theme.of(context).colorScheme;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: scheme.infoContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: scheme.infoOutline),
       ),
       child: Row(
         children: [
-          Icon(Icons.battery_alert_rounded, color: scheme.info),
-          const SizedBox(width: 12),
+          Icon(AppIcons.batteryAlert, color: scheme.info),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               l10n.batteryOptimizationPrompt,
-              style: TextStyle(color: scheme.onInfoContainer),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: scheme.onInfoContainer,
+                  ),
             ),
           ),
           TextButton(
@@ -82,7 +85,11 @@ class _BatteryOptimizationBannerState extends State<BatteryOptimizationBanner> {
           IconButton(
             tooltip: l10n.cancel,
             onPressed: _dismiss,
-            icon: const Icon(Icons.close, size: 18),
+            icon: Icon(
+              AppIcons.close,
+              size: 18,
+              color: scheme.onInfoContainer,
+            ),
           ),
         ],
       ),

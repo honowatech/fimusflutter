@@ -6,12 +6,14 @@ import '../providers/expense_provider.dart';
 import '../providers/account_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/auth_provider.dart';
+import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../models/expense.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_pickers.dart';
 import '../widgets/category_form_field.dart';
 import 'package:uuid/uuid.dart';
+import '../widgets/app_icons.dart';
 
 /// Formulaire de création / modification d'une dépense programmée.
 /// Calqué sur [AddExpenseScreen] mais avec une date ET une heure d'échéance,
@@ -187,12 +189,28 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
     final accounts = Provider.of<AccountProvider>(context).accounts;
     final currency = Provider.of<ProfileProvider>(context).profile.currency;
 
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditing ? l10n.editScheduledExpense : l10n.addScheduledExpense),
       ),
+      // Bouton principal collé en bas, remonté au-dessus du clavier.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg).copyWith(
+            bottom: AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: ElevatedButton.icon(
+            onPressed: _save,
+            icon: const Icon(AppIcons.alarmAdd),
+            label: Text(l10n.saveSchedule),
+          ),
+        ),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Form(
           key: _formKey,
           child: Column(
@@ -205,7 +223,7 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
                 validator: (val) => val == null || val.isEmpty ? l10n.required : null,
                 onSaved: (val) => _title = val!.trim(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               TextFormField(
                 initialValue: _isEditing && _amount > 0 ? _amount.toString() : null,
                 decoration: InputDecoration(labelText: l10n.amount, prefixText: '$currency '),
@@ -218,7 +236,7 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
                 },
                 onSaved: (val) => _amount = double.parse(val!.replaceAll(RegExp(r'\s+'), '').replaceAll(',', '.')),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               CategoryFormField(
                 categories: categories,
                 initialValue: _selectedCategory,
@@ -229,23 +247,23 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
                 onChanged: (val) => setState(() => _selectedCategory = val),
                 onSaved: (val) => _selectedCategory = val,
               ),
-              const SizedBox(height: 16),
-              if (accounts.isNotEmpty)
-                DropdownButtonFormField<String>(
-                  initialValue: (accounts.any((a) => a.id == _selectedAccountId)) ? _selectedAccountId : null,
+              const SizedBox(height: AppSpacing.lg),
+              if (accounts.isNotEmpty) ...[
+                AppSelectField<String?>(
+                  value: (accounts.any((a) => a.id == _selectedAccountId)) ? _selectedAccountId : null,
                   decoration: InputDecoration(
                     labelText: l10n.linkedAccountOptional,
                     hintText: l10n.noAccount,
                   ),
-                  items: [
-                    DropdownMenuItem<String>(
+                  options: [
+                    AppSelectOption<String?>(
                       value: null,
-                      child: Text(l10n.noAccount),
+                      label: l10n.noAccount,
                     ),
-                    ...accounts.map((acc) => DropdownMenuItem(
+                    ...accounts.map((acc) => AppSelectOption<String?>(
                       value: acc.id,
-                      child: Text(acc.name.isNotEmpty ? acc.name : l10n.untitled),
-                    ))
+                      label: acc.name.isNotEmpty ? acc.name : l10n.untitled,
+                    )),
                   ],
                   onChanged: (val) {
                     setState(() {
@@ -253,40 +271,26 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
                     });
                   },
                 ),
-              if (accounts.isNotEmpty) const SizedBox(height: 16),
-              ListTile(
-                title: Text(l10n.dateAndTime),
-                subtitle: Text(_formatDateTime(_selectedDateTime)),
-                trailing: const Icon(Icons.schedule),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+              // Échéance : même allure qu'un champ du thème ; l'erreur
+              // « date future requise » s'affiche sous le champ.
+              InkWell(
                 onTap: _pickDateTime,
-                shape: RoundedRectangleBorder(
-                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              if (_dateTimeError != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8, left: 16),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: l10n.dateAndTime,
+                    errorText: _dateTimeError,
+                    suffixIcon: Icon(
+                      AppIcons.schedule,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                   child: Text(
-                    _dateTimeError!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+                    _formatDateTime(_selectedDateTime),
+                    style: theme.textTheme.bodyLarge,
                   ),
-                ),
-              const SizedBox(height: 32),
-              ElevatedButton.icon(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(Icons.alarm_add),
-                label: Text(
-                  l10n.saveSchedule,
-                  style: const TextStyle(fontSize: 18),
                 ),
               ),
             ],

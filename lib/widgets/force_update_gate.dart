@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../services/app_update_service.dart';
+import '../utils/app_theme.dart';
+import 'app_icons.dart';
 
 /// Rend l'application inutilisable tant qu'une mise à jour publiée sur le
 /// Play Store n'est pas installée — mais seulement quand l'appareil est en
@@ -173,31 +175,41 @@ class _ForceUpdateScreen extends StatelessWidget {
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            // Gabarit des écrans d'entrée : colonne centrée de 440 px au plus.
+            child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.system_update_rounded,
-                  size: 72,
-                  color: scheme.primary,
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: scheme.primaryContainer,
+                  ),
+                  child: Icon(
+                    AppIcons.update,
+                    size: 32,
+                    color: scheme.primary,
+                  ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.xl),
                 Text(
                   l10n.forceUpdateTitle,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.headlineSmall,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   l10n.forceUpdateMessage,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge
+                  style: theme.textTheme.bodyMedium
                       ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
                 if (failed) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
                   Text(
                     l10n.forceUpdateFailed,
                     textAlign: TextAlign.center,
@@ -205,7 +217,7 @@ class _ForceUpdateScreen extends StatelessWidget {
                         ?.copyWith(color: scheme.error),
                   ),
                 ],
-                const SizedBox(height: 32),
+                const SizedBox(height: AppSpacing.xl),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
@@ -216,11 +228,12 @@ class _ForceUpdateScreen extends StatelessWidget {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.download_rounded),
+                        : const Icon(AppIcons.download),
                     label: Text(l10n.forceUpdateButton),
                   ),
                 ),
               ],
+            ),
             ),
           ),
         ),

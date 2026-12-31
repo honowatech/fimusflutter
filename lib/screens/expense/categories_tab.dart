@@ -7,6 +7,10 @@ import '../../utils/app_theme.dart';
 import '../../utils/translation_helper.dart';
 import '../../widgets/app_feedback.dart';
 import 'category_dialogs.dart';
+import '../../widgets/app_icons.dart';
+import '../../widgets/app_list_row.dart';
+import '../../widgets/app_pickers.dart';
+import '../../widgets/section_header.dart';
 
 /// Onglet « Catégories » : liste des catégories de dépenses ou de revenus.
 class ExpenseCategoriesTab extends StatelessWidget {
@@ -30,25 +34,22 @@ class ExpenseCategoriesTab extends StatelessWidget {
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                categoryTypeFilter == 'income' ? l10n.incomeCategories : l10n.expenseCategories,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              DropdownButton<String>(
-                value: categoryTypeFilter,
-                underline: const SizedBox(),
-                items: [
-                  DropdownMenuItem(value: 'expense', child: Text(l10n.expenses)),
-                  DropdownMenuItem(value: 'income', child: Text(l10n.incomes)),
-                ],
-                onChanged: (val) => onCategoryTypeChanged(val!),
-              ),
+        SectionHeader(
+          categoryTypeFilter == 'income' ? l10n.incomeCategories : l10n.expenseCategories,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.sm,
+            AppSpacing.xs,
+          ),
+          trailing: AppSelectPill<String>(
+            value: categoryTypeFilter,
+            title: l10n.typeLabel,
+            options: [
+              AppSelectOption(value: 'expense', label: l10n.expenses),
+              AppSelectOption(value: 'income', label: l10n.incomes),
             ],
+            onChanged: onCategoryTypeChanged,
           ),
         ),
         Expanded(
@@ -61,22 +62,21 @@ class ExpenseCategoriesTab extends StatelessWidget {
               itemCount: categories.length,
               itemBuilder: (context, index) {
                 final cat = categories[index];
-                return ListTile(
-                  leading: const Icon(Icons.account_balance_wallet),
-                  title: Text(l10n.translateCategory(cat)),
+                final scheme = Theme.of(context).colorScheme;
+                return AppListRow(
+                  icon: AppIcons.category,
+                  title: l10n.translateCategory(cat),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(AppSpacing.sm),
                         constraints: const BoxConstraints(),
+                        iconSize: 20,
                         // Bleu d'action : voir accounts_tab.dart, `info` garde
                         // la teinte bleue et reste lisible en sombre.
-                        icon: Icon(
-                          Icons.edit,
-                          color: Theme.of(context).colorScheme.info,
-                        ),
+                        icon: Icon(AppIcons.edit, color: scheme.info),
                         onPressed: () {
                           if (cat == 'Autre') {
                             showAppToast(context, l10n.cannotDeleteOther);
@@ -92,12 +92,10 @@ class ExpenseCategoriesTab extends StatelessWidget {
                       ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(AppSpacing.sm),
                         constraints: const BoxConstraints(),
-                        icon: Icon(
-                          Icons.delete,
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                        iconSize: 20,
+                        icon: Icon(AppIcons.delete, color: scheme.error),
                         onPressed: () {
                           if (cat == 'Autre') {
                             showAppToast(context, l10n.cannotDeleteOther);

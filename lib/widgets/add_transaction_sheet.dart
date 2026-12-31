@@ -6,6 +6,8 @@ import '../screens/expense_screen.dart';
 import '../screens/main_screen.dart';
 import '../utils/app_theme.dart';
 import 'add_account_bottom_sheet.dart';
+import 'app_icons.dart';
+import 'app_list_row.dart';
 
 /// Menu FAB de l'onglet Dépenses (dépense, entrée, compte, programmée).
 class AddTransactionSheet {
@@ -13,112 +15,93 @@ class AddTransactionSheet {
     final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
+      // Hauteur libre et contenu défilant : la feuille n'est plus plafonnée
+      // aux 9/16 de l'écran, trop justes pour quatre lignes sur petit écran.
+      isScrollControlled: true,
+      showDragHandle: true,
       builder: (dialogContext) {
-        // Pastilles d'identité des quatre actions : les teintes claires sont
-        // celles d'origine ; en sombre on passe sur des variantes plus denses
-        // pour garder l'icône blanche lisible.
-        final scheme = Theme.of(dialogContext).colorScheme;
-        final expenseColor = scheme.tone(
-          light: const Color(0xFFFF5252), // Colors.redAccent
-          dark: const Color(0xFFC62828),
-        );
-        final incomeColor = scheme.tone(
-          light: const Color(0xFF4CAF50), // Colors.green
-          dark: const Color(0xFF2E7D32),
-        );
-        final accountColor = scheme.tone(
-          light: const Color(0xFF2196F3), // Colors.blue
-          dark: const Color(0xFF1565C0),
-        );
-        final scheduledColor = scheme.tone(
-          light: const Color(0xFFFFC107), // Colors.amber
-          dark: const Color(0xFF7A5400),
-        );
-        const onAccent = Colors.white;
+        // Pastilles d'identité des quatre actions : teintes sémantiques du
+        // thème, lisibles en clair comme en sombre.
+        final theme = Theme.of(dialogContext);
+        final scheme = theme.colorScheme;
 
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  l10n.newOperation,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-              ),
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: expenseColor,
-                  child: const Icon(Icons.arrow_upward, color: onAccent),
-                ),
-                title: Text(l10n.expense),
-                onTap: () {
-                  Navigator.pop(dialogContext);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AddExpenseScreen(isIncome: false),
-                    ),
-                  );
-                },
-              ),
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: incomeColor,
-                  child: const Icon(Icons.arrow_downward, color: onAccent),
-                ),
-                title: Text(l10n.income),
-                onTap: () {
-                  Navigator.pop(dialogContext);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AddExpenseScreen(isIncome: true),
-                    ),
-                  );
-                },
-              ),
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: accountColor,
-                  child: const Icon(
-                    Icons.account_balance_wallet,
-                    color: onAccent,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                  ),
+                  child: Text(
+                    l10n.newOperation,
+                    style: theme.textTheme.titleMedium,
                   ),
                 ),
-                title: const Text('Compte'),
-                onTap: () {
-                  Navigator.pop(dialogContext);
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    AddAccountBottomSheet.show(context, onSuccess: () {
-                      MainScreen.of(context)?.setSelectedIndex(1);
-                      ExpenseScreen.navigateToTab(2);
-                    });
-                  });
-                },
-              ),
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: scheduledColor,
-                  child: const Icon(Icons.schedule, color: onAccent),
+                AppListRow(
+                  icon: AppIcons.arrowUp,
+                  iconColor: scheme.expense,
+                  title: l10n.expense,
+                  onTap: () {
+                    Navigator.pop(dialogContext);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AddExpenseScreen(isIncome: false),
+                      ),
+                    );
+                  },
                 ),
-                title: Text(l10n.scheduledExpense),
-                onTap: () {
-                  Navigator.pop(dialogContext);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AddScheduledExpenseScreen(),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
+                AppListRow(
+                  icon: AppIcons.arrowDown,
+                  iconColor: scheme.income,
+                  title: l10n.income,
+                  onTap: () {
+                    Navigator.pop(dialogContext);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AddExpenseScreen(isIncome: true),
+                      ),
+                    );
+                  },
+                ),
+                AppListRow(
+                  icon: AppIcons.account,
+                  iconColor: scheme.info,
+                  title: 'Compte',
+                  onTap: () {
+                    Navigator.pop(dialogContext);
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      AddAccountBottomSheet.show(context, onSuccess: () {
+                        MainScreen.of(context)?.setSelectedIndex(1);
+                        ExpenseScreen.navigateToTab(2);
+                      });
+                    });
+                  },
+                ),
+                AppListRow(
+                  icon: AppIcons.schedule,
+                  iconColor: scheme.warning,
+                  title: l10n.scheduledExpense,
+                  onTap: () {
+                    Navigator.pop(dialogContext);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AddScheduledExpenseScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ),
           ),
         );
       },

@@ -22,6 +22,11 @@ import '../widgets/app_feedback.dart';
 import '../widgets/category_form_field.dart';
 import '../providers/auth_provider.dart';
 import 'package:uuid/uuid.dart';
+import '../widgets/app_icons.dart';
+import '../widgets/app_list_row.dart';
+import '../widgets/app_pickers.dart';
+import '../widgets/amount_text.dart';
+import '../utils/app_theme.dart';
 
 class OperationScreen extends StatefulWidget {
   final UssdOperation operation;
@@ -73,9 +78,9 @@ class _OperationScreenState extends State<OperationScreen> {
   // ne doivent pas fusionner avec `warning`. Elles restent suffisamment
   // lumineuses (#F57C00 / #FF8F00) pour rester lisibles sur surface sombre.
   Color get _operatorAccentColor => _isOrange
-      ? Colors.orange.shade700
+      ? const Color(0xFFF57C00)
       : (_isMTN
-          ? Colors.amber.shade800
+          ? const Color(0xFFFF8F00)
           : Theme.of(context).colorScheme.primary);
 
   @override
@@ -388,22 +393,28 @@ class _OperationScreenState extends State<OperationScreen> {
   Widget _buildFeesBreakdown(Color color) {
     final amount = _currentAmount;
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     if (amount == null || amount <= 0) {
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.06),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withOpacity(0.25)),
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: scheme.outlineVariant),
         ),
         child: Row(
           children: [
-            Icon(Icons.info_outline, color: color.withOpacity(0.7), size: 18),
-            const SizedBox(width: 8),
-            Text(
-              l10n.enterAmountToSeeFees,
-              style: TextStyle(color: color.withOpacity(0.7), fontSize: 13),
+            Icon(AppIcons.info, color: scheme.onSurfaceVariant, size: 18),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                l10n.enterAmountToSeeFees,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ),
           ],
         ),
@@ -416,6 +427,8 @@ class _OperationScreenState extends State<OperationScreen> {
     final total = amount + totalFees;
 
     final currency = Provider.of<ProfileProvider>(context, listen: false).profile.currency;
+    // Libellé de devise affiché à côté des montants du récapitulatif.
+    final currencyLabel = MoneyFormatter.label(null, currency);
     String withdrawalLabel;
     if (amount <= 3333) {
       withdrawalLabel = l10n.feeFlat3333(currency);
@@ -427,77 +440,74 @@ class _OperationScreenState extends State<OperationScreen> {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.06),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.receipt_long_outlined, color: color, size: 18),
-              const SizedBox(width: 6),
-              Text(
-                l10n.feesBreakdown,
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
+              Icon(AppIcons.receipt, color: color, size: 18),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.feesBreakdown,
+                  style: theme.textTheme.labelLarge?.copyWith(color: color),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          _feeRow(l10n.amountToSend, '${amount.formatAmount()} $currency'),
-          const Divider(height: 16),
+          const SizedBox(height: AppSpacing.md),
+          _feeRow(l10n.amountToSend, amount, currencyLabel),
+          const Divider(height: AppSpacing.lg),
           _feeRow(
             l10n.withdrawalFees(withdrawalLabel),
-            '${wFee.formatAmount()} $currency',
+            wFee,
+            currencyLabel,
             isSecondary: true,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           _feeRow(
             l10n.ttaTax,
-            '${tta.formatAmount()} $currency',
+            tta,
+            currencyLabel,
             isSecondary: true,
           ),
-          const Divider(height: 16),
+          const Divider(height: AppSpacing.lg),
           _feeRow(
             l10n.totalFees,
-            '${totalFees.formatAmount()} $currency',
+            totalFees,
+            currencyLabel,
             isBold: true,
             color: _operatorAccentColor,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.md),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+            padding: const EdgeInsets.symmetric(
+              vertical: AppSpacing.md,
+              horizontal: AppSpacing.md,
+            ),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(8),
+              color: color.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  l10n.amountDebited,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                    fontSize: 15,
+                Expanded(
+                  child: Text(
+                    l10n.amountDebited,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                Text(
-                  '${total.formatAmount()} $currency',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                    fontSize: 15,
-                  ),
-                ),
+                const SizedBox(width: AppSpacing.md),
+                AmountText(total, currency: currencyLabel),
               ],
             ),
           ),
@@ -506,32 +516,82 @@ class _OperationScreenState extends State<OperationScreen> {
     );
   }
 
+  /// Ligne du récapitulatif : libellé à gauche, montant aligné à droite.
+  ///
+  /// Les lignes de détail ([isSecondary]) sont en petit corps ; [color] teinte
+  /// le libellé et le montant (couleur de l'opérateur sur le total des frais).
   Widget _feeRow(
     String label,
-    String value, {
+    double value,
+    String currencyLabel, {
     bool isSecondary = false,
     bool isBold = false,
     Color? color,
   }) {
-    final textStyle = TextStyle(
-      fontSize: isSecondary ? 12 : 13,
-      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-      color: color ??
-          (isSecondary ? Theme.of(context).colorScheme.onSurfaceVariant : null),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final labelStyle =
+        (isSecondary ? theme.textTheme.bodySmall : theme.textTheme.bodyMedium)
+            ?.copyWith(
+      fontWeight: isBold ? FontWeight.w600 : null,
+      color: color ?? (isSecondary ? scheme.onSurfaceVariant : null),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(label, style: textStyle)),
-          Text(value, style: textStyle),
+          Expanded(child: Text(label, style: labelStyle)),
+          const SizedBox(width: AppSpacing.md),
+          AmountText(
+            value,
+            currency: currencyLabel,
+            size: isSecondary ? AmountSize.small : AmountSize.regular,
+            color: color,
+          ),
         ],
       ),
     );
   }
 
-
+  /// Carte d'option à interrupteur (frais, achat pour un tiers, dépense) :
+  /// filet teinté aux couleurs de l'opérateur quand l'option est active.
+  Widget _optionCard({
+    required IconData icon,
+    required String label,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final accent = _operatorAccentColor;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: value ? accent.withValues(alpha: 0.08) : scheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: BorderSide(
+          color: value ? accent.withValues(alpha: 0.4) : scheme.outlineVariant,
+        ),
+      ),
+      child: SwitchListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        secondary: Icon(
+          icon,
+          color: value ? accent : scheme.onSurfaceVariant,
+        ),
+        title: Text(
+          label,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontWeight: FontWeight.w500,
+            color: value ? accent : null,
+          ),
+        ),
+        value: value,
+        activeColor: accent,
+        onChanged: onChanged,
+      ),
+    );
+  }
 
   // --------------------------------------------------------------------------
   // Build
@@ -571,7 +631,7 @@ class _OperationScreenState extends State<OperationScreen> {
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Form(
             key: _formKey,
             child: Column(
@@ -581,26 +641,14 @@ class _OperationScreenState extends State<OperationScreen> {
               children: [
                 // Carte d'information opérateur / template
                 Card(
-                  elevation: 0,
-                  color: color.withOpacity(0.1),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.operatorLabel(providerName),
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: color,
-                          ),
-                        ),
-                      ],
-                    ),
+                  margin: EdgeInsets.zero,
+                  child: AppListRow(
+                    icon: AppIcons.operator,
+                    iconColor: _operatorAccentColor,
+                    title: l10n.operatorLabel(providerName),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
 
                 // Champs de saisie
                 ...widget.operation.requiredFields.map((field) {
@@ -608,25 +656,28 @@ class _OperationScreenState extends State<OperationScreen> {
                   final controller = _controllers[field]!;
 
                   final inputField = Padding(
-                    padding: const EdgeInsets.only(bottom: 16.0, top: 4.0),
+                    padding: const EdgeInsets.only(
+                      bottom: AppSpacing.lg,
+                      top: AppSpacing.xs,
+                    ),
                     child: TextFormField(
                       controller: controller,
                       decoration: InputDecoration(
                         labelText: _fieldLabel(field),
                         helperText: _fieldHint(field),
                         prefixIcon: Icon(
-                          isAmount ? Icons.payments_outlined : Icons.phone_outlined,
+                          isAmount ? AppIcons.payments : AppIcons.phone,
                         ),
                         suffixIcon: _isPhoneField(field)
                             ? (PlatformCapabilities.of(context).canPickContact
                                 ? IconButton(
-                                    icon: Icon(Icons.contact_phone_outlined, color: _operatorAccentColor),
+                                    icon: Icon(AppIcons.contactPhone, color: _operatorAccentColor),
                                     onPressed: () => _pickContact(controller),
                                   )
                                 : null)
                             : _isMerchantCodeField(field)
                                 ? IconButton(
-                                    icon: Icon(Icons.qr_code_scanner, color: _operatorAccentColor),
+                                    icon: Icon(AppIcons.qrScan, color: _operatorAccentColor),
                                     onPressed: () async {
                                       final result = await Navigator.push(
                                         context,
@@ -683,43 +734,17 @@ class _OperationScreenState extends State<OperationScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         inputField,
-                        Card(
-                          elevation: 0,
-                          color: _includeFees
-                              ? _operatorAccentColor.withOpacity(0.08)
-                              : Theme.of(context).colorScheme.surfaceContainerLow,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(
-                              color: _includeFees
-                                  ? _operatorAccentColor.withOpacity(0.4)
-                                  : Theme.of(context).colorScheme.outlineVariant,
-                            ),
-                          ),
-                          child: SwitchListTile(
-                            secondary: Icon(
-                              Icons.calculate_outlined,
-                              color: _includeFees
-                                  ? _operatorAccentColor
-                                  : Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                            title: Text(
-                              l10n.includeWithdrawalFees,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: _includeFees ? _operatorAccentColor : null,
-                              ),
-                            ),
-                            value: _includeFees,
-                            activeColor: _operatorAccentColor,
-                            onChanged: (val) {
-                              setState(() {
-                                _includeFees = val;
-                              });
-                            },
-                          ),
+                        _optionCard(
+                          icon: AppIcons.calculator,
+                          label: l10n.includeWithdrawalFees,
+                          value: _includeFees,
+                          onChanged: (val) {
+                            setState(() {
+                              _includeFees = val;
+                            });
+                          },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.lg),
                       ],
                     );
                   }
@@ -729,53 +754,27 @@ class _OperationScreenState extends State<OperationScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         inputField,
-                        Card(
-                          elevation: 0,
-                          color: _buyForAnother
-                              ? _operatorAccentColor.withOpacity(0.08)
-                              : Theme.of(context).colorScheme.surfaceContainerLow,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(
-                              color: _buyForAnother
-                                  ? _operatorAccentColor.withOpacity(0.4)
-                                  : Theme.of(context).colorScheme.outlineVariant,
-                            ),
-                          ),
-                          child: SwitchListTile(
-                            secondary: Icon(
-                              Icons.person_add_alt_1_outlined,
-                              color: _buyForAnother
-                                  ? _operatorAccentColor
-                                  : Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                            title: Text(
-                              l10n.buyForAnother,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: _buyForAnother ? _operatorAccentColor : null,
-                              ),
-                            ),
-                            value: _buyForAnother,
-                            activeColor: _operatorAccentColor,
-                            onChanged: (val) {
-                              setState(() {
-                                _buyForAnother = val;
-                              });
-                            },
-                          ),
+                        _optionCard(
+                          icon: AppIcons.contact,
+                          label: l10n.buyForAnother,
+                          value: _buyForAnother,
+                          onChanged: (val) {
+                            setState(() {
+                              _buyForAnother = val;
+                            });
+                          },
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         if (_buyForAnother) ...[
                           TextFormField(
                             controller: _controllers['contact'],
                             decoration: InputDecoration(
                               labelText: l10n.recipientNumber,
-                              prefixIcon: const Icon(Icons.phone_outlined),
+                              prefixIcon: const Icon(AppIcons.phone),
                               // Pas de carnet d'adresses sur web : saisie manuelle.
                               suffixIcon: PlatformCapabilities.of(context).canPickContact
                                   ? IconButton(
-                                      icon: Icon(Icons.contact_phone_outlined, color: _operatorAccentColor),
+                                      icon: Icon(AppIcons.contactPhone, color: _operatorAccentColor),
                                       onPressed: () => _pickContact(_controllers['contact']!),
                                     )
                                   : null,
@@ -789,7 +788,7 @@ class _OperationScreenState extends State<OperationScreen> {
                                 return null;
                               },
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpacing.lg),
                           ],
                         ],
                       );
@@ -800,47 +799,21 @@ class _OperationScreenState extends State<OperationScreen> {
 
                   // Enregistrement comme dépense pour le paiement marchand ou transfert d'argent
                   if (_canSaveAsExpense) ...[
-                    Card(
-                      elevation: 0,
-                      color: _saveAsExpense
-                          ? _operatorAccentColor.withOpacity(0.08)
-                          : Theme.of(context).colorScheme.surfaceContainerLow,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(
-                          color: _saveAsExpense
-                              ? _operatorAccentColor.withOpacity(0.4)
-                              : Theme.of(context).colorScheme.outlineVariant,
-                        ),
-                      ),
-                      child: SwitchListTile(
-                        secondary: Icon(
-                          Icons.receipt_outlined,
-                          color: _saveAsExpense
-                              ? _operatorAccentColor
-                              : Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                        title: Text(
-                          l10n.saveAsExpense,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: _saveAsExpense ? _operatorAccentColor : null,
-                          ),
-                        ),
-                        value: _saveAsExpense,
-                        activeColor: _operatorAccentColor,
-                        onChanged: (val) {
-                          setState(() {
-                            _saveAsExpense = val;
-                            if (!val) {
-                              _selectedCategory = null;
-                              _selectedAccountId = null;
-                            }
-                          });
-                        },
-                      ),
+                    _optionCard(
+                      icon: AppIcons.receipt,
+                      label: l10n.saveAsExpense,
+                      value: _saveAsExpense,
+                      onChanged: (val) {
+                        setState(() {
+                          _saveAsExpense = val;
+                          if (!val) {
+                            _selectedCategory = null;
+                            _selectedAccountId = null;
+                          }
+                        });
+                      },
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     if (_saveAsExpense) ...[
                       CategoryFormField(
                         categories:
@@ -856,47 +829,52 @@ class _OperationScreenState extends State<OperationScreen> {
                         }),
                         onSaved: (val) => _selectedCategory = val,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.lg),
                       // Devise dans laquelle la dépense sera enregistrée :
                       // celle du compte imputé, sinon celle du profil. Sans ce
                       // rappel, un compte en devise étrangère se règle à
                       // l'aveugle.
                       Row(
                         children: [
-                          Icon(Icons.currency_exchange,
+                          Icon(AppIcons.currencyExchange,
                               size: 16,
                               color: Theme.of(context)
                                   .colorScheme
                                   .onSurfaceVariant),
-                          const SizedBox(width: 6),
-                          Text(
-                            l10n.entryCurrencyHint(_entryCurrency(context)),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l10n.entryCurrencyHint(_entryCurrency(context)),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.md),
                       if (Provider.of<AccountProvider>(context).accounts.isNotEmpty)
-                        DropdownButtonFormField<String>(
+                        AppSelectField<String?>(
                           value: (Provider.of<AccountProvider>(context).accounts.any((a) => a.id == _selectedAccountId)) ? _selectedAccountId : null,
                           decoration: InputDecoration(
                             labelText: l10n.linkedAccountOptional,
                             hintText: l10n.noAccount,
                           ),
-                          items: [
-                            DropdownMenuItem<String>(
+                          options: [
+                            AppSelectOption<String?>(
                               value: null,
-                              child: Text(l10n.noAccount),
+                              label: l10n.noAccount,
                             ),
-                            ...Provider.of<AccountProvider>(context).accounts.map((acc) => DropdownMenuItem(
+                            ...Provider.of<AccountProvider>(context).accounts.map((acc) => AppSelectOption<String?>(
                               value: acc.id,
-                              child: Text(acc.name.isNotEmpty ? acc.name : l10n.untitled),
-                            )).toList()
+                              label: acc.name.isNotEmpty ? acc.name : l10n.untitled,
+                              icon: AppIcons.account,
+                            )),
                           ],
                           onChanged: (val) {
                             setState(() {
@@ -904,36 +882,25 @@ class _OperationScreenState extends State<OperationScreen> {
                             });
                           },
                         ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.lg),
                     ],
                   ],
 
                   // Récapitulatif des frais (affiché uniquement si le switch est actif)
                   if (_supportsWithdrawalFees && _includeFees) ...[
                     _buildFeesBreakdown(color),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.xl),
                   ],
 
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
 
-                  // Bouton Exécuter
+                  // Bouton Exécuter (forme et couleurs du thème)
                   ElevatedButton.icon(
                     onPressed: _execute,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: color,
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    icon: const Icon(Icons.call),
-                    label: Text(
-                      l10n.executeOperation,
-                      style: const TextStyle(fontSize: 18),
-                    ),
+                    icon: const Icon(AppIcons.phone),
+                    label: Text(l10n.executeOperation),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
                 ],
               ),
             ),

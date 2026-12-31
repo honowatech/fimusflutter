@@ -6,7 +6,16 @@ import 'package:provider/provider.dart';
 import '../providers/security_provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/notification_service.dart';
+import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
+
+/// Largeur maximale du contenu des écrans d'entrée (bienvenue, connexion,
+/// inscription…) : au-delà, la colonne reste centrée.
+const double _maxContentWidth = 440;
+
+/// Côté d'une touche du pavé numérique.
+const double _keySize = 72;
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
@@ -256,18 +265,12 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
     }
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              theme.colorScheme.primary.withValues(alpha: 0.05),
-              theme.colorScheme.surface,
-            ],
-          ),
-        ),
-        child: SafeArea(
+      // Gabarit des écrans d'entrée : fond de page neutre du thème et contenu
+      // centré, limité à `_maxContentWidth` (utile sur le web).
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxContentWidth),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -275,39 +278,37 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
               Column(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    width: 72,
+                    height: 72,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
+                      color: theme.colorScheme.primaryContainer,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.lock_outline_rounded,
-                      size: 48,
+                      AppIcons.lock,
+                      size: 32,
                       color: theme.colorScheme.primary,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.xl),
                   Text(
                     l10n.appTitle,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
-                      letterSpacing: 1.5,
-                    ),
+                    style: theme.textTheme.headlineSmall,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xxl,
+                    ),
                     child: Text(
                       _statusMessage(l10n, securityProvider),
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16,
+                      style: theme.textTheme.bodyLarge?.copyWith(
                         color: (isBlocked || _hasError)
                             ? theme.colorScheme.error
                             : theme.colorScheme.onSurfaceVariant,
                         fontWeight: (isBlocked || _hasError)
-                            ? FontWeight.bold
+                            ? FontWeight.w600
                             : FontWeight.normal,
                       ),
                     ),
@@ -330,22 +331,25 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                     final isFilled = index < _inputPin.length;
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
-                      margin: const EdgeInsets.symmetric(horizontal: 12),
-                      width: 18,
-                      height: 18,
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      width: 14,
+                      height: 14,
+                      // Point vide : simple anneau neutre ; plein : accent.
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: _hasError
                             ? theme.colorScheme.error
                             : isFilled
                                 ? theme.colorScheme.primary
-                                : theme.colorScheme.primary.withValues(alpha: 0.2),
+                                : Colors.transparent,
                         border: Border.all(
                           color: _hasError
                               ? theme.colorScheme.error
                               : isFilled
                                   ? theme.colorScheme.primary
-                                  : theme.colorScheme.primary.withValues(alpha: 0.4),
+                                  : theme.colorScheme.outline,
                           width: 1.5,
                         ),
                       ),
@@ -356,7 +360,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
 
               // Keypad
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
                 child: Column(
                   children: [
                     Row(
@@ -367,7 +371,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                         _buildKey('3', enabled: canType),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
@@ -376,7 +380,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                         _buildKey('6', enabled: canType),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
@@ -385,22 +389,22 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                         _buildKey('9', enabled: canType),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         // Biometrics button
                         (securityProvider.isBiometricEnabled && securityProvider.isBiometricsAvailable)
                             ? _buildIconButton(
-                                Icons.fingerprint_rounded,
+                                AppIcons.fingerprint,
                                 _triggerBiometrics,
                                 color: theme.colorScheme.primary,
                                 enabled: canType,
                               )
-                            : const SizedBox(width: 70, height: 70),
+                            : const SizedBox(width: _keySize, height: _keySize),
                         _buildKey('0', enabled: canType),
                         _buildIconButton(
-                          Icons.backspace_outlined,
+                          AppIcons.backspace,
                           _onDelete,
                           enabled: canType,
                         ),
@@ -413,15 +417,10 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
               // Fallback Forgot PIN Button
               TextButton(
                 onPressed: _forgotPin,
-                child: Text(
-                  l10n.forgotPassword,
-                  style: TextStyle(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                child: Text(l10n.forgotPassword),
               ),
             ],
+          ),
           ),
         ),
       ),
@@ -431,24 +430,24 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
   Widget _buildKey(String digit, {bool enabled = true}) {
     final theme = Theme.of(context);
     return SizedBox(
-      width: 75,
-      height: 75,
+      width: _keySize,
+      height: _keySize,
       child: OutlinedButton(
         onPressed: enabled ? () => _onKeyPress(digit) : null,
+        // Touche ronde propre au pavé : filet `outlineVariant`, sans ombre.
+        // La couleur du chiffre est celle du bouton (grisée si désactivé).
         style: OutlinedButton.styleFrom(
           shape: const CircleBorder(),
-          side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+          side: BorderSide(color: theme.colorScheme.outlineVariant),
           padding: EdgeInsets.zero,
+          minimumSize: const Size.square(_keySize),
           backgroundColor: theme.colorScheme.surface,
-          elevation: 1,
-        ),
-        child: Text(
-          digit,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: theme.colorScheme.onSurface,
+          textStyle: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w500,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
+        child: Text(digit),
       ),
     );
   }
@@ -461,8 +460,8 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
   }) {
     final theme = Theme.of(context);
     return SizedBox(
-      width: 75,
-      height: 75,
+      width: _keySize,
+      height: _keySize,
       child: IconButton(
         onPressed: enabled ? onPressed : null,
         icon: Icon(

@@ -7,7 +7,7 @@ import '../utils/formatters.dart';
 enum AmountTone { neutral, income, expense, bySign }
 
 /// Taille d'un montant.
-enum AmountSize { regular, large }
+enum AmountSize { small, regular, large }
 
 /// Montant suivi de sa devise, avec chiffres à chasse fixe pour que les
 /// colonnes de nombres s'alignent.
@@ -29,6 +29,17 @@ class AmountText extends StatelessWidget {
   final int? decimalPlaces;
   final TextAlign? textAlign;
 
+  /// Couleur imposée (teinte d'un opérateur, d'une catégorie…) ; prend le pas
+  /// sur [tone].
+  final Color? color;
+
+  /// Préfixe d'un « ≈ » : le montant résulte d'une conversion de devise.
+  final bool approximate;
+
+  /// Italique : le montant est libellé dans une devise autre que celle du
+  /// profil.
+  final bool italic;
+
   const AmountText(
     this.amount, {
     super.key,
@@ -38,17 +49,25 @@ class AmountText extends StatelessWidget {
     this.signed = false,
     this.decimalPlaces,
     this.textAlign,
+    this.color,
+    this.approximate = false,
+    this.italic = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final base = size == AmountSize.large
-        ? theme.textTheme.amountLarge
-        : theme.textTheme.amount;
+    final base = switch (size) {
+      AmountSize.large => theme.textTheme.amountLarge,
+      AmountSize.regular => theme.textTheme.amount,
+      AmountSize.small => theme.textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w500,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+    };
 
-    final color = switch (tone) {
+    final color = this.color ?? switch (tone) {
       AmountTone.neutral => scheme.onSurface,
       AmountTone.income => scheme.income,
       AmountTone.expense => scheme.expense,
@@ -64,8 +83,20 @@ class AmountText extends StatelessWidget {
 
     return Text.rich(
       TextSpan(
-        style: base?.copyWith(color: color),
+        style: base?.copyWith(
+          color: color,
+          fontStyle: italic ? FontStyle.italic : null,
+        ),
         children: [
+          if (approximate)
+            TextSpan(
+              text: '≈ ',
+              style: TextStyle(
+                color: this.color == null && tone == AmountTone.neutral
+                    ? scheme.onSurfaceVariant
+                    : color.withValues(alpha: 0.85),
+              ),
+            ),
           TextSpan(text: '$sign$body'),
           TextSpan(
             text: ' $currency',
@@ -73,7 +104,7 @@ class AmountText extends StatelessWidget {
               fontSize: (base?.fontSize ?? 16) * 0.7,
               fontWeight: FontWeight.w500,
               letterSpacing: 0,
-              color: tone == AmountTone.neutral
+              color: this.color == null && tone == AmountTone.neutral
                   ? scheme.onSurfaceVariant
                   : color.withValues(alpha: 0.85),
             ),

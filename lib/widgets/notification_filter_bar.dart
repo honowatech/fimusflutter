@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../models/notification_model.dart';
+import '../utils/app_theme.dart';
 import 'notification_category_visual.dart';
 
 /// Filtre de catégorie du centre de notifications.
@@ -70,12 +71,15 @@ class NotificationFilterBar extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
       child: Row(
         children: [
           for (final filter in NotificationFilter.values)
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
               child: FilterChip(
                 label: Text(_chipLabel(filter, l10n, total)),
                 selected: filter == selected,

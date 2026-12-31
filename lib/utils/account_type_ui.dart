@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../models/account_type.dart';
+import '../widgets/app_icons.dart';
 
 /// Présentation d'un [AccountType] : libellé traduit, sous-titre et icône.
 ///
@@ -23,9 +24,9 @@ extension AccountTypeUi on AccountType {
       };
 
   IconData get icon => switch (this) {
-        AccountType.particulier => Icons.person_rounded,
-        AccountType.petitCommerce => Icons.storefront_rounded,
-        AccountType.entreprise => Icons.business_rounded,
-        AccountType.kiosque => Icons.point_of_sale_rounded,
+        AccountType.particulier => AppIcons.profileSelected,
+        AccountType.petitCommerce => AppIcons.productsSelected,
+        AccountType.entreprise => AppIcons.business,
+        AccountType.kiosque => AppIcons.pointOfSaleSelected,
       };
 }

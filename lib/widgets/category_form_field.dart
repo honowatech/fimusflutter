@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../providers/expense_provider.dart';
+import '../utils/app_theme.dart';
 import '../utils/category_normalizer.dart';
 import '../utils/translation_helper.dart';
+import 'app_icons.dart';
+import 'app_list_row.dart';
 
 /// Champ de sélection de catégorie à saisie libre : on tape le nom voulu, une
 /// liste de suggestions triées alphabétiquement s'affiche au fur et à mesure,
@@ -97,32 +100,52 @@ class _CategoryFormFieldState extends State<CategoryFormField> {
             normalizedQuery.toLowerCase());
         final showCreate = query.isNotEmpty && !exactMatch;
 
+        final theme = Theme.of(context);
+        final scheme = theme.colorScheme;
+        const optionPadding = EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        );
+
         return Align(
           alignment: Alignment.topLeft,
-          child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(8),
-            clipBehavior: Clip.antiAlias,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 280),
-              child: ListView(
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                children: [
-                  if (showCreate)
-                    ListTile(
-                      dense: true,
-                      leading: const Icon(Icons.add, size: 20),
-                      title: Text(l10n.createCategory(normalizedQuery)),
-                      onTap: () => onSelected(normalizedQuery),
-                    ),
-                  for (final option in options)
-                    ListTile(
-                      dense: true,
-                      title: Text(l10n.translateCategory(option)),
-                      onTap: () => onSelected(option),
-                    ),
-                ],
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            // Liste flottante détachée par un filet plutôt que par une ombre.
+            child: Material(
+              color: scheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                side: BorderSide(color: scheme.outlineVariant),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 280),
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  children: [
+                    if (showCreate)
+                      AppListRow(
+                        leading: Icon(
+                          AppIcons.add,
+                          size: 20,
+                          color: scheme.primary,
+                        ),
+                        title: l10n.createCategory(normalizedQuery),
+                        showChevron: false,
+                        padding: optionPadding,
+                        onTap: () => onSelected(normalizedQuery),
+                      ),
+                    for (final option in options)
+                      AppListRow(
+                        title: l10n.translateCategory(option),
+                        showChevron: false,
+                        padding: optionPadding,
+                        onTap: () => onSelected(option),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../../providers/expense_provider.dart';
+import '../../utils/app_theme.dart';
 import '../../utils/translation_helper.dart';
+import '../../widgets/app_icons.dart';
 
 /// Catégories disponibles pour un filtre de type donné : dépenses →
 /// catégories de dépenses, revenus → catégories de revenus, tous →
@@ -46,29 +48,36 @@ class ExpenseCategoryFilterButton extends StatelessWidget {
             ? l10n.translateCategory(selected!.first)
             : l10n.categoriesSelectedCount(selected!.length);
 
-    return InkWell(
-      onTap: () => showExpenseCategoryPicker(
-        context: context,
-        categories: categories,
-        current: selected,
-        onApply: onApply,
-      ),
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.primary,
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    // Même gabarit qu'un `AppSelectPill`, en couleur d'accent : ce filtre
+    // ouvre une sélection multiple, pas un choix unique.
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () => showExpenseCategoryPicker(
+          context: context,
+          categories: categories,
+          current: selected,
+          onApply: onApply,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: scheme.primary,
+                ),
               ),
-            ),
-            const Icon(Icons.arrow_drop_down),
-          ],
+              const SizedBox(width: AppSpacing.xs),
+              Icon(AppIcons.expand, size: 18, color: scheme.primary),
+            ],
+          ),
         ),
       ),
     );
@@ -88,9 +97,7 @@ void showExpenseCategoryPicker({
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-    ),
+    showDragHandle: true,
     builder: (sheetContext) {
       return StatefulBuilder(
         builder: (sheetContext, setModalState) {
@@ -104,10 +111,18 @@ void showExpenseCategoryPicker({
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Text(
-                      l10n.filterByCategory,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      0,
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        l10n.filterByCategory,
+                        style: Theme.of(sheetContext).textTheme.titleMedium,
+                      ),
                     ),
                   ),
                   Flexible(
@@ -117,7 +132,7 @@ void showExpenseCategoryPicker({
                         CheckboxListTile(
                           title: Text(
                             l10n.allCategoriesSelected,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: Theme.of(sheetContext).textTheme.titleSmall,
                           ),
                           value: allSelected,
                           onChanged: (checked) {
@@ -145,7 +160,7 @@ void showExpenseCategoryPicker({
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
@@ -153,8 +168,8 @@ void showExpenseCategoryPicker({
                           onPressed: () => Navigator.pop(sheetContext),
                           child: Text(l10n.cancel),
                         ),
-                        const SizedBox(width: 8),
-                        ElevatedButton(
+                        const SizedBox(width: AppSpacing.sm),
+                        FilledButton(
                           onPressed: () {
                             Navigator.pop(sheetContext);
                             if (!context.mounted) return;

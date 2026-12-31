@@ -13,11 +13,16 @@ import '../services/alerts/alert_settings.dart';
 import '../services/alerts/alert_settings_store.dart';
 import '../services/alerts/local_alerts_hook.dart';
 import '../services/notification_permission_service.dart';
-import '../services/notifications/notification_texts.dart';
+import '../utils/app_theme.dart';
 import '../utils/category_normalizer.dart';
+import '../widgets/amount_text.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_list_row.dart';
+import '../widgets/app_pickers.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/notification_preferences_card.dart';
 import '../widgets/settings_section_card.dart';
+import '../widgets/app_icons.dart';
 
 /// Écran « Profil → Notifications ».
 ///
@@ -134,20 +139,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   Widget _buildWebUnavailableCard(ThemeData theme, AppLocalizations l10n) {
     return SettingsSectionCard(
       title: l10n.notificationPermissionSection,
-      icon: Icons.verified_user_outlined,
-      theme: theme,
       children: [
-        ListTile(
-          leading: Icon(
-            Icons.phone_android_rounded,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          title: Text(
-            l10n.webNotificationsUnavailableTitle,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(l10n.webNotificationsUnavailableDesc),
-          isThreeLine: true,
+        SettingsRow(
+          icon: AppIcons.device,
+          iconColor: theme.colorScheme.onSurfaceVariant,
+          title: l10n.webNotificationsUnavailableTitle,
+          description: l10n.webNotificationsUnavailableDesc,
         ),
       ],
     );
@@ -159,20 +156,20 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         final (IconData icon, Color color, String title, String description) =
             switch (service.status) {
           NotificationPermissionStatus.granted => (
-              Icons.notifications_active_rounded,
-              Colors.green.shade600,
+              AppIcons.notificationsActive,
+              theme.colorScheme.success,
               l10n.notificationPermissionGranted,
               l10n.notificationPermissionGrantedDesc,
             ),
           NotificationPermissionStatus.denied => (
-              Icons.notifications_off_rounded,
-              Colors.orange.shade800,
+              AppIcons.notificationsOff,
+              theme.colorScheme.warning,
               l10n.notificationPermissionDenied,
               l10n.notificationPermissionDeniedDesc,
             ),
           NotificationPermissionStatus.unknown => (
-              Icons.help_outline_rounded,
-              Colors.grey.shade600,
+              AppIcons.help,
+              theme.colorScheme.onSurfaceVariant,
               l10n.notificationPermissionUnknown,
               l10n.notificationPermissionUnknownDesc,
             ),
@@ -180,29 +177,36 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
         return SettingsSectionCard(
           title: l10n.notificationPermissionSection,
-          icon: Icons.verified_user_outlined,
-          theme: theme,
           children: [
-            ListTile(
-              leading: Icon(icon, color: color),
-              title: Text(
-                title,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: Text(description),
-              isThreeLine: !service.isExplicitlyGranted,
+            SettingsRow(
+              icon: icon,
+              iconColor: color,
+              title: title,
+              description: description,
             ),
             if (!service.isExplicitlyGranted) ...[
               if (service.isPermanentlyDenied)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                  ),
                   child: Text(
                     l10n.notificationPermissionSettingsHint,
-                    style: theme.textTheme.bodySmall,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -210,13 +214,13 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                       onPressed: _refreshAll,
                       child: Text(l10n.notificationPermissionCheck),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     FilledButton.icon(
                       onPressed: () => _handlePermissionRequest(service),
                       icon: Icon(
                         service.isPermanentlyDenied
-                            ? Icons.settings_rounded
-                            : Icons.notifications_rounded,
+                            ? AppIcons.settings
+                            : AppIcons.notificationsSelected,
                         size: 18,
                       ),
                       label: Text(
@@ -286,20 +290,14 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
         return SettingsSectionCard(
           title: l10n.reminderScheduleSection,
-          icon: Icons.schedule_rounded,
-          theme: theme,
           children: [
-            ListTile(
-              leading: Icon(
-                Icons.alarm_rounded,
-                color: theme.colorScheme.primary,
-              ),
-              title: Text(l10n.reminderHourTitle),
-              subtitle: Text(l10n.reminderHourDesc),
+            SettingsRow(
+              icon: AppIcons.alarm,
+              title: l10n.reminderHourTitle,
+              description: l10n.reminderHourDesc,
               trailing: Text(
                 prefs.reminderTime.format(context),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.amount?.copyWith(
                   color: theme.colorScheme.primary,
                 ),
               ),
@@ -311,29 +309,27 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                         update: (value) => prefs.copyWith(reminderHour: value),
                       ),
             ),
-            const Divider(height: 1, indent: 16),
-            SwitchListTile(
-              secondary: Icon(
-                Icons.bedtime_outlined,
-                color: prefs.quietHoursEnabled
-                    ? theme.colorScheme.primary
-                    : Colors.grey,
-              ),
-              title: Text(l10n.quietHoursTitle),
-              subtitle: Text(l10n.quietHoursDesc),
+            const Divider(height: 1),
+            SettingsRow.toggle(
+              icon: AppIcons.quietHours,
+              iconColor: prefs.quietHoursEnabled
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurfaceVariant,
+              title: l10n.quietHoursTitle,
+              description: l10n.quietHoursDesc,
               value: prefs.quietHoursEnabled,
               onChanged: busy
                   ? null
                   : (value) => _setQuietHoursEnabled(provider, prefs, value),
             ),
             if (prefs.quietHoursEnabled) ...[
-              const Divider(height: 1, indent: 16),
-              ListTile(
-                contentPadding: const EdgeInsets.only(left: 72, right: 16),
-                title: Text(l10n.quietHoursStartLabel),
+              const Divider(height: 1),
+              SettingsRow(
+                indent: true,
+                title: l10n.quietHoursStartLabel,
                 trailing: Text(
                   prefs.quietStartTime.format(context),
-                  style: theme.textTheme.titleMedium,
+                  style: theme.textTheme.amount,
                 ),
                 onTap: busy
                     ? null
@@ -344,12 +340,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                               prefs.copyWith(quietHoursStart: value),
                         ),
               ),
-              ListTile(
-                contentPadding: const EdgeInsets.only(left: 72, right: 16),
-                title: Text(l10n.quietHoursEndLabel),
+              SettingsRow(
+                indent: true,
+                title: l10n.quietHoursEndLabel,
                 trailing: Text(
                   prefs.quietEndTime.format(context),
-                  style: theme.textTheme.titleMedium,
+                  style: theme.textTheme.amount,
                 ),
                 onTap: busy
                     ? null
@@ -362,10 +358,17 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               ),
               if (crossesMidnight)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(72, 0, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(
+                    SettingsRow.textIndent,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                  ),
                   child: Text(
                     l10n.quietHoursOvernightHint,
-                    style: theme.textTheme.bodySmall,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
             ],
@@ -377,9 +380,19 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
   // --- Alertes locales (budget, solde bas, synchronisation) ----------------
 
-  /// Montant affiché avec la devise du profil.
-  String _amountLabel(double value) =>
-      '${NotificationTexts.formatAmount(value)} $_currency';
+  /// Marges d'une ligne posée dans un dialogue, qui a déjà les siennes.
+  static const EdgeInsets _dialogRowPadding =
+      EdgeInsets.symmetric(vertical: AppSpacing.sm);
+
+  /// Montant affiché avec la devise du profil. Mêmes règles que
+  /// `NotificationTexts.formatAmount` : pas de décimales pour un montant
+  /// entier, deux sinon.
+  Widget _amount(double value) => AmountText(
+        value,
+        currency: _currency,
+        decimalPlaces:
+            (value - value.roundToDouble()).abs() < 0.005 ? null : 2,
+      );
 
   /// Réévalue les alertes après un changement de réglage : l'utilisateur voit
   /// immédiatement l'effet de son budget ou de son seuil.
@@ -421,7 +434,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         content: SizedBox(
           width: double.maxFinite,
           child: categories.isEmpty
-              ? Text(l10n.alertNoCategories)
+              ? EmptyState(
+                  icon: AppIcons.categories,
+                  title: l10n.alertNoCategories,
+                  compact: true,
+                )
               : Consumer<AlertSettingsProvider>(
                   builder: (context, provider, _) => ListView.builder(
                     shrinkWrap: true,
@@ -429,16 +446,16 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     itemBuilder: (context, index) {
                       final category = normalizeCategory(categories[index]);
                       final budget = provider.settings.budgetFor(category);
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(category),
-                        subtitle: Text(budget == null
-                            ? l10n.alertValueNotSet
-                            : _amountLabel(budget)),
+                      return AppListRow(
+                        padding: _dialogRowPadding,
+                        showChevron: false,
+                        title: category,
+                        subtitle: budget == null ? l10n.alertValueNotSet : null,
+                        footer: budget == null ? null : _amount(budget),
                         trailing: budget == null
                             ? null
                             : IconButton(
-                                icon: const Icon(Icons.clear_rounded),
+                                icon: const Icon(AppIcons.close),
                                 tooltip: l10n.delete,
                                 onPressed: () =>
                                     provider.setCategoryBudget(category, null),
@@ -480,7 +497,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         content: SizedBox(
           width: double.maxFinite,
           child: accounts.isEmpty
-              ? Text(l10n.alertNoAccounts)
+              ? EmptyState(
+                  icon: AppIcons.account,
+                  title: l10n.alertNoAccounts,
+                  compact: true,
+                )
               : Consumer<AlertSettingsProvider>(
                   builder: (context, provider, _) => ListView.builder(
                     shrinkWrap: true,
@@ -489,16 +510,17 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                       final account = accounts[index];
                       final threshold =
                           provider.settings.thresholdFor(account.id);
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(account.name),
-                        subtitle: Text(threshold == null
-                            ? l10n.alertValueNotSet
-                            : _amountLabel(threshold)),
+                      return AppListRow(
+                        padding: _dialogRowPadding,
+                        showChevron: false,
+                        title: account.name,
+                        subtitle:
+                            threshold == null ? l10n.alertValueNotSet : null,
+                        footer: threshold == null ? null : _amount(threshold),
                         trailing: threshold == null
                             ? null
                             : IconButton(
-                                icon: const Icon(Icons.clear_rounded),
+                                icon: const Icon(AppIcons.close),
                                 tooltip: l10n.delete,
                                 onPressed: () => provider.setAccountThreshold(
                                     account.id, null),
@@ -552,24 +574,17 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     NotificationPreferences prefs,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final selected = await showDialog<int>(
-      context: context,
-      builder: (dialogContext) => SimpleDialog(
-        title: Text(l10n.alertUnsyncedDelayTitle),
-        children: [
-          for (final hours in AlertSettings.unsyncedThresholdChoices)
-            ListTile(
-              title: Text(_unsyncedDelayLabel(l10n, hours)),
-              trailing: hours == prefs.unsyncedThresholdHours
-                  ? Icon(
-                      Icons.check_rounded,
-                      color: Theme.of(dialogContext).colorScheme.primary,
-                    )
-                  : null,
-              onTap: () => Navigator.of(dialogContext).pop(hours),
-            ),
-        ],
-      ),
+    final selected = await showAppSelect<int>(
+      context,
+      title: l10n.alertUnsyncedDelayTitle,
+      options: [
+        for (final hours in AlertSettings.unsyncedThresholdChoices)
+          AppSelectOption<int>(
+            value: hours,
+            label: _unsyncedDelayLabel(l10n, hours),
+          ),
+      ],
+      selected: prefs.unsyncedThresholdHours,
     );
     if (selected == null || !mounted) return;
     await _savePreferences(
@@ -612,41 +627,49 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           required bool enabled,
           required VoidCallback onTap,
         }) {
-          return ListTile(
-            contentPadding: const EdgeInsets.only(left: 72, right: 16),
-            leading: null,
-            title: Text(title),
-            subtitle: Text(subtitle),
-            trailing: Icon(icon, size: 18, color: theme.colorScheme.primary),
-            enabled: enabled && !busy,
+          // Atténuée quand la famille d'alertes est coupée ; simplement
+          // inerte pendant un enregistrement.
+          return SettingsRow(
+            indent: true,
+            title: title,
+            description: subtitle,
+            trailing: Icon(
+              icon,
+              size: 20,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            enabled: enabled,
             onTap: enabled && !busy ? onTap : null,
           );
         }
 
         return SettingsSectionCard(
           title: l10n.localAlertsSection,
-          icon: Icons.warning_amber_rounded,
-          theme: theme,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.xs,
+              ),
               child: Text(
                 // `alertsLocalOnlyNotice` annonçait l'inverse (« enregistrés
                 // sur cet appareil uniquement ») : depuis le sprint 7 ces
                 // réglages suivent le compte. La clé a été supprimée.
                 l10n.alertsPortableNotice,
-                style: theme.textTheme.bodySmall,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-            SwitchListTile(
-              secondary: Icon(
-                Icons.pie_chart_outline_rounded,
-                color: prefs.notifyBudgetThreshold
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurfaceVariant,
-              ),
-              title: Text(l10n.alertBudgetSwitchTitle),
-              subtitle: Text(l10n.alertBudgetSwitchDesc),
+            SettingsRow.toggle(
+              icon: AppIcons.pieChart,
+              iconColor: prefs.notifyBudgetThreshold
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurfaceVariant,
+              title: l10n.alertBudgetSwitchTitle,
+              description: l10n.alertBudgetSwitchDesc,
               value: prefs.notifyBudgetThreshold,
               onChanged: busy
                   ? null
@@ -657,7 +680,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     },
             ),
             subEntry(
-              icon: Icons.chevron_right_rounded,
+              icon: AppIcons.chevron,
               title: l10n.alertBudgetsManageTitle,
               subtitle: settings.categoryBudgets.isEmpty
                   ? l10n.alertTrackedNone
@@ -665,16 +688,14 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               enabled: prefs.notifyBudgetThreshold,
               onTap: _openBudgetsDialog,
             ),
-            const Divider(height: 1, indent: 16),
-            SwitchListTile(
-              secondary: Icon(
-                Icons.account_balance_wallet_rounded,
-                color: prefs.notifyLowBalance
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurfaceVariant,
-              ),
-              title: Text(l10n.alertLowBalanceSwitchTitle),
-              subtitle: Text(l10n.alertLowBalanceSwitchDesc),
+            const Divider(height: 1),
+            SettingsRow.toggle(
+              icon: AppIcons.expensesSelected,
+              iconColor: prefs.notifyLowBalance
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurfaceVariant,
+              title: l10n.alertLowBalanceSwitchTitle,
+              description: l10n.alertLowBalanceSwitchDesc,
               value: prefs.notifyLowBalance,
               onChanged: busy
                   ? null
@@ -685,7 +706,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     },
             ),
             subEntry(
-              icon: Icons.chevron_right_rounded,
+              icon: AppIcons.chevron,
               title: l10n.alertThresholdsManageTitle,
               subtitle: settings.accountThresholds.isEmpty
                   ? l10n.alertTrackedNone
@@ -693,16 +714,14 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               enabled: prefs.notifyLowBalance,
               onTap: _openThresholdsDialog,
             ),
-            const Divider(height: 1, indent: 16),
-            SwitchListTile(
-              secondary: Icon(
-                Icons.cloud_upload_outlined,
-                color: prefs.notifyUnsyncedData
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurfaceVariant,
-              ),
-              title: Text(l10n.alertUnsyncedSwitchTitle),
-              subtitle: Text(l10n.alertUnsyncedSwitchDesc),
+            const Divider(height: 1),
+            SettingsRow.toggle(
+              icon: AppIcons.cloudUpload,
+              iconColor: prefs.notifyUnsyncedData
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurfaceVariant,
+              title: l10n.alertUnsyncedSwitchTitle,
+              description: l10n.alertUnsyncedSwitchDesc,
               value: prefs.notifyUnsyncedData,
               onChanged: busy
                   ? null
@@ -713,21 +732,20 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     },
             ),
             subEntry(
-              icon: Icons.schedule_rounded,
+              icon: AppIcons.schedule,
               title: l10n.alertUnsyncedDelayTitle,
               subtitle: _unsyncedDelayLabel(
                   l10n, prefs.unsyncedThresholdHours),
               enabled: prefs.notifyUnsyncedData,
               onTap: () => _pickUnsyncedDelay(prefsProvider, prefs),
             ),
-            const Divider(height: 1, indent: 16),
-            ListTile(
-              leading: Icon(
-                Icons.restart_alt_rounded,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              title: Text(l10n.alertResetStateTitle),
-              subtitle: Text(l10n.alertResetStateDesc),
+            const Divider(height: 1),
+            SettingsRow(
+              icon: AppIcons.reset,
+              iconColor: theme.colorScheme.onSurfaceVariant,
+              title: l10n.alertResetStateTitle,
+              description: l10n.alertResetStateDesc,
+              showChevron: false,
               onTap: busy ? null : () => _resetEmissionState(provider),
             ),
           ],
@@ -758,22 +776,25 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
     return SettingsSectionCard(
       title: l10n.exactAlarmsTitle,
-      icon: Icons.alarm_on_rounded,
-      theme: theme,
       children: [
-        ListTile(
-          leading: Icon(Icons.alarm_off_rounded, color: Colors.orange.shade800),
-          title: Text(l10n.exactAlarmsMissing),
-          subtitle: Text(l10n.exactAlarmsDesc),
-          isThreeLine: true,
+        SettingsRow(
+          icon: AppIcons.alarmOff,
+          iconColor: theme.colorScheme.warning,
+          title: l10n.exactAlarmsMissing,
+          description: l10n.exactAlarmsDesc,
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.md,
+          ),
           child: Align(
             alignment: Alignment.centerRight,
             child: FilledButton.icon(
               onPressed: () => _requestExactAlarms(service),
-              icon: const Icon(Icons.alarm_add_rounded, size: 18),
+              icon: const Icon(AppIcons.alarmAdd, size: 18),
               label: Text(l10n.exactAlarmsAllow),
             ),
           ),
@@ -791,26 +812,26 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           return const SizedBox.shrink();
         }
         return Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(12),
+          margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
             color: theme.colorScheme.errorContainer,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Row(
             children: [
               Icon(
-                Icons.cloud_off_rounded,
+                AppIcons.offline,
                 color: theme.colorScheme.onErrorContainer,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       l10n.notificationPreferencesLoadError,
-                      style: TextStyle(
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onErrorContainer,
                       ),
                     ),
@@ -857,26 +878,26 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
             _buildLoadErrorBanner(theme, l10n),
             if (capabilities.supportsNotifications)
               _buildPermissionCard(theme, l10n)
             else
               _buildWebUnavailableCard(theme, l10n),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             const NotificationPreferencesCard(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             _buildReminderCard(theme, l10n),
             if (supportsLocal) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               _buildLocalAlertsCard(theme, l10n),
             ],
             if (exactAlarmsCard != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               exactAlarmsCard,
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
           ],
         ),
       ),

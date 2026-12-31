@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monitrack/widgets/app_pickers.dart';
 import 'package:monitrack/widgets/segmented_tabs.dart';
 import 'package:monitrack/screens/expense_screen.dart';
 import 'package:monitrack/providers/expense_provider.dart';
@@ -165,8 +166,8 @@ void main() {
     // La dépense programmée n'apparaît pas dans la vue « Dépenses » par défaut.
     expect(find.text('Loyer programmé'), findsNothing);
 
-    // Choisir « Programmées » dans le filtre de type (dernier DropdownButton).
-    await tester.tap(find.byType(DropdownButton<String>).last);
+    // Choisir « Programmées » dans le filtre de type (dernier AppSelectPill).
+    await tester.tap(find.byType(AppSelectPill<String>).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Programmées').last);
     await tester.pumpAndSettle();

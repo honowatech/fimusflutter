@@ -10,6 +10,9 @@ import '../../utils/translation_helper.dart';
 import '../add_expense_screen.dart';
 import '../add_scheduled_expense_screen.dart';
 import 'expense_delete_dialogs.dart';
+import '../../widgets/amount_text.dart';
+import '../../widgets/app_icons.dart';
+import '../../widgets/app_list_row.dart';
 
 /// Feuille d'actions (appui long) d'une dépense programmée : modifier /
 /// annuler.
@@ -21,100 +24,37 @@ void showScheduledExpenseActionBottomSheet(BuildContext context, Expense expense
 
   showModalBottomSheet(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
+    // Contenu défilant : tient aussi sur petit écran ou en grande police.
+    isScrollControlled: true,
+    showDragHandle: true,
     builder: (ctx) {
       return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12.0),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(2),
+              // Rappel de l'échéance concernée.
+              AppListRow(
+                icon: AppIcons.schedule,
+                iconColor: theme.colorScheme.warning,
+                title: expense.title,
+                subtitle:
+                    '${l10n.translateCategory(expense.category)} • ${l10n.scheduledOn(reminderAt.formatDayMonthYear())}',
+                // Opération isolée : affichée dans la devise où elle a été
+                // saisie, jamais convertie.
+                trailing: AmountText(
+                  -expense.amount,
+                  currency: MoneyFormatter.label(expense.currency, currency),
+                  color: theme.colorScheme.warning,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: theme.colorScheme.warningContainer,
-                      foregroundColor: theme.colorScheme.onWarningContainer,
-                      child: const Icon(Icons.schedule),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            expense.title,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${l10n.translateCategory(expense.category)} • ${l10n.scheduledOn(reminderAt.formatDayMonthYear())}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      // Opération isolée : affichée dans la devise où elle a
-                      // été saisie, jamais convertie.
-                      '-${MoneyFormatter.format(
-                        expense.amount,
-                        rowCurrency: expense.currency,
-                        profileCurrency: currency,
-                        decimalPlaces: null,
-                      )}',
-                      style: TextStyle(
-                        color: theme.colorScheme.warning,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
               const Divider(),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.edit_outlined,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                title: Text(
-                  l10n.modify,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  l10n.editScheduledExpense,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 12,
-                  ),
-                ),
+              AppListRow(
+                icon: AppIcons.edit,
+                title: l10n.modify,
+                subtitle: l10n.editScheduledExpense,
+                showChevron: false,
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(
@@ -125,32 +65,12 @@ void showScheduledExpenseActionBottomSheet(BuildContext context, Expense expense
                   );
                 },
               ),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.errorContainer,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.delete_outline,
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
-                ),
-                title: Text(
-                  l10n.delete,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.error,
-                  ),
-                ),
-                subtitle: Text(
-                  l10n.cancelScheduledExpense,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 12,
-                  ),
-                ),
+              AppListRow(
+                icon: AppIcons.delete,
+                title: l10n.delete,
+                subtitle: l10n.cancelScheduledExpense,
+                destructive: true,
+                showChevron: false,
                 onTap: () {
                   Navigator.pop(ctx);
                   confirmDeleteScheduledExpense(context, expense);
@@ -173,113 +93,41 @@ void showExpenseActionBottomSheet(BuildContext context, Expense transaction) {
 
   showModalBottomSheet(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
+    // Contenu défilant : tient aussi sur petit écran ou en grande police.
+    isScrollControlled: true,
+    showDragHandle: true,
     builder: (ctx) {
       return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12.0),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Handle bar
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(2),
+              // Rappel de l'opération concernée.
+              AppListRow(
+                icon: isIncome ? AppIcons.arrowDown : AppIcons.arrowUp,
+                iconColor: isIncome
+                    ? theme.colorScheme.income
+                    : theme.colorScheme.expense,
+                title: transaction.title,
+                subtitle:
+                    '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().formatDayMonthYear()}',
+                // Opération isolée : devise de la ligne, pas celle du profil.
+                trailing: AmountText(
+                  isIncome ? transaction.amount : -transaction.amount,
+                  currency:
+                      MoneyFormatter.label(transaction.currency, currency),
+                  tone: isIncome ? AmountTone.income : AmountTone.expense,
+                  signed: true,
                 ),
               ),
-              // Transaction header
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      // Pas de jeton « conteneur » pour income/expense : on
-                      // dérive le fond de la teinte elle-même, ce qui reste
-                      // discret en clair comme en sombre.
-                      backgroundColor: (isIncome
-                              ? theme.colorScheme.income
-                              : theme.colorScheme.expense)
-                          .withValues(alpha: 0.15),
-                      foregroundColor: isIncome
-                          ? theme.colorScheme.income
-                          : theme.colorScheme.expense,
-                      child: Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            transaction.title,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${l10n.translateCategory(transaction.category)} • ${transaction.date.toLocal().formatDayMonthYear()}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      // Opération isolée : devise de la ligne, pas celle du
-                      // profil.
-                      '${isIncome ? '+' : '-'}${MoneyFormatter.format(
-                        transaction.amount,
-                        rowCurrency: transaction.currency,
-                        profileCurrency: currency,
-                        decimalPlaces: null,
-                      )}',
-                      style: TextStyle(
-                        color: isIncome
-                            ? theme.colorScheme.income
-                            : theme.colorScheme.expense,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
               const Divider(),
               // Option Modifier
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.edit_outlined,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                title: Text(
-                  l10n.modify,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  isIncome ? l10n.editIncome : l10n.editExpense,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 12,
-                  ),
-                ),
+              AppListRow(
+                icon: AppIcons.edit,
+                title: l10n.modify,
+                subtitle: isIncome ? l10n.editIncome : l10n.editExpense,
+                showChevron: false,
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(
@@ -294,32 +142,12 @@ void showExpenseActionBottomSheet(BuildContext context, Expense transaction) {
                 },
               ),
               // Option Supprimer
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.errorContainer,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.delete_outline,
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
-                ),
-                title: Text(
-                  l10n.delete,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.error,
-                  ),
-                ),
-                subtitle: Text(
-                  l10n.deleteEntryConfirm,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 12,
-                  ),
-                ),
+              AppListRow(
+                icon: AppIcons.delete,
+                title: l10n.delete,
+                subtitle: l10n.deleteEntryConfirm,
+                destructive: true,
+                showChevron: false,
                 onTap: () {
                   Navigator.pop(ctx);
                   confirmDeleteExpense(context, transaction);

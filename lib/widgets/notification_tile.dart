@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../models/notification_model.dart';
+import '../utils/app_theme.dart';
 import 'notification_category_visual.dart';
 
 /// Formatage relatif de la date d'une notification.
@@ -118,15 +119,17 @@ class NotificationTile extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 72),
               child: Padding(
+                // Mêmes marges qu'une `AppListRow` : la tuile s'aligne sur les
+                // titres de section et les autres listes.
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _leading(context),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,11 +156,11 @@ class NotificationTile extends StatelessWidget {
                               ),
                             ),
                           ],
-                          const SizedBox(height: 6),
+                          const SizedBox(height: AppSpacing.xs),
                           // Wrap (et non Row) : à textScaler 1.5 la date et la
                           // pastille passent à la ligne au lieu de déborder.
                           Wrap(
-                            spacing: 10,
+                            spacing: AppSpacing.sm,
                             runSpacing: 2,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
@@ -217,7 +220,7 @@ class NotificationTile extends StatelessWidget {
             shape: BoxShape.circle,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpacing.xs),
         Text(
           label,
           style: theme.textTheme.bodySmall?.copyWith(

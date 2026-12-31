@@ -7,9 +7,13 @@ import '../providers/profile_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../utils/translation_helper.dart';
+import '../widgets/amount_text.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_list_row.dart';
+import '../widgets/empty_state.dart';
 import '../models/expense.dart';
 import 'add_scheduled_expense_screen.dart';
+import '../widgets/app_icons.dart';
 
 /// Écran ouvert au tap sur la notification d'échéance d'une dépense programmée.
 /// Permet de Confirmer (→ dépense réelle), Modifier (→ formulaire pré-rempli)
@@ -105,30 +109,19 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
     return Scaffold(
       appBar: AppBar(title: Text(l10n.scheduledExpense)),
       body: expense == null
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.event_busy,
-                    size: 56,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(l10n.scheduledExpensesEmpty),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(l10n.cancel),
-                  ),
-                ],
-              ),
+          ? EmptyState(
+              icon: AppIcons.eventBusy,
+              title: l10n.scheduledExpensesEmpty,
+              actionLabel: l10n.cancel,
+              onAction: () => Navigator.pop(context),
             )
           : _buildContent(context, l10n, expense, currency),
     );
   }
 
   Widget _buildContent(BuildContext context, AppLocalizations l10n, Expense expense, String currency) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final accountProvider = Provider.of<AccountProvider>(context);
     final account = expense.accountId != null
         ? accountProvider.accounts.where((a) => a.id == expense.accountId).firstOrNull
@@ -136,140 +129,131 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
     final reminderAt = expense.reminderAt ?? expense.date;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 8),
-          CircleAvatar(
-            radius: 36,
-            backgroundColor: Theme.of(context).colorScheme.warningContainer,
-            child: Icon(
-              Icons.schedule,
-              size: 40,
-              color: Theme.of(context).colorScheme.onWarningContainer,
+          const SizedBox(height: AppSpacing.lg),
+          Center(
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: scheme.warningContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                AppIcons.schedule,
+                size: 32,
+                color: scheme.onWarningContainer,
+              ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             expense.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            style: theme.textTheme.titleLarge,
           ),
-          const SizedBox(height: 8),
-          Text(
-            '${expense.amount.formatAmount()} $currency',
+          const SizedBox(height: AppSpacing.sm),
+          AmountText(
+            expense.amount,
+            currency: currency,
+            tone: AmountTone.expense,
+            size: AmountSize.large,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.primary,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _buildDetailTile(
+                  icon: AppIcons.label,
+                  label: l10n.category,
+                  value: l10n.translateCategory(expense.category),
+                ),
+                if (account != null)
+                  _buildDetailTile(
+                    icon: AppIcons.expenses,
+                    label: l10n.linkedAccountOptional,
+                    value: account.name.isNotEmpty ? account.name : l10n.untitled,
+                  ),
+                _buildDetailTile(
+                  icon: AppIcons.event,
+                  label: l10n.dateAndTime,
+                  value: '${_formatDate(reminderAt)} à ${_formatTime(reminderAt)}',
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 24),
-          _buildDetailTile(
-            icon: Icons.label_outline,
-            label: l10n.category,
-            value: l10n.translateCategory(expense.category),
-          ),
-          if (account != null)
-            _buildDetailTile(
-              icon: Icons.account_balance_wallet_outlined,
-              label: l10n.linkedAccountOptional,
-              value: account.name.isNotEmpty ? account.name : l10n.untitled,
-            ),
-          _buildDetailTile(
-            icon: Icons.event,
-            label: l10n.dateAndTime,
-            value: '${_formatDate(reminderAt)} à ${_formatTime(reminderAt)}',
-          ),
+          const SizedBox(height: AppSpacing.md),
           Container(
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.warningContainer,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.warningOutline,
-              ),
+              color: scheme.warningContainer,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: scheme.warningOutline),
             ),
             child: Row(
               children: [
                 Icon(
-                  Icons.timer_outlined,
-                  color: Theme.of(context).colorScheme.onWarningContainer,
+                  AppIcons.timer,
+                  size: 20,
+                  color: scheme.onWarningContainer,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
                     _countdownLabel(reminderAt, l10n),
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onWarningContainer,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.xl),
+          // Action principale : bouton plein du thème (accent), comme sur les
+          // autres écrans, plutôt qu'un vert codé en dur.
           ElevatedButton.icon(
             onPressed: _processing ? null : _confirm,
-            style: ElevatedButton.styleFrom(
-              // Bouton de confirmation : `success` vire au vert clair en sombre
-              // et ne supporterait pas un libellé blanc ; on garde donc un vert
-              // profond via `tone` (valeur clair inchangée).
-              backgroundColor: Theme.of(context).colorScheme.tone(
-                    light: Colors.green.shade600,
-                    dark: const Color(0xFF2E7D32),
-                  ),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            icon: const Icon(Icons.check_circle_outline),
-            label: Text(l10n.confirmExpense, style: const TextStyle(fontSize: 17)),
+            icon: const Icon(AppIcons.success),
+            label: Text(l10n.confirmExpense),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           OutlinedButton.icon(
             onPressed: _processing ? null : () => _edit(expense),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(l10n.modify, style: const TextStyle(fontSize: 17)),
+            icon: const Icon(AppIcons.edit),
+            label: Text(l10n.modify),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           TextButton.icon(
             onPressed: _processing ? null : _cancel,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            icon: const Icon(Icons.close),
-            label: Text(l10n.cancelScheduledExpense, style: const TextStyle(fontSize: 17)),
+            style: TextButton.styleFrom(foregroundColor: scheme.error),
+            icon: const Icon(AppIcons.close),
+            label: Text(l10n.cancelScheduledExpense),
           ),
         ],
       ),
     );
   }
 
+  /// Ligne de détail : seule la valeur est affichée, [label] sert de libellé
+  /// d'accessibilité.
   Widget _buildDetailTile({
     required IconData icon,
     required String label,
     required String value,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Icon(icon, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(fontSize: 16),
-            ),
-          ),
-        ],
+    return Semantics(
+      label: label,
+      child: AppListRow(
+        icon: icon,
+        iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+        title: value,
       ),
     );
   }

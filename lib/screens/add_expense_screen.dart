@@ -6,6 +6,7 @@ import '../providers/account_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/auth_provider.dart';
 import '../utils/currency_converter.dart';
+import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../models/expense.dart';
 import '../widgets/app_feedback.dart';
@@ -14,6 +15,7 @@ import '../widgets/category_form_field.dart';
 import 'package:uuid/uuid.dart';
 import 'expense_screen.dart';
 import 'main_screen.dart';
+import '../widgets/app_icons.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   final bool isIncome;
@@ -187,6 +189,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     // pas systématiquement celle du profil.
     final currency = _entryCurrency(context);
 
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -195,8 +200,25 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               : (_isIncome ? l10n.addIncome : l10n.addExpense),
         ),
       ),
+      // Bouton principal collé en bas, remonté au-dessus du clavier.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg).copyWith(
+            bottom: AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: ElevatedButton.icon(
+            onPressed: _save,
+            icon: Icon(_isEditing ? AppIcons.check : AppIcons.save),
+            label: Text(
+              _isEditing
+                  ? l10n.modify
+                  : (_isIncome ? l10n.saveIncome : l10n.saveExpense),
+            ),
+          ),
+        ),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Form(
           key: _formKey,
           child: Column(
@@ -209,7 +231,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 validator: (val) => val == null || val.isEmpty ? l10n.required : null,
                 onSaved: (val) => _title = val!.trim(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               TextFormField(
                 initialValue: _amount > 0 ? (_amount % 1 == 0 ? _amount.toInt().toString() : _amount.toString()) : '',
                 decoration: InputDecoration(
@@ -228,7 +250,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 },
                 onSaved: (val) => _amount = double.parse(val!.replaceAll(RegExp(r'\s+'), '').replaceAll(',', '.')),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               CategoryFormField(
                 categories: categories,
                 initialValue: _selectedCategory,
@@ -240,23 +262,23 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 onChanged: (val) => setState(() => _selectedCategory = val),
                 onSaved: (val) => _selectedCategory = val,
               ),
-              const SizedBox(height: 16),
-              if (accounts.isNotEmpty)
-                DropdownButtonFormField<String>(
+              const SizedBox(height: AppSpacing.lg),
+              if (accounts.isNotEmpty) ...[
+                AppSelectField<String?>(
                   value: (accounts.any((a) => a.id == _selectedAccountId)) ? _selectedAccountId : null,
                   decoration: InputDecoration(
                     labelText: l10n.linkedAccountOptional,
                     hintText: l10n.noAccount,
                   ),
-                  items: [
-                    DropdownMenuItem<String>(
+                  options: [
+                    AppSelectOption<String?>(
                       value: null,
-                      child: Text(l10n.noAccount),
+                      label: l10n.noAccount,
                     ),
-                    ...accounts.map((acc) => DropdownMenuItem(
+                    ...accounts.map((acc) => AppSelectOption<String?>(
                       value: acc.id,
-                      child: Text(acc.name.isNotEmpty ? acc.name : l10n.untitled),
-                    )).toList()
+                      label: acc.name.isNotEmpty ? acc.name : l10n.untitled,
+                    )),
                   ],
                   onChanged: (val) {
                     setState(() {
@@ -264,34 +286,24 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     });
                   },
                 ),
-              if (accounts.isNotEmpty) const SizedBox(height: 16),
-              ListTile(
-                title: Text(l10n.date),
-                subtitle: Text(_selectedDate.formatDayMonthYear()),
-                trailing: const Icon(Icons.calendar_today),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+              // Date : même allure qu'un champ du thème.
+              InkWell(
                 onTap: _pickDate,
-                shape: RoundedRectangleBorder(
-                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              const SizedBox(height: 32),
-              ElevatedButton.icon(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: l10n.date,
+                    suffixIcon: Icon(
+                      AppIcons.calendar,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                icon: Icon(_isEditing ? Icons.check : Icons.save),
-                label: Text(
-                  _isEditing
-                      ? l10n.modify
-                      : (_isIncome ? l10n.saveIncome : l10n.saveExpense),
-                  style: const TextStyle(fontSize: 18),
+                  child: Text(
+                    _selectedDate.formatDayMonthYear(),
+                    style: theme.textTheme.bodyLarge,
+                  ),
                 ),
               ),
             ],

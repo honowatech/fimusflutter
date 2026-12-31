@@ -3,7 +3,12 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../services/auth_service.dart';
+import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
+import '../widgets/app_pickers.dart';
+import '../widgets/section_header.dart';
+import '../widgets/skeleton.dart';
 
 class CompleteProfileScreen extends StatefulWidget {
   const CompleteProfileScreen({super.key});
@@ -57,253 +62,108 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: const Icon(AppIcons.logout),
             onPressed: () {
               context.read<AuthProvider>().logout(context: context);
             },
           ),
         ],
       ),
+      // Gabarit des écrans d'entrée : fond de page neutre et contenu centré,
+      // limité à `_maxContentWidth` (utile sur le web).
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Form(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Center(
+            child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+            child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(
-                  Icons.account_circle,
-                  size: 64,
-                  color: theme.colorScheme.primary,
+                Center(
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: theme.colorScheme.primaryContainer,
+                    ),
+                    child: Icon(
+                      AppIcons.avatar,
+                      size: 32,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.xl),
                 Text(
                   l10n.completeProfileSubtitle,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 32),
-                Text(
-                  l10n.accountType,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 8),
-                // Cartes de choix : le fond non sélectionné reste `Colors.transparent`
-                // (neutre dans les deux thèmes, il laisse voir la surface réelle).
-                Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => setState(() => selectedType = 'particulier'),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: selectedType == 'particulier'
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.outlineVariant,
-                              width: selectedType == 'particulier' ? 2 : 1,
-                            ),
-                            color: selectedType == 'particulier'
-                                ? theme.colorScheme.primary.withValues(alpha: 0.08)
-                                : Colors.transparent,
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.person_rounded,
-                                color: selectedType == 'particulier'
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.profileTypePersonal,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: selectedType == 'particulier'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: selectedType == 'particulier'
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => setState(() => selectedType = 'petit_commerce'),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: selectedType == 'petit_commerce'
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.outlineVariant,
-                              width: selectedType == 'petit_commerce' ? 2 : 1,
-                            ),
-                            color: selectedType == 'petit_commerce'
-                                ? theme.colorScheme.primary.withValues(alpha: 0.08)
-                                : Colors.transparent,
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.storefront_outlined,
-                                color: selectedType == 'petit_commerce'
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.profileTypeSmallBusinessShort,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: selectedType == 'petit_commerce'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: selectedType == 'petit_commerce'
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(l10n.accountType),
+                // Les quatre types de compte, sur deux lignes.
+                for (final pair in [
+                  [
+                    ('particulier', AppIcons.profileSelected, l10n.profileTypePersonal),
+                    ('petit_commerce', AppIcons.products, l10n.profileTypeSmallBusinessShort),
                   ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => setState(() => selectedType = 'entreprise'),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: selectedType == 'entreprise'
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.outlineVariant,
-                              width: selectedType == 'entreprise' ? 2 : 1,
-                            ),
-                            color: selectedType == 'entreprise'
-                                ? theme.colorScheme.primary.withValues(alpha: 0.08)
-                                : Colors.transparent,
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.business_outlined,
-                                color: selectedType == 'entreprise'
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.profileTypeCompany,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: selectedType == 'entreprise'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: selectedType == 'entreprise'
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => setState(() => selectedType = 'kiosque'),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: selectedType == 'kiosque'
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.outlineVariant,
-                              width: selectedType == 'kiosque' ? 2 : 1,
-                            ),
-                            color: selectedType == 'kiosque'
-                                ? theme.colorScheme.primary.withValues(alpha: 0.08)
-                                : Colors.transparent,
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.point_of_sale_outlined,
-                                color: selectedType == 'kiosque'
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.profileTypeKiosk,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: selectedType == 'kiosque'
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  color: selectedType == 'kiosque'
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  [
+                    ('entreprise', AppIcons.business, l10n.profileTypeCompany),
+                    ('kiosque', AppIcons.pointOfSale, l10n.profileTypeKiosk),
                   ],
-                ),
-                const SizedBox(height: 24),
-                Text(
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: Row(
+                      children: [
+                        for (final (key, icon, label) in pair) ...[
+                          if (key != pair.first.$1)
+                            const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: _TypeChoice(
+                              icon: icon,
+                              label: label,
+                              isSelected: selectedType == key,
+                              onTap: () => setState(() => selectedType = key),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                // Les cartes portent déjà `AppSpacing.sm` en dessous.
+                SectionHeader(
                   l10n.countryOfResidence,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.sm,
+                    bottom: AppSpacing.sm,
                   ),
                 ),
-                const SizedBox(height: 8),
                 isLoadingCountries
-                    ? const Center(child: Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(),
-                      ))
-                    : DropdownButtonFormField<int>(
+                    // Bloc à la taille du champ pendant le chargement.
+                    ? const Skeleton(height: 56, radius: AppRadius.md)
+                    : AppSelectField<int>(
                         value: selectedCountryId,
-                        hint: Text(l10n.selectCountry),
-                        items: _countries.map((country) {
-                          final id = country is Map ? (country['id'] is int ? country['id'] as int : int.tryParse(country['id']?.toString() ?? '')) : null;
-                          final name = country is Map ? country['name']?.toString() ?? '' : country.toString();
-                          return DropdownMenuItem<int>(
-                            value: id,
-                            child: Text(name),
-                          );
-                        }).where((item) => item.value != null).toList(),
+                        decoration: InputDecoration(
+                          hintText: l10n.selectCountry,
+                          prefixIcon: const Icon(AppIcons.flag),
+                        ),
+                        options: [
+                          for (final country in _countries)
+                            if (_countryId(country) case final id?)
+                              AppSelectOption<int>(
+                                value: id,
+                                label: country is Map
+                                    ? country['name']?.toString() ?? ''
+                                    : country.toString(),
+                              ),
+                        ],
                         onChanged: (value) {
                           setState(() {
                             selectedCountryId = value;
@@ -316,19 +176,12 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           return null;
                         },
                       ),
-                const SizedBox(height: 24),
-                Text(
-                  l10n.pseudo,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                SectionHeader(l10n.pseudo),
                 TextFormField(
                   controller: _pseudoController,
                   decoration: InputDecoration(
                     hintText: l10n.pseudoExample,
-                    prefixIcon: const Icon(Icons.alternate_email),
+                    prefixIcon: const Icon(AppIcons.at),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -343,7 +196,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: AppSpacing.xl),
                 ElevatedButton(
                   onPressed: isSubmitting
                       ? null
@@ -372,24 +225,95 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             }
                           }
                         },
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: theme.colorScheme.onPrimary,
-                  ),
                   child: isSubmitting
-                      ? SizedBox(
+                      ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: theme.colorScheme.onPrimary,
-                          ),
+                          // Bouton désactivé pendant l'envoi : la roue garde
+                          // la couleur du thème, lisible sur son fond.
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(l10n.finish),
                 ),
               ],
             ),
+            ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Identifiant d'un pays renvoyé par l'API (entier ou chaîne numérique) ;
+  /// `null` si l'entrée est inexploitable, auquel cas elle n'est pas proposée.
+  int? _countryId(dynamic country) {
+    if (country is! Map) return null;
+    final id = country['id'];
+    return id is int ? id : int.tryParse(id?.toString() ?? '');
+  }
+}
+
+/// Largeur maximale du contenu des écrans d'entrée (bienvenue, connexion,
+/// inscription…) : au-delà, la colonne reste centrée.
+const double _maxContentWidth = 440;
+
+/// Carte de choix du type de compte : filet d'accent et fond
+/// `primaryContainer` quand elle est sélectionnée.
+class _TypeChoice extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _TypeChoice({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.md,
+            horizontal: AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(
+              color: isSelected ? scheme.primary : scheme.outlineVariant,
+              width: isSelected ? 1.5 : 1,
+            ),
+            color: isSelected ? scheme.primaryContainer : scheme.surface,
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: isSelected
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurface,
+                ),
+              ),
+            ],
           ),
         ),
       ),

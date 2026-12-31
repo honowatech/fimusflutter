@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
+import '../../utils/app_theme.dart';
 import 'dialogs/profile_identity_dialog.dart';
+import '../../widgets/app_icons.dart';
 
 /// En-tête du profil : bandeau photo + identité, et action d'édition.
 ///
@@ -31,7 +33,7 @@ class ProfileSliverAppBar extends StatelessWidget {
       elevation: 0,
       actions: [
         IconButton(
-          icon: const Icon(Icons.edit_outlined),
+          icon: const Icon(AppIcons.edit),
           onPressed: () => showEditNameDialog(context),
           tooltip: l10n.editProfileInfo,
         ),
@@ -40,10 +42,8 @@ class ProfileSliverAppBar extends StatelessWidget {
         centerTitle: true,
         title: Text(
           fullName,
-          style: TextStyle(
+          style: theme.textTheme.titleMedium?.copyWith(
             color: theme.colorScheme.onSurface,
-            fontWeight: FontWeight.w600,
-            fontSize: 18,
           ),
         ),
         background: Container(
@@ -51,7 +51,7 @@ class ProfileSliverAppBar extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.xl),
               Consumer<AuthProvider>(
                 builder: (context, authProvider, _) {
                   final photoUrl = authProvider.user?['photoUrl'];
@@ -63,7 +63,7 @@ class ProfileSliverAppBar extends StatelessWidget {
                         : null,
                     child: (photoUrl == null || photoUrl.isEmpty)
                         ? Icon(
-                            Icons.person,
+                            AppIcons.profileSelected,
                             size: 40,
                             color: theme.colorScheme.onPrimaryContainer,
                           )
@@ -102,11 +102,11 @@ class ProfileTabBarSliver extends StatelessWidget {
           indicatorSize: TabBarIndicatorSize.tab,
           tabs: [
             Tab(
-              icon: const Icon(Icons.person_outline_rounded),
+              icon: const Icon(AppIcons.profile),
               text: l10n.myAccount,
             ),
             Tab(
-              icon: const Icon(Icons.settings_outlined),
+              icon: const Icon(AppIcons.settings),
               text: l10n.settings,
             ),
           ],
@@ -140,6 +140,8 @@ class ProfileSliverTabBarDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(ProfileSliverTabBarDelegate oldDelegate) {
-    return false;
+    // Le bandeau porte les couleurs du thème et les libellés traduits : sans
+    // reconstruction, il gardait l'ancien fond après un changement de thème.
+    return oldDelegate.tabBar != tabBar;
   }
 }

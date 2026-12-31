@@ -4,10 +4,12 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/locale_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/profile_provider.dart';
+import '../../utils/app_theme.dart';
 import '../../utils/countries_data.dart';
 import '../../utils/currency_converter.dart';
 import '../../widgets/searchable_country_dropdown.dart';
 import 'profile_preference_block.dart';
+import '../../widgets/app_icons.dart';
 
 /// Bloc « Langue de l'application ».
 class ProfileLanguageBlock extends StatelessWidget {
@@ -22,12 +24,13 @@ class ProfileLanguageBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProfilePreferenceBlockHeader(icon: Icons.language, label: l10n.appLanguage),
-          const SizedBox(height: 8),
+          ProfilePreferenceBlockHeader(icon: AppIcons.language, label: l10n.appLanguage),
+          const SizedBox(height: AppSpacing.md),
           Consumer<LocaleProvider>(
             builder: (context, localeProvider, child) {
               return Wrap(
-                spacing: 8.0,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: [
                   ChoiceChip(
                     label: Text(l10n.french),
@@ -76,8 +79,8 @@ class ProfileCountryBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProfilePreferenceBlockHeader(icon: Icons.public, label: l10n.country),
-          const SizedBox(height: 8),
+          ProfilePreferenceBlockHeader(icon: AppIcons.globe, label: l10n.country),
+          const SizedBox(height: AppSpacing.md),
           Consumer<ProfileProvider>(
             builder: (context, profileProvider, child) {
               final currentCountry = profileProvider.profile.country;
@@ -87,12 +90,12 @@ class ProfileCountryBlock extends StatelessWidget {
                 labelBuilder: (c) => c['name'] ?? '',
                 valueBuilder: (c) => c['name'] ?? '',
                 decoration: InputDecoration(
+                  // Bordure et rayon : ceux du thème des champs.
                   hintText: l10n.allCountries,
-                  border: const OutlineInputBorder(),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.md,
                   ),
                 ),
                 onChanged: (val) {
@@ -124,8 +127,8 @@ class ProfileCurrencyBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProfilePreferenceBlockHeader(icon: Icons.monetization_on, label: l10n.currency),
-          const SizedBox(height: 8),
+          ProfilePreferenceBlockHeader(icon: AppIcons.money, label: l10n.currency),
+          const SizedBox(height: AppSpacing.md),
           Consumer<ProfileProvider>(
             builder: (context, profileProvider, child) {
               final currentCurrency = profileProvider.profile.currency;
@@ -139,8 +142,8 @@ class ProfileCurrencyBlock extends StatelessWidget {
                 'CDF',
               ];
               return Wrap(
-                spacing: 8.0,
-                runSpacing: 8.0,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: currencies.map((c) {
                   return ChoiceChip(
                     label: Text(c),

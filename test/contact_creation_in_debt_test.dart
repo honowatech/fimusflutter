@@ -11,6 +11,7 @@ import 'package:monitrack/providers/contact_provider.dart';
 import 'package:monitrack/providers/auth_provider.dart';
 import 'package:monitrack/screens/add_debt_operation_screen.dart';
 import 'package:monitrack/models/contact.dart';
+import 'package:monitrack/widgets/app_pickers.dart';
 
 /// Providers factices : neutralise SQLite / réseau pour rester déterministe.
 ///
@@ -103,10 +104,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Ouvre la bottom sheet « Ajouter un contact » depuis le dropdown.
+  /// Ouvre la bottom sheet « Ajouter un contact » depuis l'entrée
+  /// « Nouveau contact » de la feuille de choix du sélecteur.
   Future<void> openAndSubmitContactSheet(WidgetTester tester,
       {String pseudo = 'jean_dupont'}) async {
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(AppSelectField<String>));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Nouveau contact'));
@@ -133,31 +135,31 @@ void main() {
 
     await openAndSubmitContactSheet(tester);
 
-    // Le contact créé doit être affiché dans le champ (RichText « 👤 Jean Dupont »).
+    // Le contact créé doit être affiché dans le champ (libellé « Jean Dupont »).
     expect(find.textContaining('Jean Dupont', findRichText: true), findsOneWidget);
 
     // L'état interne du champ doit être à jour et sans erreur de validation :
     // c'est lui qui est utilisé par Form.validate() au moment de l'enregistrement.
-    final dropdownState = tester.state<FormFieldState<String>>(
-      find.byType(DropdownButtonFormField<String>),
+    final fieldState = tester.state<FormFieldState<String>>(
+      find.byType(AppSelectField<String>),
     );
-    expect(dropdownState.value, 'contact_42');
-    expect(dropdownState.errorText, isNull);
+    expect(fieldState.value, 'contact_42');
+    expect(fieldState.errorText, isNull);
   });
 
   testWidgets(
       'Créer un contact alors que la liste est obsolète (fetch concurrent) '
-      'ne plante pas le dropdown', (tester) async {
+      'ne plante pas le sélecteur', (tester) async {
     await pumpDebtScreen(tester,
         contactInListOnAdd: false, applyUpsert: false);
 
     await openAndSubmitContactSheet(tester);
 
-    // Aucune assertion DropdownButtonFormField (« exactly one item ») ne doit
-    // être levée, même si le contact créé n'apparaît pas dans la liste.
+    // Aucune exception ne doit être levée, même si le contact créé (valeur
+    // absente des options) n'apparaît pas dans la liste.
     expect(tester.takeException(), isNull);
 
     // L'écran reste utilisable : le champ est toujours présent.
-    expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+    expect(find.byType(AppSelectField<String>), findsOneWidget);
   });
 }

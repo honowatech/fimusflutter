@@ -55,7 +55,7 @@ class ProductPhoto extends StatelessWidget {
       // Fichier supprimé entre-temps, URL expirée (`blob:` après rechargement)
       // ou réseau absent : on retombe sur le pictogramme plutôt que sur
       // l'icône d'erreur de Flutter.
-      errorBuilder: (_, __, ___) => placeholder,
+      errorBuilder: (_, _, _) => placeholder,
     );
   }
 }

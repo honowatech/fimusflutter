@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../models/staff_member.dart';
 import '../providers/staff_provider.dart';
 import '../providers/profile_provider.dart';
+import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_icons.dart';
 
 class AddStaffScreen extends StatefulWidget {
   final StaffMember? memberToEdit;
@@ -109,29 +111,47 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
     final theme = Theme.of(context);
     final currency = context.watch<ProfileProvider>().profile.currency;
 
+    final labelStyle =
+        theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? l10n.editStaffTitle : l10n.newStaffTitle),
       ),
+      // Bouton principal collé en bas, remonté au-dessus du clavier.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg).copyWith(
+            bottom: AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: ElevatedButton(
+            onPressed: _isLoading ? null : _saveStaffMember,
+            child: _isLoading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(isEditing ? l10n.updateAction : l10n.addStaffAction),
+          ),
+        ),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Nom Complet
-              Text(
-                l10n.staffNameLabel,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+              Text(l10n.staffNameLabel, style: labelStyle),
+              const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   hintText: l10n.staffNameHint,
-                  prefixIcon: const Icon(Icons.person_outline),
+                  prefixIcon: const Icon(AppIcons.profile),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -140,96 +160,58 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.lg),
 
               // Poste / Rôle
-              Text(
-                l10n.staffRoleLabel,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+              Text(l10n.staffRoleLabel, style: labelStyle),
+              const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _roleController,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   hintText: l10n.staffRoleHint,
-                  prefixIcon: const Icon(Icons.badge_outlined),
+                  prefixIcon: const Icon(AppIcons.badge),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.lg),
 
               // Téléphone
-              Text(
-                l10n.phoneNumberLabel,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+              Text(l10n.phoneNumberLabel, style: labelStyle),
+              const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   hintText: l10n.staffPhoneHint,
-                  prefixIcon: const Icon(Icons.phone_outlined),
+                  prefixIcon: const Icon(AppIcons.phone),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.lg),
 
               // Email
-              Text(
-                l10n.emailAddressLabel,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+              Text(l10n.emailAddressLabel, style: labelStyle),
+              const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   hintText: l10n.staffEmailHint,
-                  prefixIcon: const Icon(Icons.email_outlined),
+                  prefixIcon: const Icon(AppIcons.email),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.lg),
 
               // Rémunération / Salaire optionnel
-              Text(
-                l10n.staffSalaryLabel(currency),
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
+              Text(l10n.staffSalaryLabel(currency), style: labelStyle),
+              const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _salaryController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                   hintText: l10n.optionalLabel,
                   suffixText: currency,
-                  prefixIcon: const Icon(Icons.payments_outlined),
+                  prefixIcon: const Icon(AppIcons.payments),
                 ),
-              ),
-              const SizedBox(height: 36),
-
-              // Save Button
-              ElevatedButton(
-                onPressed: _isLoading ? null : _saveStaffMember,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: theme.colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  elevation: 2,
-                ),
-                child: _isLoading
-                    ? SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(
-                          color: theme.colorScheme.onPrimary,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(
-                        isEditing ? l10n.updateAction : l10n.addStaffAction,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
               ),
             ],
           ),

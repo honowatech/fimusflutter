@@ -15,8 +15,8 @@ class WelcomeScreen extends StatelessWidget {
       // Ecran illustre : `logo_splash.png` est une image opaque a fond sombre.
       // On garde le blanc historique en clair (continuite avec le splash natif)
       // et on bascule sur `surface` en sombre, ou un fond blanc jurerait avec
-      // le visuel. Le seul texte de l'ecran est le bouton, qui force deja
-      // primary/onPrimary ci-dessous.
+      // le visuel. Le seul texte de l'ecran est le bouton, que le theme
+      // dessine en primary/onPrimary.
       backgroundColor: theme.colorScheme.tone(
         light: Colors.white,
         dark: theme.colorScheme.surface,
@@ -32,28 +32,22 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
             ),
+            // Même gabarit que les autres écrans d'entrée : bouton du thème,
+            // pleine largeur dans une colonne de 440 px au plus.
             Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: theme.colorScheme.onPrimary,
-                  ),
-                  child: Text(
-                    l10n.startAction,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1),
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+                      );
+                    },
+                    child: Text(l10n.startAction),
                   ),
                 ),
               ),

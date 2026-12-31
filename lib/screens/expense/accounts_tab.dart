@@ -14,6 +14,9 @@ import '../../providers/expense_provider.dart';
 import '../account_detail_screen.dart';
 import '../../widgets/share_account_dialog.dart';
 import 'currency_display.dart';
+import '../../widgets/app_icons.dart';
+import '../../widgets/app_list_row.dart';
+import '../../widgets/empty_state.dart';
 
 /// Convertit la couleur stockée en base (`#RRGGBB`, `0xAARRGGBB`…) en [Color].
 Color parseAccountColor(String? colorStr, BuildContext context) {
@@ -93,73 +96,79 @@ class ExpenseAccountsTab extends StatelessWidget {
               children: [
                 SizedBox(
                   height: MediaQuery.of(context).size.height * 0.8,
-                  child: Center(child: Text(l10n.noAccountSaved)),
+                  child: EmptyState(
+                    icon: AppIcons.account,
+                    title: l10n.noAccountSaved,
+                  ),
                 ),
               ],
             )
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
               itemCount: accounts.length,
               itemBuilder: (context, index) {
                 final account = accounts[index];
+                final theme = Theme.of(context);
+                final scheme = theme.colorScheme;
                 final isOwner = account.ownerId == null ||
                     currentUserId == null ||
                     account.ownerId.toString() == currentUserId.toString();
                 final String initial = account.name.trim().isNotEmpty
                     ? account.name.trim()[0].toUpperCase()
                     : '?';
+                final accountColor = parseAccountColor(account.color, context);
+                // Initiale claire ou sombre selon la couleur du compte, qui
+                // est choisie par l'utilisateur et ne suit pas le thème.
+                final onAccountColor =
+                    ThemeData.estimateBrightnessForColor(accountColor) ==
+                            Brightness.dark
+                        ? Colors.white
+                        : Colors.black87;
 
-                return ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: parseAccountColor(account.color, context),
-                    child: Text(initial),
+                return AppListRow(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: accountColor,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: Text(
+                      initial,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: onAccountColor,
+                      ),
+                    ),
                   ),
-                  title: Text(
-                    account.name.isNotEmpty ? account.name : l10n.untitled,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(accountBalanceLabel(
+                  title: account.name.isNotEmpty ? account.name : l10n.untitled,
+                  subtitle: accountBalanceLabel(
                     account,
                     profileCurrency: currency,
                     activeRates: rates,
-                  )),
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (isOwner) ...[
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.all(6),
-                          constraints: const BoxConstraints(),
-                          icon: Icon(
-                            Icons.share,
-                            color: Theme.of(context).colorScheme.success,
-                          ),
+                        _RowAction(
+                          icon: AppIcons.share,
+                          color: scheme.success,
                           onPressed: () => showShareAccountDialog(context, account, true),
                           tooltip: l10n.tooltipShareAccount,
                         ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.all(6),
-                          constraints: const BoxConstraints(),
-                          // Bleu d'action : `info` garde la teinte bleue et
-                          // reste lisible sur surface sombre (le brand `primary`
-                          // dépend de la couleur choisie par l'utilisateur).
-                          icon: Icon(
-                            Icons.edit,
-                            color: Theme.of(context).colorScheme.info,
-                          ),
+                        // Bleu d'action : `info` garde la teinte bleue et
+                        // reste lisible sur surface sombre (le brand `primary`
+                        // dépend de la couleur choisie par l'utilisateur).
+                        _RowAction(
+                          icon: AppIcons.edit,
+                          color: scheme.info,
                           onPressed: () => AddAccountBottomSheet.show(context, existingAccount: account),
                         ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.all(6),
-                          constraints: const BoxConstraints(),
-                          icon: Icon(
-                            Icons.delete,
-                            color: Theme.of(context).colorScheme.error,
-                          ),
+                        _RowAction(
+                          icon: AppIcons.delete,
+                          color: scheme.error,
                           onPressed: () async {
                             if (!await showAppConfirm(
                               context,
@@ -175,14 +184,9 @@ class ExpenseAccountsTab extends StatelessWidget {
                           },
                         ),
                       ] else ...[
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.all(6),
-                          constraints: const BoxConstraints(),
-                          icon: Icon(
-                            Icons.group,
-                            color: Theme.of(context).colorScheme.success,
-                          ),
+                        _RowAction(
+                          icon: AppIcons.people,
+                          color: scheme.success,
                           onPressed: () => showShareAccountDialog(context, account, false),
                           tooltip: l10n.tooltipViewMembers,
                         ),
@@ -200,6 +204,34 @@ class ExpenseAccountsTab extends StatelessWidget {
                 );
               },
             ),
+    );
+  }
+}
+
+/// Bouton d'action compact en bout de ligne (partager, modifier, supprimer).
+class _RowAction extends StatelessWidget {
+  const _RowAction({
+    required this.icon,
+    required this.color,
+    required this.onPressed,
+    this.tooltip,
+  });
+
+  final IconData icon;
+  final Color color;
+  final VoidCallback onPressed;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      constraints: const BoxConstraints(),
+      iconSize: 20,
+      icon: Icon(icon, color: color),
+      onPressed: onPressed,
+      tooltip: tooltip,
     );
   }
 }

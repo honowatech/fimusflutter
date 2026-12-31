@@ -5,6 +5,8 @@ import '../providers/ussd_provider.dart';
 import '../providers/profile_provider.dart';
 import '../models/ussd_operation.dart';
 import '../utils/app_theme.dart';
+import '../widgets/app_icons.dart';
+import '../widgets/app_list_row.dart';
 
 class AddOperationScreen extends StatefulWidget {
   final String operatorId;
@@ -130,14 +132,31 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
     
     final operator = ussdProvider.getOperatorById(widget.operatorId);
     final operatorName = operator?.name ?? widget.operatorId;
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final color = colorScheme.primary;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.newOperation)),
+      // Bouton principal collé en bas, remonté au-dessus du clavier.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: ElevatedButton.icon(
+            onPressed: _save,
+            icon: const Icon(AppIcons.save),
+            label: Text(l10n.save),
+          ),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Form(
             key: _formKey,
             child: Column(
@@ -145,115 +164,101 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
               children: [
                 // Info Opérateur
                 Card(
-                  elevation: 0,
-                  color: color.withOpacity(0.08),
-                  margin: const EdgeInsets.only(bottom: 20),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: Row(
-                      children: [
-                        Icon(Icons.sim_card, color: color),
-                        const SizedBox(width: 12),
-                        Text(
-                          '${l10n.operatorLabel(operatorName)}',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: color, fontSize: 15),
-                        ),
-                      ],
-                    ),
+                  margin: const EdgeInsets.only(bottom: AppSpacing.xl),
+                  child: AppListRow(
+                    icon: AppIcons.sim,
+                    title: l10n.operatorLabel(operatorName),
                   ),
                 ),
 
                 TextFormField(
                   decoration: InputDecoration(
                     labelText: l10n.operationName,
-                    prefixIcon: const Icon(Icons.label_outline),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    prefixIcon: const Icon(AppIcons.label),
                   ),
                   validator: (val) =>
                       val == null || val.isEmpty ? l10n.required : null,
                   onSaved: (val) => _name = val!.trim(),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.lg),
 
                 TextFormField(
                   controller: _templateController,
                   decoration: InputDecoration(
                     labelText: l10n.ussdCodeExample,
-                    prefixIcon: const Icon(Icons.dialpad),
+                    prefixIcon: const Icon(AppIcons.ussd),
                     helperText: '${l10n.exampleLabel} *150*1*1*{amount}*{phone}#',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (val) =>
                       val == null || val.isEmpty ? l10n.required : null,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
 
                 // Puces de suggestion rapide (Chips)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4.0),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         l10n.ussdQuickInsertChips,
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.sm),
                       Wrap(
-                        spacing: 8.0,
-                        runSpacing: 4.0,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
                         children: [
                           ActionChip(
                             avatar: Icon(
-                              Icons.payments_outlined,
+                              AppIcons.payments,
                               size: 16,
                               color: _chipGreen(colorScheme),
                             ),
                             label: Text(l10n.variableAmount),
                             onPressed: () => _insertVariable('amount'),
                             backgroundColor:
-                                _chipGreen(colorScheme).withValues(alpha: 0.05),
+                                _chipGreen(colorScheme).withValues(alpha: 0.08),
                             side: BorderSide(
                               color:
-                                  _chipGreen(colorScheme).withValues(alpha: 0.2),
+                                  _chipGreen(colorScheme).withValues(alpha: 0.3),
                             ),
                             visualDensity: VisualDensity.compact,
                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           ActionChip(
                             avatar: Icon(
-                              Icons.contact_phone_outlined,
+                              AppIcons.contactPhone,
                               size: 16,
                               color: _chipBlue(colorScheme),
                             ),
                             label: Text(l10n.variableNumber),
                             onPressed: () => _insertVariable('phone'),
                             backgroundColor:
-                                _chipBlue(colorScheme).withValues(alpha: 0.05),
+                                _chipBlue(colorScheme).withValues(alpha: 0.08),
                             side: BorderSide(
                               color:
-                                  _chipBlue(colorScheme).withValues(alpha: 0.2),
+                                  _chipBlue(colorScheme).withValues(alpha: 0.3),
                             ),
                             visualDensity: VisualDensity.compact,
                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           ActionChip(
                             avatar: Icon(
-                              Icons.qr_code_scanner,
+                              AppIcons.qrScan,
                               size: 16,
                               color: _chipOrange(colorScheme),
                             ),
                             label: Text(l10n.variableMerchantCode),
                             onPressed: () => _insertVariable('merchant_code'),
                             backgroundColor:
-                                _chipOrange(colorScheme).withValues(alpha: 0.05),
+                                _chipOrange(colorScheme).withValues(alpha: 0.08),
                             side: BorderSide(
                               color: _chipOrange(colorScheme)
-                                  .withValues(alpha: 0.2),
+                                  .withValues(alpha: 0.3),
                             ),
                             visualDensity: VisualDensity.compact,
                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -263,27 +268,10 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.xl),
 
                 // Aperçu en temps réel (Live Preview)
                 _buildLivePreview(color, currency, l10n),
-
-                const SizedBox(height: 24),
-                ElevatedButton.icon(
-                  onPressed: _save,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: color,
-                    // `color` vaut colorScheme.primary : on-couleur associee.
-                    foregroundColor: colorScheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 2,
-                  ),
-                  icon: const Icon(Icons.save),
-                  label: Text(l10n.save, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                ),
               ],
             ),
           ),
@@ -292,48 +280,46 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
     );
   }
 
-  /// Teintes des puces d'insertion : litteraux d'origine conserves en clair,
-  /// jetons semantiques en sombre (les `Colors.*` bruts y sont illisibles).
-  Color _chipGreen(ColorScheme cs) =>
-      cs.tone(light: Colors.green, dark: cs.success);
+  /// Teintes des puces d'insertion : jetons sémantiques du thème, lisibles en
+  /// clair comme en sombre.
+  Color _chipGreen(ColorScheme cs) => cs.success;
 
-  Color _chipBlue(ColorScheme cs) => cs.tone(light: Colors.blue, dark: cs.info);
+  Color _chipBlue(ColorScheme cs) => cs.info;
 
-  Color _chipOrange(ColorScheme cs) =>
-      cs.tone(light: Colors.orange, dark: cs.warning);
+  Color _chipOrange(ColorScheme cs) => cs.warning;
 
   Widget _buildLivePreview(Color color, String currency, AppLocalizations l10n) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    // Carte du thème : filet `outlineVariant`, coins rognés, sans ombre.
     return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.outlineVariant, width: 1.5),
-      ),
+      margin: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // En-tête de l'aperçu
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerLow,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
             ),
+            color: colorScheme.surfaceContainerLow,
             child: Row(
               children: [
                 Icon(
-                  Icons.remove_red_eye_outlined,
+                  AppIcons.visible,
                   size: 18,
                   color: colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.ussdPreviewTitle,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurfaceVariant,
-                    fontSize: 13,
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.ussdPreviewTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -342,17 +328,14 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
           
           // Corps de l'aperçu
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: _detectedFields.isEmpty
                 ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                     child: Text(
                       l10n.ussdPreviewEmptyHint('{amount}', '{phone}'),
-                      style: TextStyle(
-                        color: colorScheme.onSurfaceVariant
-                            .withValues(alpha: 0.7),
-                        fontSize: 13,
-                        fontStyle: FontStyle.italic,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -366,32 +349,37 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                         final isMerchant = _isMerchantCodeField(field);
 
                         String label = field[0].toUpperCase() + field.substring(1);
-                        IconData icon = Icons.edit_outlined;
+                        IconData icon = AppIcons.edit;
                         Widget? suffix;
 
                         if (isAmount) {
                           label = l10n.ussdAmountToTransferLabel;
-                          icon = Icons.payments_outlined;
-                          suffix = Text(currency, style: const TextStyle(fontWeight: FontWeight.bold));
+                          icon = AppIcons.payments;
+                          suffix = Text(
+                            currency,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          );
                         } else if (isPhone) {
                           label = l10n.recipientNumber;
-                          icon = Icons.phone_outlined;
-                          suffix = Icon(Icons.contact_phone_outlined, color: color);
+                          icon = AppIcons.phone;
+                          suffix = Icon(AppIcons.contactPhone, color: color);
                         } else if (isMerchant) {
                           label = l10n.merchantCode;
-                          icon = Icons.qr_code_scanner;
-                          suffix = Icon(Icons.qr_code_scanner, color: color);
+                          icon = AppIcons.qrScan;
+                          suffix = Icon(AppIcons.qrScan, color: color);
                         }
 
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 12.0),
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
                           child: InputDecorator(
                             decoration: InputDecoration(
                               labelText: label,
                               prefixIcon: Icon(icon, size: 20),
                               suffixIcon: suffix != null 
                                   ? Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         mainAxisAlignment: MainAxisAlignment.end,
@@ -399,14 +387,18 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                                       ),
                                     )
                                   : null,
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                              contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.sm,
+                                horizontal: AppSpacing.md,
+                              ),
                             ),
                             child: Text(
                               isAmount ? "10 000" : (isPhone ? "677123456" : "12345"),
-                              style: TextStyle(
+                              style: (isAmount
+                                      ? theme.textTheme.amount
+                                      : theme.textTheme.bodyMedium)
+                                  ?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
-                                fontSize: 14,
                               ),
                             ),
                           ),
@@ -415,27 +407,33 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
 
                       // Ajout d'options de frais simulés si montant présent
                       if (_detectedFields.any(_isAmountField)) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpacing.sm),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.xs,
+                          ),
                           decoration: BoxDecoration(
-                            color: color.withOpacity(0.04),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: color.withOpacity(0.15)),
+                            color: color.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            border: Border.all(
+                              color: color.withValues(alpha: 0.25),
+                            ),
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.calculate_outlined, color: color, size: 20),
-                              const SizedBox(width: 8),
+                              Icon(AppIcons.calculator, color: color, size: 20),
+                              const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: Text(
                                   l10n.includeWithdrawalFees,
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
                               Switch(
                                 value: true,
-                                activeColor: color,
                                 onChanged: (_) {},
                               ),
                             ],

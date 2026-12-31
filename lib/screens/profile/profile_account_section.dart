@@ -3,12 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
+import '../../utils/app_theme.dart';
 import '../../widgets/app_feedback.dart';
+import '../../widgets/app_list_row.dart';
 import '../../widgets/settings_section_card.dart';
 import '../contacts_screen.dart';
 import '../login_screen.dart';
 import 'dialogs/account_actions_dialogs.dart';
 import 'dialogs/accounts_sheet.dart';
+import '../../widgets/app_icons.dart';
 
 /// Carte « Compte & Synchronisation » de l'onglet « Mon compte » :
 /// identité du compte connecté, pseudo, contacts, synchronisation,
@@ -23,42 +26,22 @@ class ProfileAccountSection extends StatelessWidget {
 
     return Consumer<AuthProvider>(
       builder: (context, authProvider, _) {
+        final email = authProvider.user?['email']?.toString() ?? '';
         return SettingsSectionCard(
-          theme: theme,
           children: [
             if (authProvider.isAuthenticated) ...[
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  child: Icon(
-                    Icons.person,
-                    color: theme.colorScheme.onPrimaryContainer,
-                  ),
-                ),
-                title: Text(
-                  authProvider.user?['name'] ?? l10n.user,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(authProvider.user?['email'] ?? ''),
+              AppListRow(
+                icon: AppIcons.profileSelected,
+                title: authProvider.user?['name'] ?? l10n.user,
+                subtitle: email.isEmpty ? null : email,
               ),
-              const Divider(height: 1, indent: 16),
-              ListTile(
-                leading: Icon(
-                  Icons.vpn_key_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-                title: Text(l10n.myPseudo),
-                subtitle: Text(
-                  authProvider.userPseudo ?? l10n.notDefined,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
+              const Divider(height: 1),
+              AppListRow(
+                icon: AppIcons.key,
+                title: l10n.myPseudo,
+                subtitle: authProvider.userPseudo ?? l10n.notDefined,
                 trailing: IconButton(
-                  icon: const Icon(Icons.copy_rounded),
+                  icon: const Icon(AppIcons.copy),
                   onPressed: () {
                     final pseudo = authProvider.userPseudo;
                     if (pseudo != null) {
@@ -70,14 +53,11 @@ class ProfileAccountSection extends StatelessWidget {
                   },
                 ),
               ),
-              const Divider(height: 1, indent: 16),
-              ListTile(
-                leading: Icon(
-                  Icons.people_alt_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-                title: Text(l10n.myContacts),
-                subtitle: Text(l10n.manageContactsDesc),
+              const Divider(height: 1),
+              AppListRow(
+                icon: AppIcons.peopleSelected,
+                title: l10n.myContacts,
+                subtitle: l10n.manageContactsDesc,
                 onTap: () {
                   Navigator.push(
                     context,
@@ -87,23 +67,26 @@ class ProfileAccountSection extends StatelessWidget {
                   );
                 },
               ),
-              const Divider(height: 1, indent: 16),
-              ListTile(
+              const Divider(height: 1),
+              AppListRow(
+                // Pendant la synchronisation, la roue prend la place de la
+                // pastille (même encombrement) et la ligne devient inerte.
+                icon: authProvider.isSyncing ? null : AppIcons.sync,
                 leading: authProvider.isSyncing
-                    ? SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: theme.colorScheme.primary,
+                    ? const SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Center(
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
                         ),
                       )
-                    : Icon(
-                        Icons.sync_rounded,
-                        color: theme.colorScheme.primary,
-                      ),
-                title: Text(l10n.syncNow),
-                subtitle: Text(l10n.syncNowDesc),
+                    : null,
+                title: l10n.syncNow,
+                subtitle: l10n.syncNowDesc,
                 onTap: authProvider.isSyncing
                     ? null
                     : () async {
@@ -128,58 +111,45 @@ class ProfileAccountSection extends StatelessWidget {
                         }
                       },
               ),
-              const Divider(height: 1, indent: 16),
+              const Divider(height: 1),
               // --- Multicompte : comptes connectés sur cet appareil ---
-              ListTile(
-                leading: Icon(
-                  Icons.switch_account_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-                title: Text(l10n.accounts),
-                subtitle: Text(
-                  authProvider.sessions.length > 1
-                      ? l10n.accountsCount(authProvider.sessions.length)
-                      : l10n.accountsDesc,
-                ),
+              AppListRow(
+                icon: AppIcons.switchAccount,
+                title: l10n.accounts,
+                subtitle: authProvider.sessions.length > 1
+                    ? l10n.accountsCount(authProvider.sessions.length)
+                    : l10n.accountsDesc,
                 onTap: () => showAccountsSheet(context),
               ),
-              const Divider(height: 1, indent: 16),
-              ListTile(
-                leading: const Icon(
-                  Icons.logout_rounded,
-                  color: Colors.red,
-                ),
-                title: Text(
-                  l10n.logout,
-                  style: const TextStyle(color: Colors.red),
-                ),
+              const Divider(height: 1),
+              AppListRow(
+                icon: AppIcons.logout,
+                title: l10n.logout,
+                destructive: true,
+                showChevron: false,
                 onTap: () => confirmAndLogout(context, authProvider),
               ),
-              const Divider(height: 1, indent: 16),
-              ListTile(
-                leading: const Icon(
-                  Icons.delete_forever_rounded,
-                  color: Colors.red,
-                ),
-                title: Text(
-                  l10n.deleteUserAccount,
-                  style: const TextStyle(color: Colors.red),
-                ),
+              const Divider(height: 1),
+              AppListRow(
+                icon: AppIcons.deleteForever,
+                title: l10n.deleteUserAccount,
+                destructive: true,
+                showChevron: false,
                 onTap: () => confirmAndDeleteAccount(context, authProvider),
               ),
             ] else ...[
               Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       l10n.loginToSync,
-                      style: const TextStyle(
-                        fontStyle: FontStyle.italic,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     ElevatedButton.icon(
                       onPressed: () {
                         Navigator.push(
@@ -189,7 +159,7 @@ class ProfileAccountSection extends StatelessWidget {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.login),
+                      icon: const Icon(AppIcons.login),
                       label: Text(l10n.login),
                     ),
                   ],

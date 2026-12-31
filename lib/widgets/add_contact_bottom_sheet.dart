@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/contact_provider.dart';
+import '../utils/app_theme.dart';
 import 'app_feedback.dart';
+import 'app_icons.dart';
 
 class AddContactBottomSheet extends StatefulWidget {
   const AddContactBottomSheet({super.key, this.allowLabel = true});
@@ -16,9 +18,6 @@ class AddContactBottomSheet extends StatefulWidget {
     return showModalBottomSheet<dynamic>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(ctx).viewInsets.bottom +
@@ -92,10 +91,11 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Form(
         key: _formKey,
         child: Column(
@@ -104,21 +104,21 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
           children: [
             Text(
               l10n.addContactTitle,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
             if (widget.allowLabel) ...[
               SegmentedButton<String>(
                 segments: [
                   ButtonSegment(
                     value: 'fimus',
-                    icon: const Icon(Icons.person),
+                    icon: const Icon(AppIcons.profileSelected),
                     label: Text(l10n.contactModeUser(l10n.appTitle)),
                   ),
                   ButtonSegment(
                     value: 'label',
-                    icon: const Icon(Icons.label),
+                    icon: const Icon(AppIcons.label),
                     label: Text(l10n.contactModeLabel),
                   ),
                 ],
@@ -132,22 +132,22 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                         });
                       },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
             ],
             if (_selectedMode == 'fimus') ...[
               Text(
                 l10n.addContactsExplanation,
-                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: scheme.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               TextFormField(
                 controller: _pseudoController,
                 decoration: InputDecoration(
                   labelText: l10n.username,
                   hintText: 'Ex: jean_dupont',
-                  prefixIcon: const Icon(Icons.alternate_email),
-                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(AppIcons.at),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -156,30 +156,29 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                   return null;
                 },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               TextFormField(
                 controller: _aliasController,
                 decoration: InputDecoration(
                   labelText: '${l10n.title} / Alias (${l10n.optionalLabel})',
                   hintText: 'Surnom',
-                  prefixIcon: const Icon(Icons.badge_outlined),
-                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(AppIcons.badge),
                 ),
               ),
             ] else ...[
               Text(
                 l10n.contactLabelExplanation,
-                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: scheme.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               TextFormField(
                 controller: _labelNameController,
                 decoration: InputDecoration(
                   labelText: l10n.contactLabelName,
                   hintText: l10n.contactLabelHint,
-                  prefixIcon: const Icon(Icons.label_outline),
-                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(AppIcons.label),
                 ),
                 textCapitalization: TextCapitalization.words,
                 validator: (value) {
@@ -191,24 +190,25 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
               ),
             ],
             if (_errorMessage != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               Semantics(
                 liveRegion: true,
                 child: Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
                     color: scheme.errorContainer,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.error_outline,
+                      Icon(AppIcons.error,
                           size: 20, color: scheme.onErrorContainer),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: TextStyle(color: scheme.onErrorContainer),
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: scheme.onErrorContainer),
                         ),
                       ),
                     ],
@@ -216,17 +216,10 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                 ),
               ),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
+            // Forme et couleurs : celles du bouton principal du thème.
             ElevatedButton(
               onPressed: _isLoading ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: scheme.primary,
-                foregroundColor: scheme.onPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
               child: _isLoading
                   ? SizedBox(
                       height: 20,
@@ -237,14 +230,7 @@ class _AddContactBottomSheetState extends State<AddContactBottomSheet> {
                             AlwaysStoppedAnimation<Color>(scheme.onPrimary),
                       ),
                     )
-                  : Text(
-                      l10n.add,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: scheme.onPrimary,
-                      ),
-                    ),
+                  : Text(l10n.add),
             ),
           ],
         ),

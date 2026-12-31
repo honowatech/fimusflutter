@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/security_provider.dart';
+import '../../../utils/app_theme.dart';
 import '../../../widgets/app_feedback.dart';
+import '../../../widgets/app_icons.dart';
 
 /// Indicateur de progression affiché à la place du libellé d'un bouton
 /// pendant le traitement (le hachage PBKDF2 du code PIN prend quelques
@@ -37,7 +39,7 @@ void showSetPinDialog(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(l10n.enableLockDesc),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 TextFormField(
                   controller: pinController,
                   obscureText: true,
@@ -45,7 +47,7 @@ void showSetPinDialog(BuildContext context) {
                   maxLength: 4,
                   decoration: InputDecoration(
                     labelText: l10n.newPinCode,
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(AppIcons.lock),
                   ),
                   validator: (val) {
                     if (val == null ||
@@ -56,7 +58,7 @@ void showSetPinDialog(BuildContext context) {
                     return null;
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 TextFormField(
                   controller: confirmController,
                   obscureText: true,
@@ -64,7 +66,7 @@ void showSetPinDialog(BuildContext context) {
                   maxLength: 4,
                   decoration: InputDecoration(
                     labelText: l10n.confirmPinCode,
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(AppIcons.lock),
                   ),
                   validator: (val) {
                     if (val != pinController.text) {
@@ -128,7 +130,7 @@ void showDisablePinDialog(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(l10n.disableLockDesc),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 TextFormField(
                   controller: pinController,
                   obscureText: true,
@@ -136,7 +138,7 @@ void showDisablePinDialog(BuildContext context) {
                   maxLength: 4,
                   decoration: InputDecoration(
                     labelText: l10n.currentPinCode,
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(AppIcons.lock),
                   ),
                   validator: (val) {
                     if (val == null || val.isEmpty) {
@@ -183,7 +185,9 @@ void showDisablePinDialog(BuildContext context) {
                   ? _buttonSpinner
                   : Text(
                       l10n.disable,
-                      style: const TextStyle(color: Colors.red),
+                      style: TextStyle(
+                        color: Theme.of(ctx).colorScheme.error,
+                      ),
                     ),
             ),
           ],
@@ -226,7 +230,7 @@ void showChangePinDialog(BuildContext context) {
                     maxLength: 4,
                     decoration: InputDecoration(
                       labelText: l10n.currentPinCode,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                     ),
                     validator: (val) {
                       if (val == null || val.length != 4) {
@@ -235,7 +239,7 @@ void showChangePinDialog(BuildContext context) {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   TextFormField(
                     controller: newPinController,
                     obscureText: true,
@@ -243,7 +247,7 @@ void showChangePinDialog(BuildContext context) {
                     maxLength: 4,
                     decoration: InputDecoration(
                       labelText: l10n.newPinCode,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                     ),
                     validator: (val) {
                       if (val == null ||
@@ -254,7 +258,7 @@ void showChangePinDialog(BuildContext context) {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   TextFormField(
                     controller: confirmController,
                     obscureText: true,
@@ -262,7 +266,7 @@ void showChangePinDialog(BuildContext context) {
                     maxLength: 4,
                     decoration: InputDecoration(
                       labelText: l10n.confirmPinCode,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.lock),
                     ),
                     validator: (val) {
                       if (val != newPinController.text) {
