@@ -14,6 +14,7 @@ import 'package:intl/intl.dart';
 import '../utils/app_theme.dart';
 import '../utils/currency_converter.dart';
 import '../utils/formatters.dart';
+import '../widgets/app_feedback.dart';
 import '../services/exchange_rate_service.dart';
 
 /// Solde d'une dette accompagné de la devise dans laquelle il a un sens.
@@ -278,13 +279,7 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
     final tags = provider.debtTags;
 
     if (tags.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.noDebtOrReceivableRecorded),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-      );
+      showAppToast(context, l10n.noDebtOrReceivableRecorded);
       return;
     }
 
@@ -896,29 +891,19 @@ class DebtScreenState extends State<DebtScreen> with SingleTickerProviderStateMi
     provider.updateExpense(updatedExpense);
   }
 
-  void _confirmRejectDebt(BuildContext context, Expense expense) {
+  Future<void> _confirmRejectDebt(BuildContext context, Expense expense) async {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.rejectDebt),
-        content: Text(l10n.rejectDebtConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              final provider = Provider.of<ExpenseProvider>(context, listen: false);
-              provider.deleteExpense(expense.id);
-            },
-            child: Text(l10n.delete, style: TextStyle(color: scheme.error)),
-          ),
-        ],
-      ),
-    );
+    final provider = Provider.of<ExpenseProvider>(context, listen: false);
+    if (!await showAppConfirm(
+      context,
+      title: l10n.rejectDebt,
+      message: l10n.rejectDebtConfirm,
+      confirmLabel: l10n.delete,
+      cancelLabel: l10n.cancel,
+      destructive: true,
+    )) {
+      return;
+    }
+    provider.deleteExpense(expense.id);
   }
 }

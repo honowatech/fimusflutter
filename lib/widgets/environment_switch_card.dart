@@ -4,6 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../config/app_environment.dart';
 import '../providers/app_config_provider.dart';
 import '../utils/app_theme.dart';
+import 'app_feedback.dart';
 import 'settings_section_card.dart';
 
 /// Carte « Environnement » du profil (administrateur / debug) : un
@@ -17,27 +18,14 @@ class EnvironmentSwitchCard extends StatelessWidget {
 
   Future<void> _purge(BuildContext context, AppConfigProvider appConfig,
       AppLocalizations l10n) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.purgeTestDbTitle),
-        content: Text(l10n.purgeTestDbBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              l10n.purge,
-              style: TextStyle(color: Theme.of(ctx).colorScheme.error),
-            ),
-          ),
-        ],
-      ),
+    final confirm = await showAppConfirm(
+      context,
+      title: l10n.purgeTestDbTitle,
+      message: l10n.purgeTestDbBody,
+      confirmLabel: l10n.purge,
+      destructive: true,
     );
-    if (confirm == true) await appConfig.clearPreprodDatabase();
+    if (confirm) await appConfig.clearPreprodDatabase();
   }
 
   String _describe(AppLocalizations l10n, ConnectionTestResult result) =>

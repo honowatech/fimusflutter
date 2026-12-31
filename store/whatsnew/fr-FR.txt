@@ -1,0 +1,10 @@
+Fimus change de visage :
+• nouvelle interface, plus claire, en mode clair comme en mode sombre ;
+• navigation revue, bouton « Ajouter » toujours à portée de main ;
+• messages, confirmations et choix de date plus lisibles.
+
+Corrections :
+• les opérations gardent leur compte après synchronisation ;
+• la devise des produits est conservée ;
+• les quatre types de profil sont proposés à l'inscription ;
+• une confirmation est demandée avant de supprimer une catégorie.

@@ -7,6 +7,7 @@ import '../../providers/security_provider.dart';
 import '../../screens/main_screen.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/notification_route.dart';
+import '../../widgets/app_feedback.dart';
 import '../auth_service.dart';
 import 'pending_notification_store.dart';
 
@@ -144,7 +145,7 @@ class NotificationNavigator {
     }
 
     final confirmed = await _confirmRevoke(context, route);
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
 
     // Messager et traductions résolus AVANT l'appel réseau : le contexte
     // peut être démonté pendant la révocation.
@@ -153,26 +154,20 @@ class NotificationNavigator {
     final result = await auth.revokeOtherSessions(
       endpoint: route.actionEndpoint,
     );
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            result == null
-                ? l10n.revokeOtherSessionsError
-                : l10n.revokeOtherSessionsDone(
-                    result.revokedSessions,
-                    result.revokedDevices,
-                  ),
-          ),
-        ),
-      );
+    messenger.showAppToast(
+      result == null
+          ? l10n.revokeOtherSessionsError
+          : l10n.revokeOtherSessionsDone(
+              result.revokedSessions,
+              result.revokedDevices,
+            ),
+    );
   }
 
   /// Confirmation avant révocation. Les libellés du serveur (`action_label`,
   /// déjà traduits selon la locale du compte) sont préférés quand ils sont
   /// présents.
-  Future<bool?> _confirmRevoke(
+  Future<bool> _confirmRevoke(
     BuildContext context,
     NotificationRoute route,
   ) {
@@ -182,27 +177,14 @@ class NotificationNavigator {
     ].join(' — ');
 
     final l10n = AppLocalizations.of(context)!;
-    return showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.newLoginConfirmTitle),
-        content: Text(
-          details.isEmpty
-              ? l10n.newLoginConfirmBody
-              : l10n.newLoginConfirmBodyWithDetails(details),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            // Le serveur envoie déjà ce libellé traduit dans le payload.
-            child: Text(route.actionLabel ?? l10n.newLoginConfirmAction),
-          ),
-        ],
-      ),
+    return showAppConfirm(
+      context,
+      title: l10n.newLoginConfirmTitle,
+      message: details.isEmpty
+          ? l10n.newLoginConfirmBody
+          : l10n.newLoginConfirmBodyWithDetails(details),
+      // Le serveur envoie déjà ce libellé traduit dans le payload.
+      confirmLabel: route.actionLabel ?? l10n.newLoginConfirmAction,
     );
   }
 }

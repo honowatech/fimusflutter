@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/staff_member.dart';
 import '../providers/staff_provider.dart';
+import '../widgets/app_feedback.dart';
 import 'add_staff_screen.dart';
 
 class StaffScreen extends StatefulWidget {
@@ -48,41 +49,23 @@ class StaffScreenState extends State<StaffScreen> {
     }
   }
 
-  void _confirmDeleteStaff(StaffMember member) {
+  Future<void> _confirmDeleteStaff(StaffMember member) async {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(l10n.deleteStaffTitle),
-        content: Text(l10n.deleteStaffConfirm(member.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await context.read<StaffProvider>().deleteStaffMember(member.id);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.staffDeleted(member.name)),
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                  ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+    final confirmed = await showAppConfirm(
+      context,
+      title: l10n.deleteStaffTitle,
+      message: l10n.deleteStaffConfirm(member.name),
+      confirmLabel: l10n.delete,
+      destructive: true,
     );
+    if (!confirmed || !mounted) return;
+    await context.read<StaffProvider>().deleteStaffMember(member.id);
+    if (mounted) {
+      showAppToast(
+        context,
+        l10n.staffDeleted(member.name),
+      );
+    }
   }
 
   @override

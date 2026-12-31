@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/notification_model.dart';
 import '../providers/notification_provider.dart';
 import '../services/notification_service.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/notification_filter_bar.dart';
 import '../widgets/notification_tile.dart';
 
@@ -83,9 +84,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final success = await provider.deleteNotifications(ids);
     if (!success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorDeleteNotif)),
-      );
+      showAppToast(context, l10n.errorDeleteNotif);
     }
   }
 
@@ -122,9 +121,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       }
       final success = await provider.confirmRemoval(pending);
       if (!success && mounted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.errorDeleteNotif)),
-        );
+        messenger.showAppToast(l10n.errorDeleteNotif);
       }
     });
   }
@@ -174,9 +171,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       final messenger = ScaffoldMessenger.of(context);
                       provider.markAllAsRead().then((success) {
                         if (!success && mounted) {
-                          messenger.showSnackBar(
-                            SnackBar(content: Text(l10n.errorMarkAllNotifRead)),
-                          );
+                          messenger.showAppToast(l10n.errorMarkAllNotifRead);
                         }
                       });
                     }
@@ -363,9 +358,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       final messenger = ScaffoldMessenger.of(context);
       provider.markAsRead(notif.id).then((success) {
         if (!success && mounted) {
-          messenger.showSnackBar(
-            SnackBar(content: Text(l10n.errorMarkNotifRead)),
-          );
+          messenger.showAppToast(l10n.errorMarkNotifRead);
         }
       });
     }

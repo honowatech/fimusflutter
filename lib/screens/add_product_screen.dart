@@ -4,9 +4,9 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../config/platform_capabilities.dart';
 import '../models/product.dart';
-import '../utils/app_theme.dart';
 import '../providers/product_provider.dart';
 import '../providers/profile_provider.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/product_photo.dart';
 
 class AddProductScreen extends StatefulWidget {
@@ -162,11 +162,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isEditing ? l10n.productUpdated : l10n.productSaved),
-            backgroundColor: Theme.of(context).colorScheme.success,
-          ),
+        showAppToast(
+          context,
+          isEditing ? l10n.productUpdated : l10n.productSaved,
+          kind: AppToastKind.success,
         );
         Navigator.pop(context);
       }
@@ -174,12 +173,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       // Détail technique gardé dans les logs, message générique à l'écran.
       debugPrint('AddProductScreen._saveProduct a échoué : $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.genericErrorRetry),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+        showAppToast(context, l10n.genericErrorRetry, kind: AppToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

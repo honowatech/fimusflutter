@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../models/notification_preferences.dart';
 import '../providers/notification_preferences_provider.dart';
+import 'app_feedback.dart';
 import 'settings_section_card.dart';
 
 /// Interrupteurs par catégorie de notification.
@@ -22,11 +23,7 @@ class NotificationPreferencesCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final success = await provider.updatePreferences(newPrefs);
     if (success || !context.mounted) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(l10n.notificationPreferencesSaveError)),
-      );
+    messenger.showAppToast(l10n.notificationPreferencesSaveError);
   }
 
   @override

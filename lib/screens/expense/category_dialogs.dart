@@ -3,6 +3,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 
 import '../../providers/expense_provider.dart';
 import '../../utils/translation_helper.dart';
+import '../../widgets/app_feedback.dart';
 
 /// Dialogue de création d'une catégorie (dépense ou revenu).
 void showAddCategoryDialog(
@@ -40,33 +41,24 @@ void showAddCategoryDialog(
 }
 
 /// Confirmation avant suppression d'une catégorie.
-void showDeleteCategoryDialog(
+Future<void> showDeleteCategoryDialog(
   BuildContext context,
   ExpenseProvider provider,
   String category, {
   bool isIncome = false,
-}) {
+}) async {
   final l10n = AppLocalizations.of(context)!;
-  showDialog(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l10n.deleteCategoryTitle),
-      content: Text(l10n.deleteCategoryConfirm(l10n.translateCategory(category))),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-        TextButton(
-          onPressed: () {
-            provider.deleteCategory(category, isIncome: isIncome);
-            Navigator.pop(ctx);
-          },
-          child: Text(
-            l10n.delete,
-            style: TextStyle(color: Theme.of(ctx).colorScheme.error),
-          ),
-        ),
-      ],
-    ),
-  );
+  if (!await showAppConfirm(
+    context,
+    title: l10n.deleteCategoryTitle,
+    message: l10n.deleteCategoryConfirm(l10n.translateCategory(category)),
+    confirmLabel: l10n.delete,
+    cancelLabel: l10n.cancel,
+    destructive: true,
+  )) {
+    return;
+  }
+  provider.deleteCategory(category, isIncome: isIncome);
 }
 
 /// Dialogue de renommage d'une catégorie existante.

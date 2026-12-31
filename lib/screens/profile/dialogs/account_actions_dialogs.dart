@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../widgets/app_feedback.dart';
 
 /// Déconnexion : confirmation puis retour à l'écran de connexion.
 /// Déplacé tel quel depuis le `onTap` de la carte « Compte ».
@@ -9,29 +10,14 @@ Future<void> confirmAndLogout(
   AuthProvider authProvider,
 ) async {
   final l10n = AppLocalizations.of(context)!;
-  final confirm = await showDialog<bool>(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: Text(l10n.logoutTitle),
-      content: Text(l10n.logoutConfirmBody),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(
-            l10n.logout,
-            style: const TextStyle(
-              color: Colors.red,
-            ),
-          ),
-        ),
-      ],
-    ),
+  final confirm = await showAppConfirm(
+    context,
+    title: l10n.logoutTitle,
+    message: l10n.logoutConfirmBody,
+    confirmLabel: l10n.logout,
+    destructive: true,
   );
-  if (confirm == true && context.mounted) {
+  if (confirm && context.mounted) {
     // `_AuthGate` (racine) affiche l'écran voulu : la connexion, ou l'accueil
     // d'un autre compte resté connecté sur l'appareil.
     final navigator = Navigator.of(context);
@@ -50,27 +36,14 @@ Future<void> confirmAndDeleteAccount(
   AuthProvider authProvider,
 ) async {
   final l10n = AppLocalizations.of(context)!;
-  final confirm = await showDialog<bool>(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: Text(l10n.deleteUserAccountConfirm),
-      content: Text(l10n.deleteUserAccountWarning),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(
-            l10n.delete,
-            style: const TextStyle(color: Colors.red),
-          ),
-        ),
-      ],
-    ),
+  final confirm = await showAppConfirm(
+    context,
+    title: l10n.deleteUserAccountConfirm,
+    message: l10n.deleteUserAccountWarning,
+    confirmLabel: l10n.delete,
+    destructive: true,
   );
-  if (confirm == true && context.mounted) {
+  if (confirm && context.mounted) {
     // Pris avant l'attente : dès que le compte est supprimé, `_AuthGate`
     // démonte le profil et `context` n'est plus utilisable, alors que le
     // voile de progression doit toujours être fermé.
@@ -87,11 +60,9 @@ Future<void> confirmAndDeleteAccount(
       await authProvider.deleteAccount(context: context);
       if (navigator.mounted) {
         navigator.popUntil((route) => route.isFirst);
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(l10n.accountDeletedSuccess),
-            backgroundColor: Colors.green,
-          ),
+        messenger.showAppToast(
+          l10n.accountDeletedSuccess,
+          kind: AppToastKind.success,
         );
       }
     } catch (e) {
@@ -99,11 +70,10 @@ Future<void> confirmAndDeleteAccount(
       debugPrint('account_actions_dialogs : action de compte échouée : $e');
       if (context.mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.genericErrorRetry),
-            backgroundColor: Colors.red,
-          ),
+        showAppToast(
+          context,
+          l10n.genericErrorRetry,
+          kind: AppToastKind.error,
         );
       }
     }

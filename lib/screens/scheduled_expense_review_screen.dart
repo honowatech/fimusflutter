@@ -7,6 +7,7 @@ import '../providers/profile_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../utils/translation_helper.dart';
+import '../widgets/app_feedback.dart';
 import '../models/expense.dart';
 import 'add_scheduled_expense_screen.dart';
 
@@ -38,39 +39,28 @@ class _ScheduledExpenseReviewScreenState extends State<ScheduledExpenseReviewScr
 
     if (!mounted) return;
     setState(() => _processing = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ok ? l10n.scheduledExpenseConfirmed : l10n.scheduledExpensesEmpty)),
-    );
+    showAppToast(context, ok ? l10n.scheduledExpenseConfirmed : l10n.scheduledExpensesEmpty);
     if (ok) Navigator.pop(context);
   }
 
   Future<void> _cancel() async {
     if (_processing) return;
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.cancelScheduledExpenseTitle),
-        content: Text(l10n.cancelScheduledExpenseBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
-          ),
-        ],
-      ),
+    final confirmed = await showAppConfirm(
+      context,
+      title: l10n.cancelScheduledExpenseTitle,
+      message: l10n.cancelScheduledExpenseBody,
+      confirmLabel: l10n.delete,
+      destructive: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _processing = true);
     final expenseProvider = Provider.of<ExpenseProvider>(context, listen: false);
     final ok = await expenseProvider.cancelScheduledExpense(widget.expenseId);
     if (!mounted) return;
     setState(() => _processing = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ok ? l10n.scheduledExpenseCancelled : l10n.scheduledExpensesEmpty)),
-    );
+    showAppToast(context, ok ? l10n.scheduledExpenseCancelled : l10n.scheduledExpensesEmpty);
     if (ok) Navigator.pop(context);
   }
 

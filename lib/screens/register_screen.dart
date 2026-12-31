@@ -5,20 +5,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/account_type.dart';
 import '../providers/auth_provider.dart';
 import '../utils/account_type_ui.dart';
-import '../utils/app_theme.dart';
+import '../widgets/app_feedback.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
-}
-
-/// Fonds de SnackBar : teinte claire d'origine conservee, jeton semantique en
-/// sombre (les `Colors.*` bruts y sont trop satures).
-Color _snackBg(BuildContext context, {required Color light, required bool isError}) {
-  final cs = Theme.of(context).colorScheme;
-  return cs.tone(light: light, dark: isError ? cs.error : cs.success);
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
@@ -56,9 +49,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
     if (_selectedCountryId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.pleaseSelectCountry)),
-      );
+      showAppToast(context, l10n.pleaseSelectCountry);
       return;
     }
 
@@ -76,13 +67,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         pseudo: _pseudoController.text.trim(),
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.registerSuccessEmailSent),
-            duration: const Duration(seconds: 5),
-            backgroundColor:
-                _snackBg(context, light: Colors.green, isError: false),
-          ),
+        showAppToast(
+          context,
+          l10n.registerSuccessEmailSent,
+          kind: AppToastKind.success,
+          duration: const Duration(seconds: 5),
         );
         // `_AuthGate` (racine) affiche déjà l'accueil sous cet écran.
         Navigator.popUntil(context, (route) => route.isFirst);
@@ -91,12 +80,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // Détail technique gardé dans les logs, message générique à l'écran.
       debugPrint('RegisterScreen._register a échoué : $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.genericErrorRetry),
-            backgroundColor:
-                _snackBg(context, light: Colors.red, isError: true),
-          ),
+        showAppToast(
+          context,
+          l10n.genericErrorRetry,
+          kind: AppToastKind.error,
         );
       }
     } finally {

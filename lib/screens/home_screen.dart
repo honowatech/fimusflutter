@@ -15,6 +15,7 @@ import '../services/announcement_service.dart';
 import '../utils/api_config.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import '../widgets/add_account_bottom_sheet.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/weekly_summary_band.dart';
 import '../services/notification_permission_service.dart';
 import '../widgets/battery_optimization_banner.dart';
@@ -101,16 +102,11 @@ class HomeScreen extends StatelessWidget {
                             await permService.requestPermission();
                             if (!context.mounted) return;
                             if (permService.isPermanentlyDenied) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    l10n.notificationPermissionSettingsHint,
-                                  ),
-                                  action: SnackBarAction(
-                                    label: l10n.notificationPermissionOpenSettings,
-                                    onPressed: permService.openSettings,
-                                  ),
-                                ),
+                              showAppToast(
+                                context,
+                                l10n.notificationPermissionSettingsHint,
+                                actionLabel: l10n.notificationPermissionOpenSettings,
+                                onAction: permService.openSettings,
                               );
                             }
                           },

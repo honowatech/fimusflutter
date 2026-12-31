@@ -9,6 +9,7 @@ import '../../providers/profile_provider.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/add_account_bottom_sheet.dart';
+import '../../widgets/app_feedback.dart';
 import '../../providers/expense_provider.dart';
 import '../account_detail_screen.dart';
 import '../../widgets/share_account_dialog.dart';
@@ -159,29 +160,18 @@ class ExpenseAccountsTab extends StatelessWidget {
                             Icons.delete,
                             color: Theme.of(context).colorScheme.error,
                           ),
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: Text(l10n.deleteAccountConfirm),
-                                content: Text(l10n.irreversibleAction),
-                                actions: [
-                                  TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-                                  TextButton(
-                                    onPressed: () {
-                                      accountProvider.deleteAccount(account.id);
-                                      Navigator.pop(ctx);
-                                    },
-                                    child: Text(
-                                      l10n.delete,
-                                      style: TextStyle(
-                                        color: Theme.of(context).colorScheme.error,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
+                          onPressed: () async {
+                            if (!await showAppConfirm(
+                              context,
+                              title: l10n.deleteAccountConfirm,
+                              message: l10n.irreversibleAction,
+                              confirmLabel: l10n.delete,
+                              cancelLabel: l10n.cancel,
+                              destructive: true,
+                            )) {
+                              return;
+                            }
+                            accountProvider.deleteAccount(account.id);
                           },
                         ),
                       ] else ...[

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../providers/expense_provider.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/translation_helper.dart';
+import '../../widgets/app_feedback.dart';
 import 'category_dialogs.dart';
 
 /// Onglet « Catégories » : liste des catégories de dépenses ou de revenus.
@@ -78,9 +79,7 @@ class ExpenseCategoriesTab extends StatelessWidget {
                         ),
                         onPressed: () {
                           if (cat == 'Autre') {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l10n.cannotDeleteOther)),
-                            );
+                            showAppToast(context, l10n.cannotDeleteOther);
                             return;
                           }
                           showEditCategoryDialog(
@@ -101,9 +100,7 @@ class ExpenseCategoriesTab extends StatelessWidget {
                         ),
                         onPressed: () {
                           if (cat == 'Autre') {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l10n.cannotDeleteOther)),
-                            );
+                            showAppToast(context, l10n.cannotDeleteOther);
                             return;
                           }
                           showDeleteCategoryDialog(

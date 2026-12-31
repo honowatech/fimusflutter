@@ -12,7 +12,7 @@ import '../widgets/searchable_country_dropdown.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
 import 'password_reset_screen.dart';
 import 'register_screen.dart';
-import '../utils/app_theme.dart';
+import '../widgets/app_feedback.dart';
 import '../widgets/google_web_sign_in_button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -25,24 +25,6 @@ class LoginScreen extends StatefulWidget {
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
-}
-
-/// Fonds de SnackBar : la teinte claire d'origine est conservee telle quelle,
-/// la variante sombre passe par le jeton semantique (les `Colors.*` bruts sont
-/// trop satures/sombres sur un theme sombre).
-Color _snackError(BuildContext context) {
-  final cs = Theme.of(context).colorScheme;
-  return cs.tone(light: Colors.red, dark: cs.error);
-}
-
-Color _snackWarning(BuildContext context) {
-  final cs = Theme.of(context).colorScheme;
-  return cs.tone(light: Colors.orange, dark: cs.warning);
-}
-
-Color _snackSuccess(BuildContext context) {
-  final cs = Theme.of(context).colorScheme;
-  return cs.tone(light: Colors.green, dark: cs.success);
 }
 
 class _LoginScreenState extends State<LoginScreen> {
@@ -86,11 +68,10 @@ class _LoginScreenState extends State<LoginScreen> {
         onError: (Object error) {
           debugPrint('LoginScreen: événement Google Sign-In en erreur : $error');
           if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context)!.googleSignInGenericError),
-              backgroundColor: _snackError(context),
-            ),
+          showAppToast(
+            context,
+            AppLocalizations.of(context)!.googleSignInGenericError,
+            kind: AppToastKind.error,
           );
         },
       );
@@ -459,22 +440,16 @@ class _LoginScreenState extends State<LoginScreen> {
                           : () {
                               final pseudo = pseudoController.text.trim();
                               if (pseudo.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(l10n.pleaseEnterUsername)),
-                                );
+                                showAppToast(context, l10n.pleaseEnterUsername);
                                 return;
                               }
                               if (pseudo.length < 3 || pseudo.length > 15) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(l10n.pseudoLength)),
-                                );
+                                showAppToast(context, l10n.pseudoLength);
                                 return;
                               }
                               final validPseudoRegex = RegExp(r'^[a-zA-Z0-9_-]+$');
                               if (!validPseudoRegex.hasMatch(pseudo)) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(l10n.pseudoFormat)),
-                                );
+                                showAppToast(context, l10n.pseudoFormat);
                                 return;
                               }
                               Navigator.pop(context, {
@@ -527,11 +502,10 @@ class _LoginScreenState extends State<LoginScreen> {
       // chargement sans aucun message.
       debugPrint('LoginScreen: initialisation Google Sign-In impossible : $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.googleSignInGenericError),
-            backgroundColor: _snackError(context),
-          ),
+        showAppToast(
+          context,
+          l10n.googleSignInGenericError,
+          kind: AppToastKind.error,
         );
         setState(() => _isLoading = false);
       }
@@ -574,23 +548,17 @@ class _LoginScreenState extends State<LoginScreen> {
           errorMessage = l10n.googleSignInGenericError;
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMessage),
-            backgroundColor: _snackError(context),
-          ),
-        );
+        showAppToast(context, errorMessage, kind: AppToastKind.error);
         setState(() => _isLoading = false);
       }
       return;
     } catch (e) {
       debugPrint('LoginScreen: authentification Google impossible : $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.googleSignInGenericError),
-            backgroundColor: _snackError(context),
-          ),
+        showAppToast(
+          context,
+          l10n.googleSignInGenericError,
+          kind: AppToastKind.error,
         );
         setState(() => _isLoading = false);
       }
@@ -700,11 +668,10 @@ class _LoginScreenState extends State<LoginScreen> {
       // Détail technique gardé dans les logs, message générique à l'écran.
       debugPrint('LoginScreen._loginWithGoogle a échoué : $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.googleSignInGenericError),
-            backgroundColor: _snackError(context),
-          ),
+        showAppToast(
+          context,
+          l10n.googleSignInGenericError,
+          kind: AppToastKind.error,
         );
       }
     } finally {
@@ -718,9 +685,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.pleaseFillAllFields)),
-      );
+      showAppToast(context, l10n.pleaseFillAllFields);
       return;
     }
 
@@ -734,26 +699,18 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } on DeviceAccountLimitException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              e.message.isNotEmpty
-                  ? e.message
-                  : l10n.deviceAccountLimit(e.max),
-            ),
-            backgroundColor: _snackWarning(context),
-            duration: const Duration(seconds: 4),
-          ),
+        showAppToast(
+          context,
+          e.message.isNotEmpty
+              ? e.message
+              : l10n.deviceAccountLimit(e.max),
+          kind: AppToastKind.warning,
+          duration: const Duration(seconds: 4),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString()),
-            backgroundColor: _snackError(context),
-          ),
-        );
+        showAppToast(context, e.toString(), kind: AppToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -780,12 +737,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted || done != true) return;
     // Le serveur a révoqué toutes les sessions : on le dit ici, une fois
     // l'écran de connexion revenu, plutôt que dans un écran qui se ferme.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.passwordResetSuccess),
-        duration: const Duration(seconds: 6),
-        backgroundColor: _snackSuccess(context),
-      ),
+    showAppToast(
+      context,
+      l10n.passwordResetSuccess,
+      kind: AppToastKind.success,
+      duration: const Duration(seconds: 6),
     );
   }
 
