@@ -152,7 +152,7 @@ class DatabaseService {
         updated_at TEXT
       )
     ''',
-    // Pool partagé : dépenses / entrées.
+    // Catégories de dépenses et d'entrées.
     'categories': '''
       CREATE TABLE categories (
         id TEXT PRIMARY KEY,

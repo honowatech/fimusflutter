@@ -57,6 +57,7 @@ class AppIcons {
   static const IconData account = Icons.account_balance_outlined;
   static const IconData category = Icons.sell_outlined;
   static const IconData contact = Icons.person_add_alt_outlined;
+  static const IconData removeMember = Icons.person_remove_alt_1_outlined;
   static const IconData phone = Icons.phone_outlined;
 
   // Navigation (phase 4)

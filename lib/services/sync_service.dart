@@ -25,7 +25,8 @@ class SyncService {
   Dio get _dio => ApiClient.instance;
 
   /// Catégories supprimées localement (clés « type|nom ») : le pull ne doit
-  /// pas les réinsérer, elles restent dans le pool partagé pour les autres.
+  /// pas les réinsérer. Celles livrées avec Fimus restent sur le serveur, qui
+  /// continue donc de les envoyer.
   Set<String> _categoryTombstones = {};
 
   SyncService._internal({AuthService? authService})
@@ -241,10 +242,6 @@ class SyncService {
       _TablePush(
         table: 'categories',
         rows: await db.query('categories', where: 'is_synced = ?', whereArgs: [0]),
-        // Le pool de catégories est partagé : une suppression reste locale,
-        // on ne pousse que les créations et modifications.
-        keep: (row) =>
-            row['sync_action'] != 'delete' && row['sync_action'] != 'deleted',
       ),
       // Catalogue produits (petit commerce) : l'id local est un UUID v4 généré
       // par l'appareil et sert de clé de rapprochement côté serveur, ce qui
@@ -416,6 +413,7 @@ class SyncService {
             await _upsertCategory(txn, _remapCategory(row));
             pulled++;
           }
+          await _removeForeignCategories(txn, serverCategories);
 
           await upsertAll('products', 'products', _remapProduct);
           // Le backend expose la clé en snake_case ; la variante camelCase est
@@ -909,8 +907,29 @@ class SyncService {
         'updated_at': r['updated_at'],
       };
 
-  /// Upsert d'une catégorie par (nom, type) : le pool étant partagé, c'est le
-  /// nom normalisé qui identifie une catégorie, pas son id. Les lignes locales
+  /// Retire les catégories des autres utilisateurs, reçues du temps où le
+  /// serveur les proposait à tout le monde.
+  ///
+  /// Une catégorie encore portée par une opération de l'appareil est gardée,
+  /// comme celles qui attendent d'être envoyées. Un serveur plus ancien envoie
+  /// toujours la liste commune : rien n'est alors retiré.
+  Future<void> _removeForeignCategories(
+      DatabaseExecutor db, List<Map<String, dynamic>> received) async {
+    if (received.isEmpty) return;
+    final known = {for (final r in received) '${r['type']}|${r['name']}'};
+    final unused = await db.rawQuery('''
+      SELECT id, name, type FROM categories c
+      WHERE is_synced = 1 AND NOT EXISTS (
+        SELECT 1 FROM expenses e WHERE e.category = c.name AND e.type = c.type)
+    ''');
+    for (final row in unused) {
+      if (known.contains('${row['type']}|${row['name']}')) continue;
+      await db.delete('categories', where: 'id = ?', whereArgs: [row['id']]);
+    }
+  }
+
+  /// Upsert d'une catégorie par (nom, type) : c'est le nom normalisé qui
+  /// identifie une catégorie pour son utilisateur, pas son id. Les lignes locales
   /// non synchronisées (création hors ligne en attente) ne sont pas écrasées,
   /// et les catégories supprimées localement (tombstones) ne sont pas
   /// réinsérées.

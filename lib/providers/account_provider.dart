@@ -412,6 +412,34 @@ class AccountProvider with ChangeNotifier {
     }
   }
 
+  /// Retire [memberId] d'un compte partagé dont l'utilisateur est
+  /// propriétaire. Lève une exception si le serveur n'a pas pu le faire.
+  Future<void> removeMember(String accountId, int memberId) async {
+    final response = await ApiClient.instance.post(
+      '${ApiConfig.baseUrl}/accounts/$accountId/unshare',
+      data: {'contact_id': memberId},
+    );
+    final remaining = (response.data as Map)['members'] as List? ?? const [];
+    final index = _accounts.indexWhere((a) => a.id == accountId);
+    if (remaining.isEmpty && index != -1) {
+      await updateAccount(_accounts[index].copyWith(isShared: false));
+    }
+  }
+
+  /// Quitte un compte partagé par quelqu'un d'autre.
+  ///
+  /// Les saisies en attente partent d'abord : une fois le partage quitté, le
+  /// serveur refuserait celles qui touchent ce compte. Le compte disparaît de
+  /// l'appareil à la synchronisation suivante, que l'appelant déclenche.
+  Future<void> leaveAccount(String accountId, int userId) async {
+    final sent = await SyncService().push();
+    if (!sent.success) throw Exception(sent.error);
+    await ApiClient.instance.post(
+      '${ApiConfig.baseUrl}/accounts/$accountId/unshare',
+      data: {'contact_id': userId},
+    );
+  }
+
   Future<List<Map<String, dynamic>>> getAccountMembers(String accountId) async {
     final dio = ApiClient.instance;
 

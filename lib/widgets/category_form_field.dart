@@ -12,7 +12,7 @@ import 'app_list_row.dart';
 /// Champ de sélection de catégorie à saisie libre : on tape le nom voulu, une
 /// liste de suggestions triées alphabétiquement s'affiche au fur et à mesure,
 /// et une option « Créer » permet d'enregistrer directement le nom saisi
-/// (normalisé en Title case, puis poussé dans le pool partagé). Intégré au
+/// (normalisé en Title case, puis envoyé au serveur). Intégré au
 /// Form via le TextFormField interne (validator / onSaved).
 class CategoryFormField extends StatefulWidget {
   final List<String> categories;

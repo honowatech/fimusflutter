@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/account.dart';
 import '../providers/account_provider.dart';
 import '../providers/contact_provider.dart';
+import '../providers/expense_provider.dart';
 import '../utils/app_theme.dart';
 import 'add_contact_bottom_sheet.dart';
 import 'app_feedback.dart';
@@ -21,20 +22,86 @@ import 'skeleton.dart';
 /// `lib/screens/expense/share_account_dialog.dart` et dans
 /// `AccountDetailScreen._showShareAccountDialog`. Les deux copies ont été
 /// supprimées au profit de ce fichier.
-void showShareAccountDialog(BuildContext context, Account account, bool isOwner) {
+///
+/// Renvoie `true` si l'utilisateur vient de quitter ce compte : l'appelant ne
+/// doit alors plus l'afficher.
+Future<bool> showShareAccountDialog(
+    BuildContext context, Account account, bool isOwner) async {
   final l10n = AppLocalizations.of(context)!;
   final contactProvider = Provider.of<ContactProvider>(context, listen: false);
 
-  showDialog(
+  final left = await showDialog<bool>(
     context: context,
     builder: (ctx) {
       final List<int> selectedContactIdsToInvite = [];
+      // Retrait ou départ en cours : évite un second envoi.
+      var isBusy = false;
 
       return StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           final theme = Theme.of(dialogContext);
           final scheme = theme.colorScheme;
           final textTheme = theme.textTheme;
+
+          Future<void> removeMember(Map<String, dynamic> member) async {
+            final name = '${member['name'] ?? l10n.unknown}';
+            if (!await showAppConfirm(
+                  dialogContext,
+                  title: l10n.removeMemberConfirm(name),
+                  message: l10n.removeMemberMessage,
+                  confirmLabel: l10n.removeMember,
+                  destructive: true,
+                ) ||
+                !dialogContext.mounted) {
+              return;
+            }
+            setDialogState(() => isBusy = true);
+            try {
+              await Provider.of<AccountProvider>(dialogContext, listen: false)
+                  .removeMember(account.id, member['id'] as int);
+              if (!dialogContext.mounted) return;
+              showAppToast(dialogContext, l10n.memberRemoved(name),
+                  kind: AppToastKind.success);
+            } catch (_) {
+              if (!dialogContext.mounted) return;
+              showAppToast(dialogContext, l10n.shareChangeFailed,
+                  kind: AppToastKind.warning);
+            }
+            setDialogState(() => isBusy = false);
+          }
+
+          Future<void> leave() async {
+            final accounts =
+                Provider.of<AccountProvider>(dialogContext, listen: false);
+            final expenses =
+                Provider.of<ExpenseProvider>(dialogContext, listen: false);
+            final userId = int.tryParse(expenses.currentUserId ?? '');
+            if (userId == null ||
+                !await showAppConfirm(
+                  dialogContext,
+                  title: l10n.leaveAccountConfirm(account.name),
+                  message: l10n.leaveAccountMessage,
+                  confirmLabel: l10n.leaveAccount,
+                  destructive: true,
+                ) ||
+                !dialogContext.mounted) {
+              return;
+            }
+            setDialogState(() => isBusy = true);
+            try {
+              await accounts.leaveAccount(account.id, userId);
+              await expenses.syncAndReloadAll(accountProvider: accounts);
+              if (!dialogContext.mounted) return;
+              showAppToast(dialogContext, l10n.accountLeft(account.name),
+                  kind: AppToastKind.success);
+              Navigator.pop(ctx, true);
+            } catch (_) {
+              if (!dialogContext.mounted) return;
+              showAppToast(dialogContext, l10n.shareChangeFailed,
+                  kind: AppToastKind.warning);
+              setDialogState(() => isBusy = false);
+            }
+          }
 
           return AlertDialog(
             title: Text(isOwner ? l10n.shareAccount(account.name) : l10n.accountMembers(account.name)),
@@ -93,7 +160,14 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
                                         ),
                                       ),
                                     )
-                                  : null,
+                                  : isOwner && member['id'] is int
+                                      ? IconButton(
+                                          icon: const Icon(AppIcons.removeMember),
+                                          color: scheme.error,
+                                          tooltip: l10n.removeMember,
+                                          onPressed: isBusy ? null : () => removeMember(member),
+                                        )
+                                      : null,
                             );
                           }),
                           const Divider(height: AppSpacing.xl),
@@ -246,6 +320,12 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
               ),
             ),
             actions: [
+              if (!isOwner)
+                TextButton(
+                  onPressed: isBusy ? null : leave,
+                  style: TextButton.styleFrom(foregroundColor: scheme.error),
+                  child: Text(l10n.leaveAccount),
+                ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
                 child: Text(l10n.close),
@@ -256,4 +336,5 @@ void showShareAccountDialog(BuildContext context, Account account, bool isOwner)
       );
     },
   );
+  return left ?? false;
 }

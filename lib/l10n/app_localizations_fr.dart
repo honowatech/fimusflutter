@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -707,6 +708,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tooltipViewMembers => 'Voir les membres';
+
+  @override
+  String get removeMember => 'Retirer';
+
+  @override
+  String removeMemberConfirm(String name) {
+    return 'Retirer $name de ce compte ?';
+  }
+
+  @override
+  String get removeMemberMessage =>
+      'Cette personne ne verra plus le compte. Les opérations qu\'elle a enregistrées y restent.';
+
+  @override
+  String memberRemoved(String name) {
+    return '$name n\'a plus accès à ce compte';
+  }
+
+  @override
+  String get leaveAccount => 'Quitter le compte';
+
+  @override
+  String leaveAccountConfirm(String name) {
+    return 'Quitter « $name » ?';
+  }
+
+  @override
+  String get leaveAccountMessage =>
+      'Vous ne verrez plus ce compte ni les opérations des autres membres. Les vôtres y restent. Pour revenir, il faudra une nouvelle invitation.';
+
+  @override
+  String accountLeft(String name) {
+    return 'Vous avez quitté « $name »';
+  }
+
+  @override
+  String get shareChangeFailed =>
+      'Modification impossible. Vérifiez votre connexion internet, puis réessayez.';
 
   @override
   String get addOperation => 'Ajouter une opération';

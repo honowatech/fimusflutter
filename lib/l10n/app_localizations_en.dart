@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -704,6 +705,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tooltipViewMembers => 'View members';
+
+  @override
+  String get removeMember => 'Remove';
+
+  @override
+  String removeMemberConfirm(String name) {
+    return 'Remove $name from this account?';
+  }
+
+  @override
+  String get removeMemberMessage =>
+      'This person will no longer see the account. The transactions they recorded stay in it.';
+
+  @override
+  String memberRemoved(String name) {
+    return '$name no longer has access to this account';
+  }
+
+  @override
+  String get leaveAccount => 'Leave account';
+
+  @override
+  String leaveAccountConfirm(String name) {
+    return 'Leave \"$name\"?';
+  }
+
+  @override
+  String get leaveAccountMessage =>
+      'You will no longer see this account or the other members\' transactions. Yours stay in it. To come back, you will need a new invitation.';
+
+  @override
+  String accountLeft(String name) {
+    return 'You left \"$name\"';
+  }
+
+  @override
+  String get shareChangeFailed =>
+      'Could not make this change. Check your internet connection, then try again.';
 
   @override
   String get addOperation => 'Add a transaction';

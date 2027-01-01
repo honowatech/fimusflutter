@@ -1376,6 +1376,60 @@ abstract class AppLocalizations {
   /// **'Voir les membres'**
   String get tooltipViewMembers;
 
+  /// No description provided for @removeMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get removeMember;
+
+  /// No description provided for @removeMemberConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} de ce compte ?'**
+  String removeMemberConfirm(String name);
+
+  /// No description provided for @removeMemberMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne verra plus le compte. Les opérations qu\'elle a enregistrées y restent.'**
+  String get removeMemberMessage;
+
+  /// No description provided for @memberRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} n\'a plus accès à ce compte'**
+  String memberRemoved(String name);
+
+  /// No description provided for @leaveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le compte'**
+  String get leaveAccount;
+
+  /// No description provided for @leaveAccountConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter « {name} » ?'**
+  String leaveAccountConfirm(String name);
+
+  /// No description provided for @leaveAccountMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne verrez plus ce compte ni les opérations des autres membres. Les vôtres y restent. Pour revenir, il faudra une nouvelle invitation.'**
+  String get leaveAccountMessage;
+
+  /// No description provided for @accountLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez quitté « {name} »'**
+  String accountLeft(String name);
+
+  /// No description provided for @shareChangeFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modification impossible. Vérifiez votre connexion internet, puis réessayez.'**
+  String get shareChangeFailed;
+
   /// No description provided for @addOperation.
   ///
   /// In fr, this message translates to:
