@@ -602,6 +602,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddTransactionDialog(context),
+        tooltip: l10n.addOperation,
         child: const Icon(AppIcons.add),
       ),
     );

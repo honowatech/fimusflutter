@@ -268,6 +268,7 @@ class _DebtDetailScreenState extends State<DebtDetailScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: l10n.addOperation,
         onPressed: () async {
           final result = await Navigator.push(
             context,

@@ -228,7 +228,12 @@ class UssdScreenState extends State<UssdScreen> {
                   ),
                 ),
               ),
-              const Tab(icon: Icon(AppIcons.add)),
+              Tab(
+                icon: Icon(
+                  AppIcons.add,
+                  semanticLabel: l10n.addOperator,
+                ),
+              ),
             ],
             tabAlignment: TabAlignment.start,
           ),

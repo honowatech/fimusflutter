@@ -706,6 +706,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltipViewMembers => 'View members';
 
   @override
+  String get addOperation => 'Add a transaction';
+
+  @override
+  String get chartBars => 'Bar chart';
+
+  @override
+  String get chartLines => 'Line chart';
+
+  @override
+  String get colorBrand => 'Fimus teal';
+
+  @override
+  String get colorOrange => 'Orange';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorPurple => 'Purple';
+
+  @override
+  String get colorRed => 'Red';
+
+  @override
+  String get colorTeal => 'Teal';
+
+  @override
+  String get colorIndigo => 'Indigo';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
   String get accountBalance => 'Account balance';
 
   @override

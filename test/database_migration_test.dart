@@ -637,7 +637,7 @@ void main() {
       // rattrapée par un ALTER sur la table existante et non obtenue par une
       // recréation de table (qui aurait perdu les données).
       expect((await _ordreColonnes(db, 'expenses')).last, 'currency');
-      expect((await _ordreColonnes(db, 'accounts')).last, 'currency');
+      expect((await _ordreColonnes(db, 'accounts')).last, 'balance_corrected');
 
       // Aucun backfill : deviner la devise d'un montant déjà enregistré
       // reviendrait à inventer de la donnée financière.
@@ -746,7 +746,7 @@ void main() {
           await _colonnes(db, 'telecom_operators'), contains('userPhoneNumber'));
       // …puis palier 19, appliqué après lui, donc en toute fin de table.
       expect((await _ordreColonnes(db, 'expenses')).last, 'currency');
-      expect((await _ordreColonnes(db, 'accounts')).last, 'currency');
+      expect((await _ordreColonnes(db, 'accounts')).last, 'balance_corrected');
 
       expect(
           (await db.query('expenses', where: 'id = ?', whereArgs: ['dep-v17']))
@@ -782,7 +782,7 @@ void main() {
       expect(await _ordreColonnes(neuf, 'expenses'), ordreMigreDepenses);
       expect(await _ordreColonnes(neuf, 'accounts'), ordreMigreComptes);
       expect(ordreMigreDepenses.last, 'currency');
-      expect(ordreMigreComptes.last, 'currency');
+      expect(ordreMigreComptes.last, 'balance_corrected');
       expect(DatabaseService.schemaIssues, isEmpty);
     });
 

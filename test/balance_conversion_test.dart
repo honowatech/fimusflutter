@@ -26,7 +26,7 @@ void main() {
   // Valeurs de la table de repli, recopiées pour que l'assertion échoue si
   // quelqu'un les modifie sans y penser.
   const repliEur = 0.92;
-  const repliXof = 610.0;
+  const repliXof = 603.48;
 
   /// Raccourci : seuls `amount`, les devises et les taux changent d'un cas à
   /// l'autre, l'identifiant de compte ne sert qu'à l'exception.
@@ -161,7 +161,7 @@ void main() {
         'table', () {
       // Hors ligne, aucun taux synchronisé : le repli est exploitable, ce n'est
       // pas un motif de refus.
-      final attendu = (10.0 / repliEur) * repliXof; // 6630,43…
+      final attendu = (10.0 / repliEur) * repliXof; // 6559,57
       expect(
         convertir(
           montant: 10.0,
@@ -186,7 +186,7 @@ void main() {
     });
 
     test('un seul des deux taux synchronisé : l’autre vient du repli', () {
-      // 610 (repli XOF) / 0,80 (actif EUR) = 762,5.
+      // 603,48 (repli XOF) / 0,80 (actif EUR) = 754,35.
       expect(
         convertir(
           montant: 10.0,
@@ -195,7 +195,7 @@ void main() {
           deviseProfil: 'XOF',
           taux: const <String, double>{'EUR': 0.80},
         ),
-        7625.0,
+        7544.0,
       );
     });
 

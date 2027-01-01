@@ -114,7 +114,11 @@ class AccountProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateAccount(Account account, {DatabaseExecutor? executor}) async {
+  /// [balanceCorrected] : l'utilisateur a saisi lui-même le solde réel du
+  /// compte. Le serveur recalcule sinon le solde à partir des opérations et
+  /// ignore celui de l'appareil ; l'indicateur reste posé jusqu'à l'envoi.
+  Future<void> updateAccount(Account account,
+      {DatabaseExecutor? executor, bool balanceCorrected = false}) async {
     final db = executor ?? await DatabaseService.instance.database;
     final updatedAccount = account.copyWith(updatedAt: DateTime.now());
     await db.update(
@@ -124,6 +128,7 @@ class AccountProvider with ChangeNotifier {
         'is_synced': 0,
         'sync_action': 'updated',
         'updated_at': updatedAccount.updatedAt!.toIso8601String(),
+        if (balanceCorrected) 'balance_corrected': 1,
       },
       where: 'id = ?',
       whereArgs: [updatedAccount.id],

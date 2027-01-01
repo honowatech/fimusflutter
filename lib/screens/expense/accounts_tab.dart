@@ -165,6 +165,7 @@ class ExpenseAccountsTab extends StatelessWidget {
                           icon: AppIcons.edit,
                           color: scheme.info,
                           onPressed: () => AddAccountBottomSheet.show(context, existingAccount: account),
+                          tooltip: l10n.tooltipEditAccount,
                         ),
                         _RowAction(
                           icon: AppIcons.delete,
@@ -182,6 +183,7 @@ class ExpenseAccountsTab extends StatelessWidget {
                             }
                             accountProvider.deleteAccount(account.id);
                           },
+                          tooltip: l10n.tooltipDeleteAccount,
                         ),
                       ] else ...[
                         _RowAction(

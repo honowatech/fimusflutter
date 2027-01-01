@@ -1376,6 +1376,78 @@ abstract class AppLocalizations {
   /// **'Voir les membres'**
   String get tooltipViewMembers;
 
+  /// No description provided for @addOperation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une opération'**
+  String get addOperation;
+
+  /// No description provided for @chartBars.
+  ///
+  /// In fr, this message translates to:
+  /// **'Graphique en barres'**
+  String get chartBars;
+
+  /// No description provided for @chartLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Graphique en courbes'**
+  String get chartLines;
+
+  /// No description provided for @colorBrand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bleu-vert Fimus'**
+  String get colorBrand;
+
+  /// No description provided for @colorOrange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orange'**
+  String get colorOrange;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bleu'**
+  String get colorBlue;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vert'**
+  String get colorGreen;
+
+  /// No description provided for @colorPurple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Violet'**
+  String get colorPurple;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rouge'**
+  String get colorRed;
+
+  /// No description provided for @colorTeal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sarcelle'**
+  String get colorTeal;
+
+  /// No description provided for @colorIndigo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indigo'**
+  String get colorIndigo;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rose'**
+  String get colorPink;
+
   /// No description provided for @accountBalance.
   ///
   /// In fr, this message translates to:

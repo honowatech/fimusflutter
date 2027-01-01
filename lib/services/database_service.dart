@@ -39,7 +39,11 @@ class DatabaseService {
   ///
   /// v20 = même règle pour `products.currency` : un prix se lit dans la devise
   /// où il a été saisi, pas dans celle choisie pour l'affichage.
-  static const int schemaVersion = 20;
+  ///
+  /// v21 = `accounts.balance_corrected` : solde saisi à la main et pas encore
+  /// envoyé. Le serveur n'accepte le solde d'un appareil que dans ce cas,
+  /// sinon la correction était défaite à la synchronisation suivante.
+  static const int schemaVersion = 21;
 
   /// Palier qui rattrape les écarts hérités du filet `onOpen`.
   static const int _reconciliationVersion = 18;
@@ -69,7 +73,8 @@ class DatabaseService {
         is_synced INTEGER DEFAULT 0,
         sync_action TEXT DEFAULT 'created',
         updated_at TEXT,
-        currency TEXT
+        currency TEXT,
+        balance_corrected INTEGER DEFAULT 0
       )
     ''',
     'expenses': '''
@@ -272,6 +277,7 @@ class DatabaseService {
     // toujours à la fin) soit identique à celui d'une base neuve.
     19: ['expenses.currency', 'accounts.currency'],
     20: ['products.currency'],
+    21: ['accounts.balance_corrected'],
   };
 
   /// Anomalies de schéma relevées depuis la dernière ouverture : échec d'une
