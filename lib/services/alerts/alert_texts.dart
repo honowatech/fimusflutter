@@ -1,4 +1,5 @@
 import '../../l10n/app_localizations.dart';
+import '../../utils/formatters.dart';
 import '../notifications/notification_texts.dart';
 import 'alert_models.dart';
 
@@ -33,20 +34,20 @@ class AlertTexts {
                 a.consumedPercent,
                 NotificationTexts.formatAmount(a.spent),
                 NotificationTexts.formatAmount(a.budget),
-                a.currency,
+                MoneyFormatter.display(a.currency, languageCode: texts.localeName),
               )
             : texts.alertBudgetWarningBody(
                 a.category,
                 a.consumedPercent,
                 NotificationTexts.formatAmount(a.spent),
                 NotificationTexts.formatAmount(a.budget),
-                a.currency,
+                MoneyFormatter.display(a.currency, languageCode: texts.localeName),
               ),
         LowBalanceAlert a => texts.alertLowBalanceBody(
             a.accountName,
             NotificationTexts.formatAmount(a.balance),
             NotificationTexts.formatAmount(a.threshold),
-            a.currency,
+            MoneyFormatter.display(a.currency, languageCode: texts.localeName),
           ),
         UnsyncedDataAlert a => texts.alertUnsyncedBody(
             a.pendingCount,

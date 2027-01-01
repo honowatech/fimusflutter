@@ -18,8 +18,29 @@ import 'currency_converter.dart';
 class MoneyFormatter {
   const MoneyFormatter._();
 
-  /// Devise à afficher pour un montant : la sienne si elle est connue,
-  /// celle du profil sinon.
+  /// Langue de l'interface, tenue à jour par `NotificationTexts.localeCode` :
+  /// les montants sont aussi mis en forme hors de l'arbre de widgets.
+  static String languageCode = 'fr';
+
+  /// Nom de la devise tel qu'il est **montré** : le franc CFA d'Afrique
+  /// centrale se lit « FCFA » en français et « XAF » en anglais. Toute autre
+  /// devise est rendue telle quelle.
+  ///
+  /// Réservé à l'affichage : le résultat n'est pas un code ISO et ne doit ni
+  /// être enregistré, ni servir à comparer ou convertir des devises.
+  static String display(String currency, {String? languageCode}) {
+    if (CurrencyConverter.normalizeCode(currency) != 'XAF' &&
+        currency != 'FCFA') {
+      return currency;
+    }
+    return (languageCode ?? MoneyFormatter.languageCode) == 'en'
+        ? 'XAF'
+        : 'FCFA';
+  }
+
+  /// Code de la devise d'un montant : la sienne si elle est connue,
+  /// celle du profil sinon. À passer par [display] avant de l'écrire à l'écran
+  /// (`AmountText` le fait lui-même).
   static String label(String? rowCurrency, String profileCurrency) =>
       CurrencyConverter.normalizeCode(rowCurrency) ??
       CurrencyConverter.normalizeCode(profileCurrency) ??
@@ -55,7 +76,8 @@ class MoneyFormatter {
     final sign = signed && amount > 0 ? '+' : '';
     // `formatAmountDouble` porte déjà le signe négatif ; `formatAmount` non.
     final negative = decimalPlaces == null && amount < 0 ? '-' : '';
-    return '$sign$negative$body ${label(rowCurrency, profileCurrency)}';
+    return '$sign$negative$body '
+        '${display(label(rowCurrency, profileCurrency))}';
   }
 
   /// Montant converti dans la devise du profil puis formaté dans celle-ci.

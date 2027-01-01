@@ -233,7 +233,7 @@ class _AddScheduledExpenseScreenState extends State<AddScheduledExpenseScreen> {
               const SizedBox(height: AppSpacing.lg),
               TextFormField(
                 initialValue: _isEditing && _amount > 0 ? _amount.toString() : null,
-                decoration: InputDecoration(labelText: l10n.amount, prefixText: '$currency '),
+                decoration: InputDecoration(labelText: l10n.amount, prefixText: '${MoneyFormatter.display(currency)} '),
                 keyboardType: TextInputType.number,
                 inputFormatters: [AmountInputFormatter()],
                 validator: (val) {

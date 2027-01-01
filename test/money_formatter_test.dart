@@ -86,7 +86,7 @@ void main() {
         () {
       expect(
         MoneyFormatter.format(12500, rowCurrency: null, profileCurrency: 'CFA'),
-        '12 500.00 XAF',
+        '12 500.00 FCFA',
       );
     });
 
@@ -134,7 +134,7 @@ void main() {
     test('la devise affichée est normalisée, jamais l’étiquette brute', () {
       expect(
         MoneyFormatter.format(10, rowCurrency: 'cfa', profileCurrency: 'EUR'),
-        '10.00 XAF',
+        '10.00 FCFA',
       );
     });
 
@@ -158,7 +158,7 @@ void main() {
           activeRates: tauxActifs,
         ),
         // 100 EUR → 100 / 0,90 × 600 = 66 666,67 XAF
-        '66 666.67 XAF',
+        '66 666.67 FCFA',
       );
     });
 
@@ -220,7 +220,7 @@ void main() {
           profileCurrency: profil,
           activeRates: tauxActifs,
         ),
-        '78 666.67 XAF',
+        '78 666.67 FCFA',
       );
 
       // Le total brut, celui que produisait l'ancien code, est très différent :
@@ -244,7 +244,7 @@ void main() {
           profileCurrency: 'XAF',
           activeRates: tauxActifs,
         ),
-        '100.00 XAF',
+        '100.00 FCFA',
       );
     });
 
@@ -257,7 +257,7 @@ void main() {
           activeRates: tauxActifs,
           decimalPlaces: null,
         ),
-        '66 667 XAF',
+        '66 667 FCFA',
       );
     });
   });

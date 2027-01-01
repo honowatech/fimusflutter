@@ -9,6 +9,7 @@ import '../../utils/countries_data.dart';
 import '../../utils/currency_converter.dart';
 import '../../widgets/searchable_country_dropdown.dart';
 import 'profile_preference_block.dart';
+import '../../utils/formatters.dart';
 import '../../widgets/app_icons.dart';
 
 /// Bloc « Langue de l'application ».
@@ -146,8 +147,8 @@ class ProfileCurrencyBlock extends StatelessWidget {
                 runSpacing: AppSpacing.sm,
                 children: currencies.map((c) {
                   return ChoiceChip(
-                    label: Text(c),
-                    // « CFA » et « XAF » désignent la même devise.
+                    label: Text(MoneyFormatter.display(c)),
+                    // « CFA » (affiché FCFA ou XAF) et « XAF » désignent la même devise.
                     selected: CurrencyConverter.normalizeCode(currentCurrency) ==
                         CurrencyConverter.normalizeCode(c),
                     onSelected: (selected) async {
