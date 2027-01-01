@@ -1820,6 +1820,12 @@ abstract class AppLocalizations {
   /// **'Veuillez entrer un email valide'**
   String get pleaseEnterValidEmail;
 
+  /// No description provided for @ussdCodeInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code USSD invalide : chiffres, *, # et variables entre accolades uniquement'**
+  String get ussdCodeInvalid;
+
   /// No description provided for @forgotPassword.
   ///
   /// In fr, this message translates to:
@@ -4507,7 +4513,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffPhoneHint.
   ///
   /// In fr, this message translates to:
-  /// **'Ex : +221 77 123 45 67'**
+  /// **'Ex : +237 677 12 34 56'**
   String get staffPhoneHint;
 
   /// No description provided for @emailAddressLabel.
@@ -4735,7 +4741,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerSuccessEmailSent.
   ///
   /// In fr, this message translates to:
-  /// **'Compte créé ! Votre mot de passe vous a été envoyé par email afin de ne pas l\'oublier.'**
+  /// **'Compte créé ! Un email de bienvenue vous a été envoyé.'**
   String get registerSuccessEmailSent;
 
   /// No description provided for @startAction.

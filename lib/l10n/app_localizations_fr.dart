@@ -941,6 +941,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pleaseEnterValidEmail => 'Veuillez entrer un email valide';
 
   @override
+  String get ussdCodeInvalid =>
+      'Code USSD invalide : chiffres, *, # et variables entre accolades uniquement';
+
+  @override
   String get forgotPassword => 'Mot de passe oublié ?';
 
   @override
@@ -2495,7 +2499,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get phoneNumberLabel => 'Numéro de téléphone';
 
   @override
-  String get staffPhoneHint => 'Ex : +221 77 123 45 67';
+  String get staffPhoneHint => 'Ex : +237 677 12 34 56';
 
   @override
   String get emailAddressLabel => 'Adresse Email';
@@ -2644,7 +2648,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get registerSuccessEmailSent =>
-      'Compte créé ! Votre mot de passe vous a été envoyé par email afin de ne pas l\'oublier.';
+      'Compte créé ! Un email de bienvenue vous a été envoyé.';
 
   @override
   String get startAction => 'DÉMARRER';

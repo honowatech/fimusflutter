@@ -938,6 +938,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseEnterValidEmail => 'Please enter a valid email';
 
   @override
+  String get ussdCodeInvalid =>
+      'Invalid USSD code: digits, *, # and variables in braces only';
+
+  @override
   String get forgotPassword => 'Forgot password?';
 
   @override
@@ -2480,7 +2484,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneNumberLabel => 'Phone number';
 
   @override
-  String get staffPhoneHint => 'E.g. +221 77 123 45 67';
+  String get staffPhoneHint => 'E.g. +237 677 12 34 56';
 
   @override
   String get emailAddressLabel => 'Email address';
@@ -2629,7 +2633,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerSuccessEmailSent =>
-      'Account created! Your password has been emailed to you so you won\'t forget it.';
+      'Account created! A welcome email has been sent to you.';
 
   @override
   String get startAction => 'GET STARTED';

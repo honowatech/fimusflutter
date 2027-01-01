@@ -11,6 +11,7 @@ import 'add_operator_screen.dart';
 import 'add_operation_screen.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/searchable_country_dropdown.dart';
+import '../utils/ussd_formatter.dart';
 import '../utils/countries_data.dart';
 import 'package:uuid/uuid.dart';
 import '../providers/history_provider.dart';
@@ -537,6 +538,10 @@ class UssdProviderList extends StatelessWidget {
             TextFormField(
               initialValue: op.defaultTemplate,
               decoration: InputDecoration(labelText: l10n.ussdCodeExample),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (val) => UssdFormatter.isDialable(val ?? '')
+                  ? null
+                  : l10n.ussdCodeInvalid,
               onChanged: (val) => template = val,
             ),
           ],
@@ -548,7 +553,8 @@ class UssdProviderList extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
-              if (name.trim().isNotEmpty && template.trim().isNotEmpty) {
+              if (name.trim().isNotEmpty &&
+                  UssdFormatter.isDialable(template)) {
                 provider.updateOperationDetails(
                   op.id,
                   name.trim(),

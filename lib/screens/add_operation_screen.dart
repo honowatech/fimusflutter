@@ -4,6 +4,7 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import '../providers/ussd_provider.dart';
 import '../providers/profile_provider.dart';
 import '../models/ussd_operation.dart';
+import '../utils/ussd_formatter.dart';
 import '../utils/app_theme.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/app_list_row.dart';
@@ -196,8 +197,12 @@ class _AddOperationScreenState extends State<AddOperationScreen> {
                     prefixIcon: const Icon(AppIcons.ussd),
                     helperText: '${l10n.exampleLabel} *150*1*1*{amount}*{phone}#',
                   ),
-                  validator: (val) =>
-                      val == null || val.isEmpty ? l10n.required : null,
+                  validator: (val) {
+                    if (val == null || val.trim().isEmpty) return l10n.required;
+                    return UssdFormatter.isDialable(val)
+                        ? null
+                        : l10n.ussdCodeInvalid;
+                  },
                 ),
                 const SizedBox(height: AppSpacing.sm),
 
