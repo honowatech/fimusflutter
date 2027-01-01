@@ -2,7 +2,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../config/platform_capabilities.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/locale_provider.dart';
 import '../services/auth_service.dart';
@@ -346,9 +345,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ..._stepHeader(
             theme,
             l10n.onboardingStep2,
-            PlatformCapabilities.of(context).canDialUssd
-                ? l10n.onboardingCountryHint
-                : l10n.onboardingCountryHintNoUssd,
+            l10n.onboardingCountryHint,
           ),
           _isLoadingCountries
               // Bloc à la taille du champ : la page ne saute pas à l'arrivée

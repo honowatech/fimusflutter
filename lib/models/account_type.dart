@@ -9,17 +9,11 @@ enum AccountType {
 
   const AccountType(this.key, this.label);
 
-  /// Indique si ce profil a accès aux opérations USSD Agent/Marchand
-  bool get hasUssdAgent => this == kiosque;
-
   /// Indique si ce profil a le module de gestion de produits
   bool get hasProducts => this == petitCommerce;
 
   /// Indique si ce profil a le module de gestion d'équipe / staff
   bool get hasStaff => this == entreprise;
-
-  /// Indique si ce profil utilise le menu USSD (Personnel standard ou Kiosque agent)
-  bool get hasUssdMenu => this == particulier || this == kiosque;
 
   /// Indique s'il s'agit d'un compte particulier / personnel
   bool get isPersonal => this == particulier;

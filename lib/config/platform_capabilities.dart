@@ -5,10 +5,9 @@ import 'package:provider/provider.dart';
 /// Ce que la plateforme d'exécution sait faire.
 ///
 /// Source de vérité unique pour les écrans et services qui doivent se replier
-/// sur web (docs/plan-compatibilite-web.md §3) : un navigateur ne compose pas
-/// de code USSD, n'ouvre pas le carnet d'adresses, n'a ni biométrie, ni
-/// notifications locales, ni pushs Firebase (hors périmètre v1), ni système de
-/// fichiers pour les photos.
+/// sur web (docs/plan-compatibilite-web.md §3) : un navigateur n'a ni
+/// biométrie, ni notifications locales, ni pushs Firebase (hors périmètre v1),
+/// ni système de fichiers pour les photos.
 ///
 /// Objet injecté par Provider plutôt que tests directs de `kIsWeb` dans les
 /// widgets : `kIsWeb` ne se bascule pas sous `flutter test`, alors qu'une
@@ -16,21 +15,12 @@ import 'package:provider/provider.dart';
 @immutable
 class PlatformCapabilities {
   const PlatformCapabilities({
-    required this.canDialUssd,
-    required this.canPickContact,
     required this.canUseBiometrics,
     required this.canScheduleLocalReminders,
     required this.canReceivePush,
     required this.supportsInAppUpdate,
     required this.canPickLocalPhotos,
   });
-
-  /// Composition directe d'un code USSD (`*126#`) par le téléphone. Sans elle,
-  /// tout le module USSD est absent : onglet, raccourci, opérateurs, historique.
-  final bool canDialUssd;
-
-  /// Sélecteur de contacts natif.
-  final bool canPickContact;
 
   /// Empreinte / visage via `local_auth`.
   final bool canUseBiometrics;
@@ -49,8 +39,6 @@ class PlatformCapabilities {
 
   /// Mobile (Android, iOS) : tout est disponible.
   static const native = PlatformCapabilities(
-    canDialUssd: true,
-    canPickContact: true,
     canUseBiometrics: true,
     canScheduleLocalReminders: true,
     canReceivePush: true,
@@ -58,10 +46,8 @@ class PlatformCapabilities {
     canPickLocalPhotos: true,
   );
 
-  /// Navigateur : consultation et saisie, sans USSD, synchronisées avec la même API.
+  /// Navigateur : consultation et saisie, synchronisées avec la même API.
   static const web = PlatformCapabilities(
-    canDialUssd: false,
-    canPickContact: false,
     canUseBiometrics: false,
     canScheduleLocalReminders: false,
     canReceivePush: false,

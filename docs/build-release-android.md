@@ -147,11 +147,8 @@ Points sensibles couverts :
 - **`safe_device`** (`com.xamdesign.safe_device.**`) — fait
   `Class.forName("android.os.SystemProperties")` puis `getMethod(...).invoke(...)`
   pour les détections de root et d'émulateur.
-- **ML Kit / `mobile_scanner`** — détecteurs chargés dynamiquement par nom.
 - **Firebase** — `ComponentRegistrar` découvert par réflexion au démarrage.
 - **`local_auth` / AndroidX Biometric** — fragments instanciés par nom.
-- Les deux autres plugins de `third_party/`
-  (`flutter_native_contact_picker`, `flutter_phone_direct_caller`).
 
 Les attributs `Signature`, `*Annotation*`, `SourceFile` et `LineNumberTable`
 sont conservés : sans eux, les traces Java n'ont plus de numéro de ligne.
@@ -189,15 +186,15 @@ ou une `NoSuchMethodError` y apparaît même si l'écran ne montre rien.
 | 6 | Notification **planifiée**, puis redémarrage de l'appareil | Gson + `ScheduledNotificationBootReceiver` — **le cas qui casse le plus souvent** |
 | 7 | Notification push reçue | Firebase Messaging |
 | 8 | Déverrouillage biométrique (écran de verrouillage) | `local_auth`, AndroidX Biometric |
-| 9 | Scan d'un code-barres / QR | `mobile_scanner`, ML Kit |
-| 10 | Sélection d'un contact | `flutter_native_contact_picker` |
-| 11 | Appel direct d'un code USSD | `MethodChannel` `com.honowa.fimus/ussd` |
 | 12 | Ajout d'une photo (galerie et appareil photo) | `image_picker`, `FileProvider` |
 | 13 | Détection root / émulateur (`safe_device`) | réflexion `SystemProperties` |
 | 14 | Graphiques de l'écran d'accueil | `fl_chart` (Dart pur, valide `--obfuscate`) |
 | 15 | Bascule français / anglais | ressources l10n vs `shrinkResources` |
 
-Les cas **6, 9 et 13** sont ceux dont la probabilité de régression sous R8 est
+Les cas 9 à 11 (QR, contact, USSD) ont disparu avec le module USSD, retiré en
+janvier 2027.
+
+Les cas **6 et 13** sont ceux dont la probabilité de régression sous R8 est
 la plus élevée : ne pas les sauter.
 
 ---

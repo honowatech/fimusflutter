@@ -131,7 +131,7 @@ android {
     // Seul celui des langues est désactivé : l'application porte ses propres
     // traductions dans les assets Flutter (lib/l10n), donc le split ne gagne
     // rien côté app, mais il découperait les ressources des bibliothèques
-    // Android embarquées (Play Services, AndroidX, ML Kit) selon la locale
+    // Android embarquées (Play Services, AndroidX) selon la locale
     // système. Un utilisateur qui bascule FR/EN dans l'application verrait
     // alors des libellés système manquants. Coût : quelques centaines de Ko.
     bundle {
@@ -154,7 +154,6 @@ flutter {
 configurations.all {
     resolutionStrategy {
         force("com.google.android.material:material:1.13.0")
-        force("com.google.mlkit:barcode-scanning:17.3.0")
     }
 }
 
@@ -162,7 +161,6 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
     implementation("com.google.android.material:material:1.13.0")
-    implementation("com.google.mlkit:barcode-scanning:17.3.0")
 
     // Import the Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:34.16.0"))

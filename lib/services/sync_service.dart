@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,7 +11,6 @@ import '../services/exchange_rate_service.dart';
 import '../utils/api_client.dart';
 import '../utils/api_config.dart';
 import '../utils/currency_converter.dart';
-import '../utils/ussd_formatter.dart';
 
 /// Handles bidirectional synchronisation between local SQLite and remote API.
 class SyncService {
@@ -35,12 +33,14 @@ class SyncService {
   /// Table SQLite locale → clé du contrat de synchronisation (aller et
   /// retour). Sert aussi à reconnaître les tables citées par le serveur dans
   /// un accusé de push ou une liste de suppressions.
+  ///
+  /// `ussd_history`, `ussd_operations` et `telecom_operators` n'y sont
+  /// volontairement pas : l'app n'a plus de module USSD. Le serveur continue
+  /// de les envoyer pour les versions déjà installées ; elles sont ignorées, et
+  /// les lignes locales restent telles quelles, sans partir ni être modifiées.
   static const Map<String, String> _payloadKeys = {
     'accounts': 'accounts',
     'expenses': 'expenses',
-    'ussd_history': 'ussdHistories',
-    'ussd_operations': 'ussdOperations',
-    'telecom_operators': 'telecomOperators',
     'categories': 'categories',
     'products': 'products',
     'staff_members': 'staff_members',
@@ -211,8 +211,7 @@ class SyncService {
     final db = await DatabaseService.instance.database;
 
     // Collecte des lignes non synchronisées, table par table. `collected` sert
-    // au marquage, `toPush` à l'envoi : certaines lignes sont écartées avant
-    // l'envoi sur décision purement locale (voir ci-dessous).
+    // au marquage, `toPush` à l'envoi.
     final batches = <_TablePush>[
       _TablePush(
         table: 'accounts',
@@ -221,23 +220,6 @@ class SyncService {
       _TablePush(
         table: 'expenses',
         rows: await db.query('expenses', where: 'is_synced = ?', whereArgs: [0]),
-      ),
-      _TablePush(
-        table: 'ussd_history',
-        rows: await db.query('ussd_history', where: 'is_synced = ?', whereArgs: [0]),
-      ),
-      _TablePush(
-        table: 'ussd_operations',
-        rows: await db.query('ussd_operations', where: 'is_synced = ?', whereArgs: [0]),
-        // Les opérations de référence (préfixe `ref_`) ne sont jamais poussées.
-        keep: (row) => !(row['id'] as String).startsWith('ref_'),
-        transform: _prepareUssdOperation,
-      ),
-      _TablePush(
-        table: 'telecom_operators',
-        rows: await db.query('telecom_operators', where: 'is_synced = ?', whereArgs: [0]),
-        // Idem pour les opérateurs de référence.
-        keep: (row) => !(row['id'] as String).startsWith('ref_'),
       ),
       _TablePush(
         table: 'categories',
@@ -344,18 +326,6 @@ class SyncService {
   /// à son schéma.
   static const List<String> _preservableColumns = ['created_at', 'currency'];
 
-  /// `requiredFields` est stocké en JSON ; le backend attend une liste.
-  static Map<String, dynamic> _prepareUssdOperation(Map<String, dynamic> row) {
-    if (row['requiredFields'] is String) {
-      try {
-        row['requiredFields'] = jsonDecode(row['requiredFields'] as String);
-      } catch (_) {
-        row['requiredFields'] = [];
-      }
-    }
-    return row;
-  }
-
   // ---------------------------------------------------------------------------
   // PULL — Fetch server data and upsert into local SQLite
   // ---------------------------------------------------------------------------
@@ -401,10 +371,6 @@ class SyncService {
 
           await upsertAll('accounts', 'accounts', _remapAccount);
           await upsertAll('expenses', 'expenses', _remapExpense);
-          await upsertAll('ussdHistories', 'ussd_history', _remapHistory);
-          await upsertAll('ussdOperations', 'ussd_operations', _remapOperation);
-          await upsertAll(
-              'telecomOperators', 'telecom_operators', _remapTelecomOperator);
 
           final serverCategories =
               List<Map<String, dynamic>>.from(data['categories'] ?? []);
@@ -812,55 +778,6 @@ class SyncService {
     };
   }
 
-  Map<String, dynamic> _remapHistory(Map<String, dynamic> r) => {
-        'id': r['uuid'] ?? r['id'] ?? '',
-        'operationName': r['operation_name'] ?? r['operationName'] ?? '',
-        'providerName': r['provider_name'] ?? r['providerName'] ?? '',
-        'ussdCode': r['ussd_code'] != null ? UssdFormatter.normalizeTemplate(r['ussd_code'].toString()) : (r['ussdCode'] != null ? UssdFormatter.normalizeTemplate(r['ussdCode'].toString()) : ''),
-        'date': r['date'] ?? DateTime.now().toIso8601String(),
-        'status': r['status'] ?? 'success',
-        'response': r['response'],
-        'updated_at': r['updated_at'],
-      };
-
-  Map<String, dynamic> _remapOperation(Map<String, dynamic> r) {
-    final def = UssdFormatter.normalizeTemplate((r['default_template'] ?? r['defaultTemplate'])?.toString() ?? '');
-    final custRaw = r['custom_template'] ?? r['customTemplate'];
-    final cust = custRaw != null ? UssdFormatter.normalizeTemplate(custRaw.toString()) : def;
-
-    final rawEnabled = r['is_enabled'] ?? r['isEnabled'];
-    final int enabledVal = rawEnabled != null ? (rawEnabled == 1 || rawEnabled == true || rawEnabled == '1' || rawEnabled == 'true' ? 1 : 0) : 1;
-
-    dynamic reqFields = r['required_fields'] ?? r['requiredFields'];
-    if (reqFields != null && reqFields is! String) {
-      try {
-        reqFields = jsonEncode(reqFields);
-      } catch (_) {
-        reqFields = null;
-      }
-    }
-
-    return {
-      'id': r['uuid'] ?? r['id'] ?? '',
-      'name': r['name'] ?? '',
-      'provider': r['provider'] ?? '',
-      'category': r['category'] ?? '',
-      'defaultTemplate': def,
-      'customTemplate': cust,
-      'requiredFields': reqFields,
-      'is_enabled': enabledVal,
-      'updated_at': r['updated_at'],
-    };
-  }
-
-  Map<String, dynamic> _remapTelecomOperator(Map<String, dynamic> r) => {
-        'id': r['uuid'] ?? r['id'] ?? '',
-        'name': r['name'] ?? '',
-        'userPhoneNumber': r['user_phone_number'] ?? r['userPhoneNumber'],
-        'country': (r['country'] != null && r['country'] is Map) ? r['country']['name'] : (r['country'] ?? 'Cameroun'),
-        'updated_at': r['updated_at'],
-      };
-
   /// Remap des produits : les clés serveur reprennent les colonnes SQLite en
   /// snake_case, l'identifiant étant renvoyé sous `uuid` (celui généré par
   /// l'appareil à la création).
@@ -1041,19 +958,15 @@ class _TablePush {
   _TablePush({
     required this.table,
     required List<Map<String, dynamic>> rows,
-    bool Function(Map<String, dynamic>)? keep,
-    Map<String, dynamic> Function(Map<String, dynamic>)? transform,
   })  : collected = rows,
-        toPush = rows.where(keep ?? _always).map((row) {
+        toPush = rows.map((row) {
           final copy = Map<String, dynamic>.from(row);
           // Le serveur attend « deleted » là où le local note « delete ».
           if (copy['sync_action'] == 'delete') {
             copy['sync_action'] = 'deleted';
           }
-          return transform == null ? copy : transform(copy);
+          return copy;
         }).toList();
-
-  static bool _always(Map<String, dynamic> _) => true;
 
   /// Table SQLite locale.
   final String table;

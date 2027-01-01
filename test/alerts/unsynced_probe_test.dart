@@ -51,20 +51,19 @@ void main() {
     test('exclut les tables dont les lignes restent locales pour toujours',
         () {
       expect(UnsyncedProbe.trackedTables.keys, isNot(contains('categories')));
-      expect(
-        UnsyncedProbe.trackedTables.keys,
-        isNot(contains('ussd_operations')),
-      );
-      expect(
-        UnsyncedProbe.trackedTables.keys,
-        isNot(contains('telecom_operators')),
-      );
+      for (final table in const [
+        'ussd_history',
+        'ussd_operations',
+        'telecom_operators',
+      ]) {
+        expect(UnsyncedProbe.trackedTables.keys, isNot(contains(table)));
+      }
     });
 
     test('couvre les tables de saisie utilisateur', () {
       expect(
         UnsyncedProbe.trackedTables.keys,
-        containsAll(['expenses', 'accounts', 'ussd_history']),
+        containsAll(['expenses', 'accounts', 'products', 'staff_members']),
       );
     });
   });

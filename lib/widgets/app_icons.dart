@@ -15,7 +15,6 @@ class AppIcons {
   static const IconData expenses = Icons.account_balance_wallet_outlined;
   static const IconData expensesSelected = Icons.account_balance_wallet_rounded;
   static const IconData debts = Icons.compare_arrows_rounded;
-  static const IconData ussd = Icons.dialpad_rounded;
   static const IconData products = Icons.storefront_outlined;
   static const IconData productsSelected = Icons.storefront_rounded;
   static const IconData team = Icons.groups_outlined;
@@ -71,14 +70,12 @@ class AppIcons {
 
   // Actions (phase 4)
   static const IconData deleteForever = Icons.delete_forever_outlined;
-  static const IconData deleteAll = Icons.delete_sweep_outlined;
   static const IconData save = Icons.save_outlined;
   static const IconData refresh = Icons.refresh_rounded;
   static const IconData reset = Icons.restart_alt_rounded;
   static const IconData download = Icons.download_rounded;
   static const IconData upload = Icons.upload_rounded;
   static const IconData cloudUpload = Icons.cloud_upload_outlined;
-  static const IconData sort = Icons.sort_rounded;
   static const IconData swap = Icons.swap_horiz_rounded;
   static const IconData swapVertical = Icons.swap_vert_rounded;
   static const IconData filterOff = Icons.filter_alt_off_outlined;
@@ -86,7 +83,6 @@ class AppIcons {
   static const IconData cancel = Icons.cancel_outlined;
   static const IconData backspace = Icons.backspace_outlined;
   static const IconData login = Icons.login_rounded;
-  static const IconData qrScan = Icons.qr_code_scanner_rounded;
   static const IconData camera = Icons.camera_alt_outlined;
   static const IconData gallery = Icons.photo_library_outlined;
   static const IconData addPhoto = Icons.add_a_photo_outlined;
@@ -132,7 +128,6 @@ class AppIcons {
   static const IconData moneyOff = Icons.money_off_rounded;
   static const IconData currencyExchange = Icons.currency_exchange_rounded;
   static const IconData percent = Icons.percent_rounded;
-  static const IconData calculator = Icons.calculate_outlined;
   static const IconData receipt = Icons.receipt_long_outlined;
   static const IconData categories = Icons.category_outlined;
   static const IconData label = Icons.label_outline_rounded;
@@ -153,7 +148,6 @@ class AppIcons {
   static const IconData avatar = Icons.account_circle_outlined;
   static const IconData badge = Icons.badge_outlined;
   static const IconData business = Icons.business_outlined;
-  static const IconData contactPhone = Icons.contact_phone_outlined;
   static const IconData email = Icons.email_outlined;
   static const IconData emailRead = Icons.mark_email_read_outlined;
   static const IconData at = Icons.alternate_email_rounded;
@@ -162,9 +156,7 @@ class AppIcons {
   static const IconData globe = Icons.public_rounded;
 
   // Téléphone et opérateurs (phase 4)
-  static const IconData sim = Icons.sim_card_outlined;
   static const IconData device = Icons.phone_android_rounded;
-  static const IconData operator = Icons.cell_tower_rounded;
 
   // Sécurité et apparence (phase 4)
   static const IconData lockReset = Icons.lock_reset_rounded;

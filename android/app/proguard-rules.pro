@@ -69,9 +69,7 @@
 # 3. Code applicatif natif de Fimus
 # --------------------------------------------------------------------------
 # MainActivity est référencée par nom dans AndroidManifest.xml (AAPT2 génère
-# déjà une règle, on la double par sécurité). Le MethodChannel "…/ussd" est
-# résolu par chaîne, mais le handler est une lambda interne : garder la
-# classe hôte suffit.
+# déjà une règle, on la double par sécurité).
 -keep class com.honowa.fimus.** { *; }
 
 
@@ -192,33 +190,7 @@
 
 
 # --------------------------------------------------------------------------
-# 8. mobile_scanner + ML Kit (barcode scanning)
-# --------------------------------------------------------------------------
-# ML Kit charge ses détecteurs dynamiquement (modules optionnels résolus par
-# nom de classe) et passe par du JNI. Les règles ci-dessous sont celles
-# publiées par Google ; sans elles, le scanner lève une
-# ClassNotFoundException à la première ouverture de la caméra.
--keep class dev.steenbakker.mobile_scanner.** { *; }
--dontwarn dev.steenbakker.mobile_scanner.**
-
--keep class com.google.mlkit.** { *; }
--keep class com.google.android.gms.internal.mlkit_** { *; }
--dontwarn com.google.mlkit.**
-
-# Composants ML Kit chargés dynamiquement par le runtime.
--keep class com.google.mlkit.common.sdkinternal.** { *; }
--keep class com.google.mlkit.vision.barcode.** { *; }
--keep class com.google.mlkit.vision.common.** { *; }
--keep class * implements com.google.mlkit.common.sdkinternal.OptionalModuleUtils { *; }
--keep class com.google.android.gms.vision.** { *; }
-
-# CameraX, utilisé par mobile_scanner pour le flux vidéo.
--keep class androidx.camera.** { *; }
--dontwarn androidx.camera.**
-
-
-# --------------------------------------------------------------------------
-# 9. google_sign_in
+# 8. google_sign_in
 # --------------------------------------------------------------------------
 # GoogleSignInApi repose sur Google Play Services (déjà couvert en §4), mais
 # on garde explicitement le plugin et les modèles de compte.
@@ -229,7 +201,7 @@
 
 
 # --------------------------------------------------------------------------
-# 10. image_picker
+# 9. image_picker
 # --------------------------------------------------------------------------
 # Utilise un FileProvider déclaré au manifest et EXIF via androidx.exifinterface.
 -keep class io.flutter.plugins.imagepicker.** { *; }
@@ -239,7 +211,7 @@
 
 
 # --------------------------------------------------------------------------
-# 11. Plugins forkés de third_party/
+# 10. Plugin forké de third_party/
 # --------------------------------------------------------------------------
 # safe_device : RISQUE RÉFLEXION AVÉRÉ.
 #   SystemProperties.java et Rooted/RootedCheck.java font
@@ -253,18 +225,9 @@
 -keepclassmembers class com.xamdesign.safe_device.** { *; }
 -dontwarn com.xamdesign.safe_device.**
 
-# flutter_native_contact_picker : MethodChannel + ActivityResult sur le
-# ContactsContract du système.
--keep class com.jayesh.flutter_native_contact_picker.** { *; }
--dontwarn com.jayesh.flutter_native_contact_picker.**
-
-# flutter_phone_direct_caller : MethodChannel + Intent ACTION_CALL.
--keep class com.yanisalfian.flutterphonedirectcaller.** { *; }
--dontwarn com.yanisalfian.flutterphonedirectcaller.**
-
 
 # --------------------------------------------------------------------------
-# 12. Autres plugins embarqués (defensif, coût faible)
+# 11. Autres plugins embarqués (defensif, coût faible)
 # --------------------------------------------------------------------------
 -keep class com.baseflow.permissionhandler.** { *; }
 -keep class com.it_nomads.fluttersecurestorage.** { *; }
@@ -296,7 +259,7 @@
 
 
 # --------------------------------------------------------------------------
-# 13. Kotlin / coroutines / desugaring
+# 12. Kotlin / coroutines / desugaring
 # --------------------------------------------------------------------------
 -keep class kotlin.Metadata { *; }
 -keepclassmembers class **$WhenMappings { <fields>; }
@@ -314,7 +277,7 @@
 
 
 # --------------------------------------------------------------------------
-# 14. Hygiène
+# 13. Hygiène
 # --------------------------------------------------------------------------
 # On ne supprime PAS les logs : en cas d'incident en production, une trace
 # logcat est la seule piste exploitable. (Décommenter seulement après une

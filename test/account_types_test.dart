@@ -10,10 +10,8 @@ void main() {
       expect(type.label, equals('Personnel'));
       expect(type.isPersonal, isTrue);
       expect(type.isBusiness, isFalse);
-      expect(type.hasUssdAgent, isFalse);
       expect(type.hasProducts, isFalse);
       expect(type.hasStaff, isFalse);
-      expect(type.hasUssdMenu, isTrue);
     });
 
     test('Correct parsing and attributes for Petit commerce (petit_commerce)', () {
@@ -22,10 +20,8 @@ void main() {
       expect(type.label, equals('Petit commerce (vente)'));
       expect(type.isPersonal, isFalse);
       expect(type.isBusiness, isTrue);
-      expect(type.hasUssdAgent, isFalse);
       expect(type.hasProducts, isTrue);
       expect(type.hasStaff, isFalse);
-      expect(type.hasUssdMenu, isFalse);
     });
 
     test('Correct parsing and attributes for Entreprise (entreprise)', () {
@@ -34,10 +30,8 @@ void main() {
       expect(type.label, equals('Entreprise (Service)'));
       expect(type.isPersonal, isFalse);
       expect(type.isBusiness, isTrue);
-      expect(type.hasUssdAgent, isFalse);
       expect(type.hasProducts, isFalse);
       expect(type.hasStaff, isTrue);
-      expect(type.hasUssdMenu, isFalse);
     });
 
     test('Retrocompatibility: professional / professionnel migrated to entreprise', () {
@@ -47,7 +41,6 @@ void main() {
       expect(type1, equals(AccountType.entreprise));
       expect(type2, equals(AccountType.entreprise));
       expect(type1.hasStaff, isTrue);
-      expect(type1.hasUssdAgent, isFalse);
     });
 
     test('Correct parsing and attributes for Kiosque (kiosque)', () {
@@ -56,10 +49,8 @@ void main() {
       expect(type.label, equals('Kiosque (transfert d\'argent)'));
       expect(type.isPersonal, isFalse);
       expect(type.isBusiness, isTrue);
-      expect(type.hasUssdAgent, isTrue);
       expect(type.hasProducts, isFalse);
       expect(type.hasStaff, isFalse);
-      expect(type.hasUssdMenu, isTrue);
     });
   });
 
@@ -78,8 +69,6 @@ void main() {
       expect(profile.isKiosque, isFalse);
       expect(profile.hasProducts, isFalse);
       expect(profile.hasStaff, isFalse);
-      expect(profile.hasUssdAgent, isFalse);
-      expect(profile.hasUssdMenu, isTrue);
     });
 
     test('Petit commerce Profile behavior', () {
@@ -96,8 +85,6 @@ void main() {
       expect(profile.isKiosque, isFalse);
       expect(profile.hasProducts, isTrue);
       expect(profile.hasStaff, isFalse);
-      expect(profile.hasUssdAgent, isFalse);
-      expect(profile.hasUssdMenu, isFalse);
     });
 
     test('Entreprise Profile behavior', () {
@@ -114,8 +101,6 @@ void main() {
       expect(profile.isKiosque, isFalse);
       expect(profile.hasProducts, isFalse);
       expect(profile.hasStaff, isTrue);
-      expect(profile.hasUssdAgent, isFalse);
-      expect(profile.hasUssdMenu, isFalse);
     });
 
     test('Kiosque Profile behavior', () {
@@ -132,8 +117,6 @@ void main() {
       expect(profile.isKiosque, isTrue);
       expect(profile.hasProducts, isFalse);
       expect(profile.hasStaff, isFalse);
-      expect(profile.hasUssdAgent, isTrue);
-      expect(profile.hasUssdMenu, isTrue);
     });
   });
 }

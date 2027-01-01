@@ -34,20 +34,11 @@ class UserProfile {
   /// Profil Entreprise (Service)
   bool get isEntreprise => accountType == AccountType.entreprise;
 
-  /// Accès aux codes USSD Agent / Marchand
-  bool get hasUssdAgent => accountType.hasUssdAgent;
-
-  /// Rétrocompatibilité : équivalent à hasUssdAgent (ou compte non particulier)
-  bool get isProfessionnel => hasUssdAgent;
-
   /// Accès au module Produits
   bool get hasProducts => accountType.hasProducts;
 
   /// Accès au module Staff
   bool get hasStaff => accountType.hasStaff;
-
-  /// Affichage du menu USSD (Particulier ou Kiosque)
-  bool get hasUssdMenu => accountType.hasUssdMenu;
 
   Map<String, dynamic> toJson() {
     return {

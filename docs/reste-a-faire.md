@@ -54,7 +54,7 @@ Par ordre de risque. **Rien de ce qui suit n'a jamais tourné sur un téléphone
 `android/app/proguard-rules.pro`. Un `flutter build apk --release` **réussit** (90,6 Mio, ~23 min), ce qui
 prouve la compilation, pas l'exécution : R8 casse la réflexion au lancement, pas au build.
 
-À vérifier sur appareil : connexion, ouverture de la base, scan QR (MLKit), biométrie (`local_auth`),
+À vérifier sur appareil : connexion, ouverture de la base, biométrie (`local_auth`),
 réception d'une notification, détection root (`safe_device` — dépend de la règle
 `-keep class com.xamdesign.safe_device.**`, sans laquelle la détection échoue **en silence**).
 Si la recette est impossible à court terme, repasser `isMinifyEnabled` à `false` est un choix défendable.

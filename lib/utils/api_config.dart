@@ -37,9 +37,6 @@ class ApiConfig {
 
   // Reference Data Endpoints
   static String get countries      => '$baseUrl/countries';
-  static String get operators      => '$baseUrl/operators';
-  static String get ussdCodes      => '$baseUrl/ussd-codes';
-  static String get ussdByCountry  => '$baseUrl/ussd-by-country';
 
   // Sync Endpoints
   static String get syncPull       => '$baseUrl/sync/pull';

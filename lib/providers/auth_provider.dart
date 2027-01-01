@@ -11,8 +11,6 @@ import '../services/notification_service.dart';
 import '../services/database_service.dart';
 import 'account_provider.dart';
 import 'expense_provider.dart';
-import 'ussd_provider.dart';
-import 'history_provider.dart';
 import 'profile_provider.dart';
 import 'contact_provider.dart';
 import 'notification_provider.dart';
@@ -430,8 +428,6 @@ class AuthProvider extends ChangeNotifier {
   void _reloadAppData(BuildContext context) {
     context.read<AccountProvider>().loadData();
     context.read<ExpenseProvider>().loadData();
-    context.read<UssdProvider>().loadData();
-    context.read<HistoryProvider>().loadHistory();
     context.read<ContactProvider>().fetchContacts();
     context.read<NotificationProvider>().fetch();
   }
@@ -451,8 +447,8 @@ class AuthProvider extends ChangeNotifier {
     }
 
     // Clés par utilisateur du stockage local (catégories et tags de dette
-    // personnalisés). Le catalogue USSD de référence (cached_reference_ussd)
-    // est générique, sans donnée personnelle : il est conservé.
+    // personnalisés). `ussd_categories` a pu être laissée par une version qui
+    // avait encore le module USSD.
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('user_profile');
@@ -469,8 +465,6 @@ class AuthProvider extends ChangeNotifier {
     if (context != null && context.mounted) {
       context.read<AccountProvider>().clear();
       context.read<ExpenseProvider>().clear();
-      context.read<UssdProvider>().clear();
-      context.read<HistoryProvider>().clear();
       context.read<ContactProvider>().clear();
       context.read<NotificationProvider>().clear();
       await context.read<ProfileProvider>().reset();
@@ -515,8 +509,6 @@ class AuthProvider extends ChangeNotifier {
       if (result.success && context.mounted) {
         context.read<AccountProvider>().loadData();
         context.read<ExpenseProvider>().loadData();
-        context.read<UssdProvider>().loadData();
-        context.read<HistoryProvider>().loadHistory();
       }
       return result;
     } finally {
@@ -533,8 +525,6 @@ class AuthProvider extends ChangeNotifier {
     if (result.success && result.pulled > 0 && context.mounted) {
       context.read<AccountProvider>().loadData();
       context.read<ExpenseProvider>().loadData();
-      context.read<UssdProvider>().loadData();
-      context.read<HistoryProvider>().loadHistory();
     }
   }
 }

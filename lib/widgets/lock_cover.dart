@@ -8,8 +8,8 @@ import '../screens/lock_screen.dart';
 ///
 /// Remplacer l'accueil ne suffit pas : une fiche ou un formulaire ouvert
 /// par-dessus resterait visible. Le recouvrir, plutôt que le fermer, garde la
-/// saisie en cours, notamment au retour d'un code USSD composé dans
-/// l'application Téléphone.
+/// saisie en cours, notamment au retour d'une autre
+/// application.
 class LockCover extends StatefulWidget {
   const LockCover({super.key});
 

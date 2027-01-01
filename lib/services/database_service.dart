@@ -112,6 +112,10 @@ class DatabaseService {
         currency TEXT
       )
     ''',
+    // `ussd_history`, `ussd_operations` et `telecom_operators` : tables de
+    // l'ancien module USSD. Plus rien ne les lit ni ne les écrit ; elles sont
+    // gardées pour ne pas effacer les données des bases existantes et pour que
+    // les paliers de migration restent valables.
     'ussd_history': '''
       CREATE TABLE ussd_history (
         id TEXT PRIMARY KEY,

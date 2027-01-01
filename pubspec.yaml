@@ -47,11 +47,6 @@ dependencies:
   url_launcher: ^6.3.2
   provider: ^6.1.5+1
   permission_handler: ^11.4.0
-  flutter_phone_direct_caller:
-    path: third_party/flutter_phone_direct_caller
-  flutter_native_contact_picker:
-    path: third_party/flutter_native_contact_picker
-  mobile_scanner: ^7.4.0
   google_fonts: ^8.1.0
   sqflite: ^2.4.2+1
   # Chiffrement de la base locale (constat E3) : même API que `sqflite`

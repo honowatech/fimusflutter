@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../config/platform_capabilities.dart';
 import '../utils/app_theme.dart';
 import 'profile/profile_account_section.dart';
 import 'profile/profile_dev_section.dart';
 import 'profile/profile_header.dart';
 import 'profile/profile_notifications_section.dart';
-import 'profile/profile_operators_section.dart';
 import 'profile/profile_preferences_section.dart';
 import 'profile/profile_security_section.dart';
 import 'profile/profile_type_section.dart';
@@ -16,7 +14,6 @@ import 'profile/profile_type_section.dart';
 /// Le contenu est découpé dans `lib/screens/profile/` :
 /// - en-tête et identité : `profile_header.dart` (+ `dialogs/profile_identity_dialog.dart`)
 /// - compte, synchronisation, multicompte : `profile_account_section.dart`
-/// - opérateurs (absents sur web) : `profile_operators_section.dart`
 /// - préférences (langue, pays, devise, apparence) : `profile_preferences_section.dart`
 /// - type de profil : `profile_type_section.dart`
 /// - notifications : `profile_notifications_section.dart`
@@ -77,11 +74,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                 key: const ValueKey('mon_compte_tab'),
                 children: [
                   const ProfileAccountSection(),
-                  // Les opérateurs ne servent qu'aux codes USSD.
-                  if (PlatformCapabilities.of(context).canDialUssd) ...const [
-                    SizedBox(height: AppSpacing.lg),
-                    ProfileOperatorsSection(),
-                  ],
                 ],
               ),
             ),

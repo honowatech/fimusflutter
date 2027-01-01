@@ -3,12 +3,10 @@ import 'package:monitrack/l10n/app_localizations.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'expense_screen.dart';
-import 'ussd_screen.dart';
 import 'debt_screen.dart';
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:provider/provider.dart';
-import '../config/platform_capabilities.dart';
 import '../providers/auth_provider.dart';
 import '../providers/notification_provider.dart';
 import '../providers/notification_preferences_provider.dart';
@@ -122,7 +120,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     setSelectedIndex(index);
   }
 
-  /// Sur web, changer de type de profil ajoute ou retire le 4e onglet, et le
+  /// Changer de type de profil ajoute ou retire le 4e onglet, et le
   /// profil, toujours dernier, change de position. Le changement se fait depuis
   /// cet onglet : on y reste, au lieu de glisser sur l'écran voisin.
   ///
@@ -146,8 +144,8 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final profileProvider = Provider.of<ProfileProvider>(context);
     final profile = profileProvider.profile;
 
-    // 4e onglet selon le profil. Sans USSD (web), les profils Personnel et
-    // Kiosque n'en ont pas : ils passent directement au profil.
+    // 4e onglet selon le profil. Personnel et Kiosque n'en ont pas : ils
+    // passent directement au profil.
     final _MainTab? specializedTab;
     if (profile.hasProducts) {
       specializedTab = _MainTab(
@@ -164,14 +162,6 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         label: l10n.navStaff,
         page: StaffScreen(key: StaffScreen.globalKey),
         onAdd: () => StaffScreen.globalKey.currentState?.handleFabPress(),
-      );
-    } else if (PlatformCapabilities.of(context).canDialUssd) {
-      specializedTab = _MainTab(
-        icon: AppIcons.ussd,
-        selectedIcon: AppIcons.ussd,
-        label: l10n.ussdMenu,
-        page: UssdScreen(key: UssdScreen.globalKey),
-        onAdd: () => UssdScreen.globalKey.currentState?.handleFabPress(),
       );
     } else {
       specializedTab = null;
