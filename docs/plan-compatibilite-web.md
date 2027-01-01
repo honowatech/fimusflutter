@@ -149,6 +149,11 @@ par Provider, avec des booléens : `canDialUssd`, `canPickContact`, `canUseBiome
 `canScheduleLocalReminders`, `canReceivePush`, `supportsInAppUpdate`, `hasFileSystem`. Une seule
 source de vérité, injectable dans les tests (on ne peut pas basculer `kIsWeb` sous `flutter test`).
 
+> **Décision du 1er janvier 2027** : le mode consultation ci-dessous est abandonné, l'USSD ne pouvant pas
+> fonctionner dans un navigateur. Sans `canDialUssd`, tout le module est absent du web : onglet,
+> raccourci d'accueil, opérateurs du profil, historique et textes. `UssdProvider(enabled: false)` ne
+> lit ni ne modifie les données USSD, qui restent synchronisées pour le mobile.
+
 - **3.1 USSD — mode consultation** (`operation_screen.dart:288`, `ussd_screen.dart:853`,
   `history_screen.dart:232`, `lib/services/ussd_service.dart`)
   - `UssdService.executeUssd` : sur web, copier le code final dans le presse-papiers et ouvrir
@@ -340,8 +345,7 @@ de bureau, Safari iOS si possible :
    un canal majeur.
 2. **Google Sign-In web** dépend d'une action manuelle (console Google Cloud + `.env` serveurs) :
    prévoir la connexion e-mail comme chemin principal tant que ce n'est pas fait.
-3. **USSD impossible** : le mode consultation doit être clairement expliqué à l'utilisateur, sinon le
-   web paraîtra « cassé ».
+3. **USSD impossible** : réglé le 1er janvier 2027, le module est retiré de la version web (§3.1).
 4. **iOS Safari** : IndexedDB et WebAssembly y sont plus fragiles (éviction du stockage après 7 jours
    sans visite). À documenter plutôt qu'à corriger en v1.
 5. **Production déployée manuellement** : prévoir la procédure (copie de `public/app/`) dans la

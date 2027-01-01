@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
+import '../../../config/platform_capabilities.dart';
 import '../../../models/account_type.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../utils/account_type_ui.dart';
@@ -94,7 +95,9 @@ void showProfileChangeConfirmation(
       targetIcon = AppIcons.business;
       break;
     case AccountType.kiosque:
-      description = l10n.profileChangeToKioskDesc;
+      description = PlatformCapabilities.of(context).canDialUssd
+          ? l10n.profileChangeToKioskDesc
+          : l10n.profileChangeToKioskDescNoUssd;
       targetIcon = AppIcons.pointOfSaleSelected;
       break;
   }

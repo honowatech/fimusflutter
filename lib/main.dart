@@ -199,7 +199,9 @@ void main() async {
         Provider<PlatformCapabilities>.value(value: PlatformCapabilities.current),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => SecurityProvider()),
-        ChangeNotifierProvider(create: (_) => UssdProvider()),
+        ChangeNotifierProvider(
+            create: (_) => UssdProvider(
+                enabled: PlatformCapabilities.current.canDialUssd)),
         ChangeNotifierProvider(create: (_) => HistoryProvider()),
         // `ExpenseProvider` et `AccountProvider` restent **indépendants**.
         //

@@ -221,19 +221,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           },
                           onTap: () async {
                             try {
-                              final execution = await UssdService.executeUssd(
-                                  entry.ussdCode, {});
-                              if (execution ==
-                                      UssdExecution.copiedForManualDial &&
-                                  context.mounted) {
-                                // Web : code copié, à composer soi-même.
-                                showAppToast(
-                                  context,
-                                  AppLocalizations.of(context)!
-                                      .ussdCopiedForManualDial(entry.ussdCode),
-                                  duration: const Duration(seconds: 6),
-                                );
-                              }
+                              await UssdService.executeUssd(entry.ussdCode, {});
                               historyProvider.addHistoryEntry(UssdHistory(
                                 id: const Uuid().v4(),
                                 operationName: entry.operationName,

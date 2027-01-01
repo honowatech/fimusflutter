@@ -292,17 +292,7 @@ class _OperationScreenState extends State<OperationScreen> {
       final String builtCode = UssdFormatter.buildFinalCode(templateToUse, processedValues);
 
       try {
-        final execution =
-            await UssdService.executeUssd(templateToUse, processedValues);
-        if (execution == UssdExecution.copiedForManualDial && mounted) {
-          // Web : le code n'a pas été composé, l'utilisateur doit le faire
-          // lui-même ; il est déjà dans le presse-papiers.
-          showAppToast(
-            context,
-            AppLocalizations.of(context)!.ussdCopiedForManualDial(builtCode),
-            duration: const Duration(seconds: 6),
-          );
-        }
+        await UssdService.executeUssd(templateToUse, processedValues);
 
         // Ajout à l'historique avec le code final réel exécuté
         historyProvider.addHistoryEntry(UssdHistory(

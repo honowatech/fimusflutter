@@ -737,18 +737,7 @@ class UssdProviderList extends StatelessWidget {
             : () async {
                 if (op.requiredFields.isEmpty) {
                   try {
-                    final execution =
-                        await UssdService.executeUssd(op.activeTemplate, {});
-                    if (execution == UssdExecution.copiedForManualDial &&
-                        context.mounted) {
-                      // Web : code copié, à composer soi-même.
-                      showAppToast(
-                        context,
-                        AppLocalizations.of(context)!
-                            .ussdCopiedForManualDial(op.activeTemplate),
-                        duration: const Duration(seconds: 6),
-                      );
-                    }
+                    await UssdService.executeUssd(op.activeTemplate, {});
                     if (!context.mounted) return;
 
                     final historyProvider = Provider.of<HistoryProvider>(

@@ -50,7 +50,13 @@ class UssdProvider with ChangeNotifier {
   List<UssdOperation> get operations => _operations;
   List<String> get categories => _categories;
 
-  UssdProvider() {
+  /// Faux là où l'USSD n'existe pas (web). Le provider reste alors vide et ne
+  /// touche à rien : ses migrations réécrivent, désactivent ou suppriment des
+  /// lignes, et le catalogue en insère, alors que ces tables appartiennent au
+  /// mobile. La synchronisation continue, elle, de les recevoir telles quelles.
+  final bool enabled;
+
+  UssdProvider({this.enabled = true}) {
     loadData();
   }
 
@@ -59,6 +65,7 @@ class UssdProvider with ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Future<void> loadData() {
+    if (!enabled) return Future.value();
     return _loadFuture ??= _performLoadData();
   }
 
@@ -317,6 +324,7 @@ class UssdProvider with ChangeNotifier {
   ///
   /// Les opérateurs/opérations existants (même ID) ne sont JAMAIS écrasés.
   Future<void> refreshCountryUssd(String country) async {
+    if (!enabled) return;
     if (_referenceUssd.isEmpty) {
       await _fetchReferenceUssd();
     }

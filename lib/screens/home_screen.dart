@@ -45,11 +45,15 @@ class HomeScreen extends StatelessWidget {
     // annoncer l'écran qu'elle ouvre.
     final (hasProducts, hasStaff) = context.select<ProfileProvider, (bool, bool)>(
         (p) => (p.profile.hasProducts, p.profile.hasStaff));
-    final (specializedLabel, specializedIcon) = hasProducts
+    // Sans USSD (web), les profils Personnel et Kiosque n'ont pas d'écran
+    // spécialisé : la tuile disparaît avec l'onglet.
+    final (String, IconData)? specialized = hasProducts
         ? (l10n.navProducts, AppIcons.productsSelected)
         : hasStaff
             ? (l10n.navStaff, AppIcons.badge)
-            : (l10n.ussdMenu, AppIcons.ussd);
+            : PlatformCapabilities.of(context).canDialUssd
+                ? (l10n.ussdMenu, AppIcons.ussd)
+                : null;
 
     return Scaffold(
       body: RefreshIndicator(
@@ -192,18 +196,20 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               _actionRow(
                 [
-                  Expanded(
-                    child: _buildActionCard(
-                      context,
-                      title: specializedLabel,
-                      icon: specializedIcon,
-                      iconColor: theme.colorScheme.primary,
-                      onTap: () {
-                        MainScreen.of(context)?.setSelectedIndex(3);
-                      },
+                  if (specialized case (final label, final icon)) ...[
+                    Expanded(
+                      child: _buildActionCard(
+                        context,
+                        title: label,
+                        icon: icon,
+                        iconColor: theme.colorScheme.primary,
+                        onTap: () {
+                          MainScreen.of(context)?.setSelectedIndex(3);
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
                   Expanded(
                     child: _buildActionCard(
                       context,
@@ -466,8 +472,10 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
     }
 
     final List<AnnouncementSlide> slides = _config?.slides ?? [
-      AnnouncementSlide(text: l10n.announcementFallback1),
-      AnnouncementSlide(text: l10n.announcementFallback2),
+      if (PlatformCapabilities.of(context).canDialUssd) ...[
+        AnnouncementSlide(text: l10n.announcementFallback1),
+        AnnouncementSlide(text: l10n.announcementFallback2),
+      ],
       AnnouncementSlide(text: l10n.announcementFallback3),
     ];
 

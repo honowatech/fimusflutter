@@ -25,7 +25,8 @@ class PlatformCapabilities {
     required this.canPickLocalPhotos,
   });
 
-  /// Composition directe d'un code USSD (`*126#`) par le téléphone.
+  /// Composition directe d'un code USSD (`*126#`) par le téléphone. Sans elle,
+  /// tout le module USSD est absent : onglet, raccourci, opérateurs, historique.
   final bool canDialUssd;
 
   /// Sélecteur de contacts natif.
@@ -57,7 +58,7 @@ class PlatformCapabilities {
     canPickLocalPhotos: true,
   );
 
-  /// Navigateur : consultation et saisie, synchronisées avec la même API.
+  /// Navigateur : consultation et saisie, sans USSD, synchronisées avec la même API.
   static const web = PlatformCapabilities(
     canDialUssd: false,
     canPickContact: false,

@@ -8,6 +8,7 @@ import 'debt_screen.dart';
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:provider/provider.dart';
+import '../config/platform_capabilities.dart';
 import '../providers/auth_provider.dart';
 import '../providers/notification_provider.dart';
 import '../providers/notification_preferences_provider.dart';
@@ -35,6 +36,9 @@ class MainScreen extends StatefulWidget {
 
 class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
+
+  /// Nombre d'onglets au dernier rendu, voir [_keepProfileTabSelected].
+  int? _tabCount;
   late PageController _pageController;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
 
@@ -118,68 +122,97 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     setSelectedIndex(index);
   }
 
+  /// Sur web, changer de type de profil ajoute ou retire le 4e onglet, et le
+  /// profil, toujours dernier, change de position. Le changement se fait depuis
+  /// cet onglet : on y reste, au lieu de glisser sur l'écran voisin.
+  ///
+  /// La position est corrigée avant la mise en page : pas d'image intermédiaire
+  /// et pas de `onPageChanged`.
+  void _keepProfileTabSelected(int count) {
+    final previous = _tabCount;
+    _tabCount = count;
+    if (previous == null || previous == count) return;
+    if (_selectedIndex != previous - 1) return;
+    _selectedIndex = count - 1;
+    if (_pageController.hasClients) {
+      final position = _pageController.position;
+      position.correctPixels(_selectedIndex * position.viewportDimension);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final profileProvider = Provider.of<ProfileProvider>(context);
     final profile = profileProvider.profile;
 
-    final Widget specializedPage;
-    final String specializedLabel;
-    final IconData specializedIcon;
-    final IconData specializedSelectedIcon;
-
+    // 4e onglet selon le profil. Sans USSD (web), les profils Personnel et
+    // Kiosque n'en ont pas : ils passent directement au profil.
+    final _MainTab? specializedTab;
     if (profile.hasProducts) {
-      specializedPage = ProductsScreen(key: ProductsScreen.globalKey);
-      specializedLabel = l10n.navProducts;
-      specializedIcon = AppIcons.products;
-      specializedSelectedIcon = AppIcons.productsSelected;
+      specializedTab = _MainTab(
+        icon: AppIcons.products,
+        selectedIcon: AppIcons.productsSelected,
+        label: l10n.navProducts,
+        page: ProductsScreen(key: ProductsScreen.globalKey),
+        onAdd: () => ProductsScreen.globalKey.currentState?.handleFabPress(),
+      );
     } else if (profile.hasStaff) {
-      specializedPage = StaffScreen(key: StaffScreen.globalKey);
-      specializedLabel = l10n.navStaff;
-      specializedIcon = AppIcons.badge;
-      specializedSelectedIcon = AppIcons.badge;
+      specializedTab = _MainTab(
+        icon: AppIcons.badge,
+        selectedIcon: AppIcons.badge,
+        label: l10n.navStaff,
+        page: StaffScreen(key: StaffScreen.globalKey),
+        onAdd: () => StaffScreen.globalKey.currentState?.handleFabPress(),
+      );
+    } else if (PlatformCapabilities.of(context).canDialUssd) {
+      specializedTab = _MainTab(
+        icon: AppIcons.ussd,
+        selectedIcon: AppIcons.ussd,
+        label: l10n.ussdMenu,
+        page: UssdScreen(key: UssdScreen.globalKey),
+        onAdd: () => UssdScreen.globalKey.currentState?.handleFabPress(),
+      );
     } else {
-      specializedPage = UssdScreen(key: UssdScreen.globalKey);
-      specializedLabel = l10n.ussdMenu;
-      specializedIcon = AppIcons.ussd;
-      specializedSelectedIcon = AppIcons.ussd;
+      specializedTab = null;
     }
 
-    final List<Widget> pages = [
-      HomeScreen(),
-      ExpenseScreen(),
-      DebtScreen(),
-      specializedPage,
-      ProfileScreen(),
+    final tabs = [
+      _MainTab(
+        icon: AppIcons.home,
+        selectedIcon: AppIcons.homeSelected,
+        label: l10n.home,
+        page: const HomeScreen(),
+      ),
+      _MainTab(
+        icon: AppIcons.expenses,
+        selectedIcon: AppIcons.expensesSelected,
+        label: l10n.expenses,
+        page: ExpenseScreen(),
+        onAdd: () => ExpenseScreen.globalKey.currentState?.handleFabPress(),
+      ),
+      _MainTab(
+        icon: AppIcons.debts,
+        selectedIcon: AppIcons.debts,
+        label: l10n.debtsAndReceivables,
+        page: DebtScreen(),
+        onAdd: () => DebtScreen.globalKey.currentState?.handleFabPress(),
+      ),
+      ?specializedTab,
+      _MainTab(
+        icon: AppIcons.profile,
+        selectedIcon: AppIcons.profileSelected,
+        label: l10n.profile,
+        // Clé stable : l'écran garde son état quand sa position change.
+        page: const ProfileScreen(key: ValueKey('profile_tab')),
+      ),
     ];
+    _keepProfileTabSelected(tabs.length);
 
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final titles = [
-      l10n.home,
-      l10n.expenses,
-      l10n.debtsAndReceivables,
-      specializedLabel,
-      l10n.profile,
-    ];
-    final hasAddAction = _selectedIndex >= 1 && _selectedIndex <= 3;
-
-    void onAdd() {
-      if (_selectedIndex == 1) {
-        ExpenseScreen.globalKey.currentState?.handleFabPress();
-      } else if (_selectedIndex == 2) {
-        DebtScreen.globalKey.currentState?.handleFabPress();
-      } else if (_selectedIndex == 3) {
-        if (profile.hasProducts) {
-          ProductsScreen.globalKey.currentState?.handleFabPress();
-        } else if (profile.hasStaff) {
-          StaffScreen.globalKey.currentState?.handleFabPress();
-        } else {
-          UssdScreen.globalKey.currentState?.handleFabPress();
-        }
-      }
-    }
+    final currentTab = tabs[_selectedIndex.clamp(0, tabs.length - 1)];
+    final onAdd = currentTab.onAdd;
 
     return Scaffold(
       // En-tête à plat, sur le fond de page : grand titre de l'onglet à
@@ -189,7 +222,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         toolbarHeight: 64,
         titleSpacing: AppSpacing.lg,
         title: Text(
-          titles[_selectedIndex.clamp(0, titles.length - 1)],
+          currentTab.label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.headlineSmall?.copyWith(
@@ -198,7 +231,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           ),
         ),
         actions: [
-          if (hasAddAction)
+          if (onAdd != null)
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: FilledButton.icon(
@@ -246,32 +279,33 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             _selectedIndex = index;
           });
         },
-        children: pages,
+        children: [for (final tab in tabs) tab.page],
       ),
       bottomNavigationBar: _BottomNav(
-        currentIndex: _selectedIndex.clamp(0, pages.length - 1),
+        currentIndex: _selectedIndex.clamp(0, tabs.length - 1),
         onTap: _onItemTapped,
-        items: [
-          _NavItem(AppIcons.home, AppIcons.homeSelected, l10n.home),
-          _NavItem(AppIcons.expenses,
-              AppIcons.expensesSelected, l10n.expenses),
-          _NavItem(AppIcons.debts, AppIcons.debts,
-              l10n.debtsAndReceivables),
-          _NavItem(specializedIcon, specializedSelectedIcon, specializedLabel),
-          _NavItem(AppIcons.profile, AppIcons.profileSelected,
-              l10n.profile),
-        ],
+        items: tabs,
       ),
     );
   }
 }
 
-class _NavItem {
-  const _NavItem(this.icon, this.selectedIcon, this.label);
+/// Un onglet : sa case dans la barre du bas, sa page et, s'il crée quelque
+/// chose, l'action « Ajouter » de l'en-tête.
+class _MainTab {
+  const _MainTab({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.page,
+    this.onAdd,
+  });
 
   final IconData icon;
   final IconData selectedIcon;
   final String label;
+  final Widget page;
+  final VoidCallback? onAdd;
 }
 
 /// Barre d'onglets du bas : filet supérieur, pas d'ombre ni de pastille
@@ -284,7 +318,7 @@ class _BottomNav extends StatelessWidget {
     required this.onTap,
   });
 
-  final List<_NavItem> items;
+  final List<_MainTab> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
 
@@ -326,7 +360,7 @@ class _NavButton extends StatelessWidget {
     required this.onTap,
   });
 
-  final _NavItem item;
+  final _MainTab item;
   final bool selected;
   final VoidCallback onTap;
 

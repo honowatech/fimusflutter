@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2713,6 +2712,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'FIMUS adapte vos opérateurs et codes USSD en fonction de votre localisation.';
 
   @override
+  String get onboardingCountryHintNoUssd =>
+      'FIMUS adapte la devise et les réglages à votre pays.';
+
+  @override
   String get onboardingProfileTypeHint =>
       'Sélectionnez votre type d\'utilisation pour adapter l\'interface.';
 
@@ -2830,6 +2833,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get profileChangeToKioskDesc =>
       'En passant au profil Kiosque, vous aurez accès aux codes USSD Marchand / Agent et aux outils de tenue de caisse Mobile Money.';
+
+  @override
+  String get profileChangeToKioskDescNoUssd =>
+      'En passant au profil Kiosque, vous aurez accès aux outils de tenue de caisse.';
 
   @override
   String get announcementFallback1 =>
@@ -3026,11 +3033,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get forceUpdateFailed =>
       'La mise à jour n\'a pas été lancée. Appuyez sur « Mettre à jour » pour réessayer.';
-
-  @override
-  String ussdCopiedForManualDial(String code) {
-    return 'Code $code copié. Composez-le sur votre téléphone.';
-  }
 
   @override
   String get webNotificationsUnavailableTitle =>

@@ -4834,6 +4834,12 @@ abstract class AppLocalizations {
   /// **'FIMUS adapte vos opérateurs et codes USSD en fonction de votre localisation.'**
   String get onboardingCountryHint;
 
+  /// No description provided for @onboardingCountryHintNoUssd.
+  ///
+  /// In fr, this message translates to:
+  /// **'FIMUS adapte la devise et les réglages à votre pays.'**
+  String get onboardingCountryHintNoUssd;
+
   /// No description provided for @onboardingProfileTypeHint.
   ///
   /// In fr, this message translates to:
@@ -5031,6 +5037,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'En passant au profil Kiosque, vous aurez accès aux codes USSD Marchand / Agent et aux outils de tenue de caisse Mobile Money.'**
   String get profileChangeToKioskDesc;
+
+  /// No description provided for @profileChangeToKioskDescNoUssd.
+  ///
+  /// In fr, this message translates to:
+  /// **'En passant au profil Kiosque, vous aurez accès aux outils de tenue de caisse.'**
+  String get profileChangeToKioskDescNoUssd;
 
   /// No description provided for @announcementFallback1.
   ///
@@ -5325,12 +5337,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La mise à jour n\'a pas été lancée. Appuyez sur « Mettre à jour » pour réessayer.'**
   String get forceUpdateFailed;
-
-  /// No description provided for @ussdCopiedForManualDial.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code {code} copié. Composez-le sur votre téléphone.'**
-  String ussdCopiedForManualDial(String code);
 
   /// No description provided for @webNotificationsUnavailableTitle.
   ///
