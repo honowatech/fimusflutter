@@ -312,6 +312,8 @@
   "pleaseEnterUsername": "Veuillez entrer un pseudo",
   "pleaseFillAllFields": "Veuillez remplir tous les champs",
   "pleaseEnterValidEmail": "Veuillez entrer un email valide",
+  "ussdPermissionDenied": "Autorisez FIMUS à passer des appels pour lancer un code USSD (réglages du téléphone).",
+  "ussdLaunchFailed": "Le code USSD n'a pas pu être lancé. Vérifiez la carte SIM et réessayez.",
   "ussdCodeInvalid": "Code USSD invalide : chiffres, *, # et variables entre accolades uniquement",
   "forgotPassword": "Mot de passe oublié ?",
   "forgotPasswordInstruction": "Entrez votre adresse email pour recevoir un nouveau mot de passe.",

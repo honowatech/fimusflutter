@@ -941,6 +941,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pleaseEnterValidEmail => 'Veuillez entrer un email valide';
 
   @override
+  String get ussdPermissionDenied =>
+      'Autorisez FIMUS à passer des appels pour lancer un code USSD (réglages du téléphone).';
+
+  @override
+  String get ussdLaunchFailed =>
+      'Le code USSD n\'a pas pu être lancé. Vérifiez la carte SIM et réessayez.';
+
+  @override
   String get ussdCodeInvalid =>
       'Code USSD invalide : chiffres, *, # et variables entre accolades uniquement';
 

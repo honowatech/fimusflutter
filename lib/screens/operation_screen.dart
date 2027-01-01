@@ -380,7 +380,8 @@ class _OperationScreenState extends State<OperationScreen> {
         }
       } catch (e) {
         if (mounted) {
-          showAppToast(context, e.toString());
+          showAppToast(context,
+                    UssdException.message(AppLocalizations.of(context)!, e));
         }
       }
     }

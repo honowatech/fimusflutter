@@ -1820,6 +1820,18 @@ abstract class AppLocalizations {
   /// **'Veuillez entrer un email valide'**
   String get pleaseEnterValidEmail;
 
+  /// No description provided for @ussdPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez FIMUS à passer des appels pour lancer un code USSD (réglages du téléphone).'**
+  String get ussdPermissionDenied;
+
+  /// No description provided for @ussdLaunchFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code USSD n\'a pas pu être lancé. Vérifiez la carte SIM et réessayez.'**
+  String get ussdLaunchFailed;
+
   /// No description provided for @ussdCodeInvalid.
   ///
   /// In fr, this message translates to:

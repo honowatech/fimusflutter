@@ -769,7 +769,8 @@ class UssdProviderList extends StatelessWidget {
                     );
                   } catch (e) {
                     if (context.mounted) {
-                      showAppToast(context, e.toString());
+                      showAppToast(context,
+                    UssdException.message(AppLocalizations.of(context)!, e));
                     }
                   }
                 } else {
