@@ -301,16 +301,37 @@ class DatabaseService {
   }
 
   Future<Database> get database async {
-    if (_database != null) return _database!;
-    _database = await _initDB(_currentDbName);
-    return _database!;
+    final ouverte = _database;
+    if (ouverte != null) return ouverte;
+    return _enFile(() async => _database ??= await _initDB(_currentDbName));
+  }
+
+  /// Dernière ouverture, bascule ou fermeture demandée.
+  static Future<void> _file = Future<void>.value();
+
+  /// Exécute les ouvertures, bascules et fermetures l'une après l'autre.
+  ///
+  /// Au démarrage, plusieurs providers demandent la base avant qu'elle soit
+  /// ouverte. Sans file, chacun lançait sa propre ouverture : au passage en
+  /// chiffré, la seconde effaçait la copie de la première (« disk I/O error »,
+  /// repli en clair), puis remplaçait le fichier sous une connexion encore
+  /// utilisée, dont les écritures étaient perdues.
+  ///
+  /// [action] ne doit pas lire [database] : elle s'attendrait elle-même.
+  static Future<T> _enFile<T>(Future<T> Function() action) {
+    final resultat = _file.then((_) => action());
+    _file = resultat.then<void>((_) {}, onError: (_) {});
+    return resultat;
   }
 
   /// Bascule vers la base partagée de [env] (environnement actif par défaut).
   /// [name] impose un fichier précis — utilisé par les tests pour isoler
   /// chaque suite sur sa propre base (ex: en mémoire), les suites tournant
   /// en parallèle sur un fichier partagé provoquant des « database is locked ».
-  Future<void> switchDatabase({AppEnvironment? env, String? name}) async {
+  Future<void> switchDatabase({AppEnvironment? env, String? name}) =>
+      _enFile(() => _switchDatabase(env: env, name: name));
+
+  Future<void> _switchDatabase({AppEnvironment? env, String? name}) async {
     final targetDb = name ?? (env ?? ApiConfig.env).sharedDbName;
     if (_currentDbName == targetDb && _database != null) {
       return;
@@ -337,6 +358,11 @@ class DatabaseService {
   /// comptes démarrent sur une base vierge. Retourne vrai si la base active
   /// a réellement changé (les données doivent être rechargées).
   Future<bool> switchToUserDatabase(String userId,
+          {AppEnvironment? env, String? legacyDbOwner}) =>
+      _enFile(() => _switchToUserDatabase(userId,
+          env: env, legacyDbOwner: legacyDbOwner));
+
+  Future<bool> _switchToUserDatabase(String userId,
       {AppEnvironment? env, String? legacyDbOwner}) async {
     env ??= ApiConfig.env;
     final targetDb = perUserDbName(userId, env);
@@ -447,7 +473,12 @@ class DatabaseService {
   /// Volontairement distinct de [schemaIssues], réservé aux écarts de schéma.
   static List<String> get encryptionIssues => ChiffrementBase.incidents;
 
+  /// Appelé au début de chaque ouverture, pour que les tests les comptent.
+  @visibleForTesting
+  static Future<void> Function()? debugAvantOuverture;
+
   Future<Database> _initDB(String filePath) async {
+    await debugAvantOuverture?.call();
     _schemaIssues.clear();
     if (kIsWeb) {
       databaseFactory = databaseFactoryFfiWeb;
@@ -725,7 +756,9 @@ class DatabaseService {
   /// cela, le prochain accès rendait une instance déjà fermée. La base n'est
   /// pas rouverte au passage — l'ancienne implémentation le faisait via le
   /// getter `database`.
-  Future<void> close() async {
+  Future<void> close() => _enFile(_close);
+
+  Future<void> _close() async {
     final db = _database;
     _database = null;
     if (db != null) {
