@@ -1447,7 +1447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutConfirmBody =>
-      'Are you sure you want to log out? Your local data will be preserved.';
+      'Data already backed up will be removed from this phone: you will get it back when you log in again. Operations not sent yet stay on this phone and will be sent the next time you log in.';
 
   @override
   String get loginToSync => 'Log in to sync your data to the cloud.';
@@ -2458,7 +2458,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockForgotPinBody =>
-      'For security reasons, if you have forgotten your PIN you must sign out and sign in again. Your synced local data will be kept.';
+      'If you have forgotten your PIN, log out and log in again. You will get your backed-up data back, and operations not sent yet stay on this phone.';
 
   @override
   String get navProducts => 'Products';

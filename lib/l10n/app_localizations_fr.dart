@@ -1455,7 +1455,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get logoutConfirmBody =>
-      'Êtes-vous sûr de vouloir vous déconnecter ? Vos données locales seront préservées.';
+      'Vos données déjà sauvegardées seront effacées de ce téléphone : vous les retrouverez en vous reconnectant. Les opérations pas encore envoyées restent sur ce téléphone et partiront à votre prochaine connexion.';
 
   @override
   String get loginToSync =>
@@ -2472,7 +2472,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lockForgotPinBody =>
-      'Pour des raisons de sécurité, si vous avez oublié votre code PIN, vous devez vous déconnecter et vous reconnecter. Vos données locales synchronisées seront préservées.';
+      'Si vous avez oublié votre code PIN, déconnectez-vous puis reconnectez-vous. Vous retrouverez vos données sauvegardées, et les opérations pas encore envoyées restent sur ce téléphone.';
 
   @override
   String get navProducts => 'Produits';

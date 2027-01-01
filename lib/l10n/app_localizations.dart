@@ -2774,7 +2774,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirmBody.
   ///
   /// In fr, this message translates to:
-  /// **'Êtes-vous sûr de vouloir vous déconnecter ? Vos données locales seront préservées.'**
+  /// **'Vos données déjà sauvegardées seront effacées de ce téléphone : vous les retrouverez en vous reconnectant. Les opérations pas encore envoyées restent sur ce téléphone et partiront à votre prochaine connexion.'**
   String get logoutConfirmBody;
 
   /// No description provided for @loginToSync.
@@ -4399,7 +4399,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockForgotPinBody.
   ///
   /// In fr, this message translates to:
-  /// **'Pour des raisons de sécurité, si vous avez oublié votre code PIN, vous devez vous déconnecter et vous reconnecter. Vos données locales synchronisées seront préservées.'**
+  /// **'Si vous avez oublié votre code PIN, déconnectez-vous puis reconnectez-vous. Vous retrouverez vos données sauvegardées, et les opérations pas encore envoyées restent sur ce téléphone.'**
   String get lockForgotPinBody;
 
   /// No description provided for @navProducts.
