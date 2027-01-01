@@ -30,6 +30,7 @@ import 'widgets/app_loading_screen.dart';
 import 'widgets/dev_mode_banner.dart';
 import 'widgets/force_update_gate.dart';
 import 'widgets/keyboard_focus_ring.dart';
+import 'widgets/lock_cover.dart';
 import 'widgets/web_app_frame.dart';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -43,6 +44,7 @@ import 'config/platform_capabilities.dart';
 import 'utils/api_config.dart';
 import 'utils/app_routes.dart';
 import 'utils/app_theme.dart';
+import 'utils/background_lock_timer.dart';
 import 'utils/web_loader.dart';
 import 'services/database_service.dart';
 
@@ -378,7 +380,10 @@ class _AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<_AuthGate> with WidgetsBindingObserver {
-  DateTime? _backgroundTimestamp;
+  final _lockTimer = BackgroundLockTimer();
+
+  /// Vrai tant que [LockCover] recouvre l'app : l'accueil reste monté dessous.
+  bool _lockCoverShown = false;
   bool? _hasSeenOnboarding;
 
   @override
@@ -439,24 +444,30 @@ class _AuthGateState extends State<_AuthGate> with WidgetsBindingObserver {
     final securityProvider = context.read<SecurityProvider>();
     if (!securityProvider.isAppLockEnabled) return;
 
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      _backgroundTimestamp = DateTime.now();
-    } else if (state == AppLifecycleState.resumed) {
-      if (_backgroundTimestamp != null) {
-        final elapsed = DateTime.now().difference(_backgroundTimestamp!);
-        if (elapsed.inSeconds >= 15) { // lock after 15s in background
-          securityProvider.lockApp();
-        }
-      } else {
-        securityProvider.lockApp();
-      }
-      _backgroundTimestamp = null;
-      
+    if (_lockTimer.shouldLock(state, unlocked: securityProvider.isAppUnlocked)) {
+      _lock(securityProvider);
+    }
+    if (state == AppLifecycleState.resumed) {
       // Refresh notifications when returning to foreground
       if (mounted) {
         context.read<NotificationProvider>().fetch();
       }
     }
+  }
+
+  void _lock(SecurityProvider securityProvider) {
+    final navigator = navigatorKey.currentState;
+    final auth = context.read<AuthProvider>();
+    if (navigator != null &&
+        !_lockCoverShown &&
+        auth.status == AuthStatus.authenticated &&
+        auth.isProfileComplete) {
+      _lockCoverShown = true;
+      LockCover.show(navigator).whenComplete(() {
+        if (mounted) setState(() => _lockCoverShown = false);
+      });
+    }
+    securityProvider.lockApp();
   }
 
   bool _webLoaderDismissed = false;
@@ -501,7 +512,9 @@ class _AuthGateState extends State<_AuthGate> with WidgetsBindingObserver {
         if (!context.watch<AuthProvider>().isProfileComplete) {
           return const CompleteProfileScreen();
         }
-        if (securityProvider.isAppLockEnabled && !securityProvider.isAppUnlocked) {
+        if (securityProvider.isAppLockEnabled &&
+            !securityProvider.isAppUnlocked &&
+            !_lockCoverShown) {
           return const LockScreen();
         }
         return MainScreen();
