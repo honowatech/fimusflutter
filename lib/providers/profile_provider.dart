@@ -49,34 +49,46 @@ class ProfileProvider with ChangeNotifier {
     await updateProfile(_profile.copyWith(type: newType));
   }
 
-  /// Change profile type permanently. This can only be done once.
+  /// Changement de profil, définitif et permis une seule fois.
+  ///
+  /// Le serveur d'abord : le type n'est pas transporté par la synchronisation,
+  /// et le prochain chargement de l'utilisateur rétablit celui du serveur. En
+  /// n'enregistrant que l'appareil, l'ancien profil revenait au redémarrage
+  /// alors que l'unique changement était consommé. Sans réponse du serveur,
+  /// rien n'est donc modifié et l'utilisateur peut recommencer.
   Future<bool> changeProfileType(String newType) async {
     if (_profile.hasChangedType) {
       return false; // Action already consumed
     }
 
-    // Determine backend mapped type name if needed, or stick to 'professionnel'/'particulier'
-    final updatedProfile = _profile.copyWith(
-      type: newType,
-      hasChangedType: true,
-    );
-
-    await updateProfile(updatedProfile);
-
-    // Attempt to notify backend
     try {
       final authService = AuthService();
       if (await authService.hasToken()) {
-        // Here we could call a specific endpoint, but pushing sync is a good fallback
-        // if user_profile is handled during sync or we just keep it local for now.
-        // The instructions suggest pushing sync.
-        await SyncService().push();
-        debugPrint('[ProfileProvider] Profile type change synced.');
+        final user = await authService.getUser();
+        final pseudo = user['pseudo'];
+        final countryId = user['country_id'];
+        if (pseudo is! String || countryId is! int) return false;
+        final reponse = await authService.completeProfile(
+          pseudo: pseudo,
+          countryId: countryId,
+          type: newType,
+        );
+        // Un redémarrage hors connexion relit l'utilisateur en cache : sans
+        // cette ligne il y retrouverait l'ancien type.
+        final misAJour = reponse['user'];
+        if (misAJour is Map<String, dynamic>) {
+          await authService.saveCachedUser(misAJour);
+        }
       }
     } catch (e) {
-      debugPrint('[ProfileProvider] Backend sync failed for profile type change: $e');
+      debugPrint('[ProfileProvider] Changement de profil refusé : $e');
+      return false;
     }
 
+    await updateProfile(_profile.copyWith(
+      type: newType,
+      hasChangedType: true,
+    ));
     return true;
   }
 

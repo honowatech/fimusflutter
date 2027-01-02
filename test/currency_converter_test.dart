@@ -22,7 +22,7 @@ void main() {
   // Valeurs de la table de repli, recopiées ici pour que l'assertion échoue si
   // quelqu'un les modifie sans y penser.
   const repliEur = 0.92;
-  const repliXaf = 610.0;
+  const repliXaf = 603.48;
 
   group('normalizeCode', () {
     test('un code ISO en minuscules est remonté en majuscules', () {
@@ -150,13 +150,13 @@ void main() {
       expect(
         CurrencyConverter.getRate(
             from: 'xof', to: 'EUR', activeRates: const {}),
-        closeTo(repliEur / 610.0, 1e-12),
+        closeTo(repliEur / repliXaf, 1e-12),
         reason: 'la casse ne doit plus produire un taux de 1.0',
       );
       expect(
         CurrencyConverter.strictRate(
             from: 'xof', to: 'EUR', activeRates: const {}),
-        closeTo(repliEur / 610.0, 1e-12),
+        closeTo(repliEur / repliXaf, 1e-12),
       );
     });
 

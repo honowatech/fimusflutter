@@ -1376,6 +1376,132 @@ abstract class AppLocalizations {
   /// **'Voir les membres'**
   String get tooltipViewMembers;
 
+  /// No description provided for @removeMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get removeMember;
+
+  /// No description provided for @removeMemberConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} de ce compte ?'**
+  String removeMemberConfirm(String name);
+
+  /// No description provided for @removeMemberMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne ne verra plus le compte. Les opérations qu\'elle a enregistrées y restent.'**
+  String get removeMemberMessage;
+
+  /// No description provided for @memberRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} n\'a plus accès à ce compte'**
+  String memberRemoved(String name);
+
+  /// No description provided for @leaveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le compte'**
+  String get leaveAccount;
+
+  /// No description provided for @leaveAccountConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter « {name} » ?'**
+  String leaveAccountConfirm(String name);
+
+  /// No description provided for @leaveAccountMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne verrez plus ce compte ni les opérations des autres membres. Les vôtres y restent. Pour revenir, il faudra une nouvelle invitation.'**
+  String get leaveAccountMessage;
+
+  /// No description provided for @accountLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez quitté « {name} »'**
+  String accountLeft(String name);
+
+  /// No description provided for @shareChangeFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modification impossible. Vérifiez votre connexion internet, puis réessayez.'**
+  String get shareChangeFailed;
+
+  /// No description provided for @addOperation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une opération'**
+  String get addOperation;
+
+  /// No description provided for @chartBars.
+  ///
+  /// In fr, this message translates to:
+  /// **'Graphique en barres'**
+  String get chartBars;
+
+  /// No description provided for @chartLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Graphique en courbes'**
+  String get chartLines;
+
+  /// No description provided for @colorBrand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bleu-vert Fimus'**
+  String get colorBrand;
+
+  /// No description provided for @colorOrange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orange'**
+  String get colorOrange;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bleu'**
+  String get colorBlue;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vert'**
+  String get colorGreen;
+
+  /// No description provided for @colorPurple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Violet'**
+  String get colorPurple;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rouge'**
+  String get colorRed;
+
+  /// No description provided for @colorTeal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sarcelle'**
+  String get colorTeal;
+
+  /// No description provided for @colorIndigo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indigo'**
+  String get colorIndigo;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rose'**
+  String get colorPink;
+
   /// No description provided for @accountBalance.
   ///
   /// In fr, this message translates to:
@@ -1747,6 +1873,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Veuillez entrer un email valide'**
   String get pleaseEnterValidEmail;
+
+  /// No description provided for @ussdPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez FIMUS à passer des appels pour lancer un code USSD (réglages du téléphone).'**
+  String get ussdPermissionDenied;
+
+  /// No description provided for @ussdLaunchFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code USSD n\'a pas pu être lancé. Vérifiez la carte SIM et réessayez.'**
+  String get ussdLaunchFailed;
+
+  /// No description provided for @ussdCodeInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code USSD invalide : chiffres, *, # et variables entre accolades uniquement'**
+  String get ussdCodeInvalid;
 
   /// No description provided for @forgotPassword.
   ///
@@ -4435,7 +4579,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffPhoneHint.
   ///
   /// In fr, this message translates to:
-  /// **'Ex : +221 77 123 45 67'**
+  /// **'Ex : +237 677 12 34 56'**
   String get staffPhoneHint;
 
   /// No description provided for @emailAddressLabel.
@@ -4663,7 +4807,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerSuccessEmailSent.
   ///
   /// In fr, this message translates to:
-  /// **'Compte créé ! Votre mot de passe vous a été envoyé par email afin de ne pas l\'oublier.'**
+  /// **'Compte créé ! Un email de bienvenue vous a été envoyé.'**
   String get registerSuccessEmailSent;
 
   /// No description provided for @startAction.

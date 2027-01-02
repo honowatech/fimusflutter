@@ -74,6 +74,13 @@ class UssdFormatter {
     return template;
   }
 
+  /// Vrai si le code, une fois normalisé, peut être composé : des chiffres,
+  /// `*`, `#` et des variables `{…}`. [normalizeTemplate] entourait n'importe
+  /// quel texte de `*` et `#`, et « bonjour » devenait un code enregistrable.
+  static bool isDialable(String rawTemplate) =>
+      RegExp(r'^[*#](?:[0-9*#]|\{\w+\})+#$')
+          .hasMatch(normalizeTemplate(rawTemplate));
+
   /// Extrait la liste ordonnée et unique des champs requis (placeholders `{field}`) d'un template normalisé.
   static List<String> extractFields(String template) {
     final normalized = normalizeTemplate(template);

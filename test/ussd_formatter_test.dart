@@ -3,6 +3,20 @@ import 'package:monitrack/utils/ussd_formatter.dart';
 
 void main() {
   group('UssdFormatter Normalization Tests', () {
+    test('un texte quelconque n’est pas un code USSD', () {
+      for (final bon in [
+        '*126#',
+        '#150*1*1*{phone}*{amount}#',
+        r'*126*1*1*${phone}*<AMOUNT>#',
+        '126*4',
+      ]) {
+        expect(UssdFormatter.isDialable(bon), isTrue, reason: bon);
+      }
+      for (final mauvais in ['', 'pasuncode', '*12a#', '*126*montant#']) {
+        expect(UssdFormatter.isDialable(mauvais), isFalse, reason: mauvais);
+      }
+    });
+
     test('Normalizes Backoffice template with \${phone} and spaces', () {
       final raw = ' *126*1*1*\${phone}*\${amount}# ';
       final normalized = UssdFormatter.normalizeTemplate(raw);

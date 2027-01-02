@@ -5,6 +5,20 @@ import 'package:flutter_phone_direct_caller/flutter_phone_direct_caller.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../utils/ussd_formatter.dart';
+import '../l10n/app_localizations.dart';
+
+/// Le code n'a pas pu être lancé. L'écran en tire un message traduit, au lieu
+/// du texte technique « Exception: … » affiché auparavant.
+class UssdException implements Exception {
+  const UssdException({this.permissionDenied = false});
+
+  final bool permissionDenied;
+
+  static String message(AppLocalizations l10n, Object error) =>
+      error is UssdException && error.permissionDenied
+          ? l10n.ussdPermissionDenied
+          : l10n.ussdLaunchFailed;
+}
 
 /// Ce qu'il est advenu d'une demande d'exécution USSD.
 enum UssdExecution {
@@ -41,7 +55,7 @@ class UssdService {
     if (!status.isGranted) {
       status = await Permission.phone.request();
       if (!status.isGranted) {
-        throw Exception('Permission d\'appel refusée');
+        throw const UssdException(permissionDenied: true);
       }
     }
 

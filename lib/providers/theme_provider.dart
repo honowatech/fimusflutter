@@ -10,7 +10,10 @@ class ThemeProvider with ChangeNotifier {
   static const String _colorKey = 'theme_color';
   static const String _modeKey = 'theme_mode';
 
-  Color _primaryColor = const Color(0xFF07929C); // Default to #07929C
+  /// Couleur de marque Fimus, celle d'une installation neuve.
+  static const Color defaultColor = Color(0xFF07929C);
+
+  Color _primaryColor = defaultColor;
   ThemeMode _themeMode = ThemeMode.system;
 
   Color get primaryColor => _primaryColor;

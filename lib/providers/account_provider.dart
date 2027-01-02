@@ -114,7 +114,11 @@ class AccountProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateAccount(Account account, {DatabaseExecutor? executor}) async {
+  /// [balanceCorrected] : l'utilisateur a saisi lui-même le solde réel du
+  /// compte. Le serveur recalcule sinon le solde à partir des opérations et
+  /// ignore celui de l'appareil ; l'indicateur reste posé jusqu'à l'envoi.
+  Future<void> updateAccount(Account account,
+      {DatabaseExecutor? executor, bool balanceCorrected = false}) async {
     final db = executor ?? await DatabaseService.instance.database;
     final updatedAccount = account.copyWith(updatedAt: DateTime.now());
     await db.update(
@@ -124,6 +128,7 @@ class AccountProvider with ChangeNotifier {
         'is_synced': 0,
         'sync_action': 'updated',
         'updated_at': updatedAccount.updatedAt!.toIso8601String(),
+        if (balanceCorrected) 'balance_corrected': 1,
       },
       where: 'id = ?',
       whereArgs: [updatedAccount.id],
@@ -405,6 +410,34 @@ class AccountProvider with ChangeNotifier {
     if (successCount == 0 && errors.isNotEmpty) {
       throw Exception(errors.first);
     }
+  }
+
+  /// Retire [memberId] d'un compte partagé dont l'utilisateur est
+  /// propriétaire. Lève une exception si le serveur n'a pas pu le faire.
+  Future<void> removeMember(String accountId, int memberId) async {
+    final response = await ApiClient.instance.post(
+      '${ApiConfig.baseUrl}/accounts/$accountId/unshare',
+      data: {'contact_id': memberId},
+    );
+    final remaining = (response.data as Map)['members'] as List? ?? const [];
+    final index = _accounts.indexWhere((a) => a.id == accountId);
+    if (remaining.isEmpty && index != -1) {
+      await updateAccount(_accounts[index].copyWith(isShared: false));
+    }
+  }
+
+  /// Quitte un compte partagé par quelqu'un d'autre.
+  ///
+  /// Les saisies en attente partent d'abord : une fois le partage quitté, le
+  /// serveur refuserait celles qui touchent ce compte. Le compte disparaît de
+  /// l'appareil à la synchronisation suivante, que l'appelant déclenche.
+  Future<void> leaveAccount(String accountId, int userId) async {
+    final sent = await SyncService().push();
+    if (!sent.success) throw Exception(sent.error);
+    await ApiClient.instance.post(
+      '${ApiConfig.baseUrl}/accounts/$accountId/unshare',
+      data: {'contact_id': userId},
+    );
   }
 
   Future<List<Map<String, dynamic>>> getAccountMembers(String accountId) async {

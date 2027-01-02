@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -709,6 +710,80 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tooltipViewMembers => 'Voir les membres';
 
   @override
+  String get removeMember => 'Retirer';
+
+  @override
+  String removeMemberConfirm(String name) {
+    return 'Retirer $name de ce compte ?';
+  }
+
+  @override
+  String get removeMemberMessage =>
+      'Cette personne ne verra plus le compte. Les opérations qu\'elle a enregistrées y restent.';
+
+  @override
+  String memberRemoved(String name) {
+    return '$name n\'a plus accès à ce compte';
+  }
+
+  @override
+  String get leaveAccount => 'Quitter le compte';
+
+  @override
+  String leaveAccountConfirm(String name) {
+    return 'Quitter « $name » ?';
+  }
+
+  @override
+  String get leaveAccountMessage =>
+      'Vous ne verrez plus ce compte ni les opérations des autres membres. Les vôtres y restent. Pour revenir, il faudra une nouvelle invitation.';
+
+  @override
+  String accountLeft(String name) {
+    return 'Vous avez quitté « $name »';
+  }
+
+  @override
+  String get shareChangeFailed =>
+      'Modification impossible. Vérifiez votre connexion internet, puis réessayez.';
+
+  @override
+  String get addOperation => 'Ajouter une opération';
+
+  @override
+  String get chartBars => 'Graphique en barres';
+
+  @override
+  String get chartLines => 'Graphique en courbes';
+
+  @override
+  String get colorBrand => 'Bleu-vert Fimus';
+
+  @override
+  String get colorOrange => 'Orange';
+
+  @override
+  String get colorBlue => 'Bleu';
+
+  @override
+  String get colorGreen => 'Vert';
+
+  @override
+  String get colorPurple => 'Violet';
+
+  @override
+  String get colorRed => 'Rouge';
+
+  @override
+  String get colorTeal => 'Sarcelle';
+
+  @override
+  String get colorIndigo => 'Indigo';
+
+  @override
+  String get colorPink => 'Rose';
+
+  @override
   String get accountBalance => 'Solde du compte';
 
   @override
@@ -903,6 +978,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pleaseEnterValidEmail => 'Veuillez entrer un email valide';
+
+  @override
+  String get ussdPermissionDenied =>
+      'Autorisez FIMUS à passer des appels pour lancer un code USSD (réglages du téléphone).';
+
+  @override
+  String get ussdLaunchFailed =>
+      'Le code USSD n\'a pas pu être lancé. Vérifiez la carte SIM et réessayez.';
+
+  @override
+  String get ussdCodeInvalid =>
+      'Code USSD invalide : chiffres, *, # et variables entre accolades uniquement';
 
   @override
   String get forgotPassword => 'Mot de passe oublié ?';
@@ -2459,7 +2546,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get phoneNumberLabel => 'Numéro de téléphone';
 
   @override
-  String get staffPhoneHint => 'Ex : +221 77 123 45 67';
+  String get staffPhoneHint => 'Ex : +237 677 12 34 56';
 
   @override
   String get emailAddressLabel => 'Adresse Email';
@@ -2608,7 +2695,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get registerSuccessEmailSent =>
-      'Compte créé ! Votre mot de passe vous a été envoyé par email afin de ne pas l\'oublier.';
+      'Compte créé ! Un email de bienvenue vous a été envoyé.';
 
   @override
   String get startAction => 'DÉMARRER';

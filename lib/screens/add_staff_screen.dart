@@ -205,6 +205,13 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
                   hintText: l10n.staffEmailHint,
                   prefixIcon: const Icon(AppIcons.email),
                 ),
+                validator: (value) {
+                  final email = value?.trim() ?? '';
+                  return email.isEmpty ||
+                          RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
+                      ? null
+                      : l10n.pleaseEnterValidEmail;
+                },
               ),
               const SizedBox(height: AppSpacing.lg),
 

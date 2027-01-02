@@ -45,6 +45,10 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _balanceController = TextEditingController();
+
+  /// Solde tel qu'affiché à l'ouverture : tant que le texte n'a pas bougé, le
+  /// solde n'a pas été corrigé, même si l'affichage l'a arrondi.
+  String _initialBalanceText = '';
   
   bool _isLoading = false;
   final List<Contact> _selectedContacts = [];
@@ -55,6 +59,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
     if (widget.existingAccount != null) {
       _nameController.text = widget.existingAccount!.name;
       _balanceController.text = widget.existingAccount!.balance == 0.0 ? '' : widget.existingAccount!.balance.formatAmount();
+      _initialBalanceText = _balanceController.text;
     }
     
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -287,11 +292,15 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
           await accountProvider.shareAccountWithMultiple(newAccount.id, selectedContactIds);
         }
       } else {
-        await accountProvider.updateAccount(widget.existingAccount!.copyWith(
-          name: newAccountName,
-          balance: initialBalance,
-          isShared: _selectedContacts.isNotEmpty ? true : widget.existingAccount!.isShared,
-        ));
+        final balanceCorrected = _balanceController.text != _initialBalanceText;
+        await accountProvider.updateAccount(
+          widget.existingAccount!.copyWith(
+            name: newAccountName,
+            balance: balanceCorrected ? initialBalance : null,
+            isShared: _selectedContacts.isNotEmpty ? true : widget.existingAccount!.isShared,
+          ),
+          balanceCorrected: balanceCorrected,
+        );
         isSuccessLocally = true;
 
         if (selectedContactIds.isNotEmpty) {

@@ -32,6 +32,9 @@ class AuthProvider extends ChangeNotifier {
 
   AuthStatus get status => _status;
   Map<String, dynamic>? get user => _user;
+
+  @visibleForTesting
+  void debugSetUser(Map<String, dynamic> user) => _user = user;
   bool get isSyncing => _isSyncing;
   bool get isAuthenticated => _status == AuthStatus.authenticated;
 
@@ -280,17 +283,22 @@ class AuthProvider extends ChangeNotifier {
   /// bascule vers le compte restant le plus récent — ou retour au login.
   Future<void> logout({BuildContext? context}) async {
     // Dernier push pour ne pas perdre les modifications non synchronisées
-    // du compte déconnecté (silencieux si hors ligne).
-    await _pushCurrentAccountData();
+    // du compte déconnecté.
+    final everythingSent = await _pushCurrentAccountData();
     await _authService.logoutServer();
 
     // Purge de la base du compte — avant toute bascule, la base active est
-    // encore la sienne.
+    // encore la sienne. Hors connexion, des saisies ne sont pas parties : les
+    // effacer les perdrait pour de bon. Elles restent alors dans la base
+    // dédiée du compte, comme après une session expirée, et partiront à sa
+    // prochaine connexion.
     final loggedOutUserId = await _authService.getActiveUserId();
-    try {
-      await DatabaseService.instance.clearAllData();
-    } catch (e) {
-      debugPrint("Purge DB error: $e");
+    if (everythingSent) {
+      try {
+        await DatabaseService.instance.clearAllData();
+      } catch (e) {
+        debugPrint("Purge DB error: $e");
+      }
     }
 
     if (loggedOutUserId != null) {
@@ -385,13 +393,17 @@ class AuthProvider extends ChangeNotifier {
 
   /// Avant d'activer un autre compte : pousse les modifications locales non
   /// synchronisées du compte courant (silencieux si hors ligne / test local).
-  Future<void> _pushCurrentAccountData() async {
-    if (_user == null) return;
-    if (AuthService.isTestAccount(_user!)) return;
-    if (await _authService.getActiveUserId() == null) return;
+  ///
+  /// Vrai s'il ne reste rien à envoyer.
+  Future<bool> _pushCurrentAccountData() async {
+    if (_user == null) return true;
+    if (AuthService.isTestAccount(_user!)) return true;
+    if (await _authService.getActiveUserId() == null) return true;
     try {
-      await _syncService.push();
-    } catch (_) {}
+      return (await _syncService.push()).success;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<bool> _switchToActiveUserDatabase() async {

@@ -148,7 +148,7 @@ class ExpenseProvider with ChangeNotifier {
     }).toList();
     _expenses.sort((a, b) => b.date.compareTo(a.date));
 
-    // Load Categories (pool partagé, depuis SQLite)
+    // Load Categories (depuis SQLite)
     await _loadCategories(db, prefs);
 
     // Load Debt Tags
@@ -938,7 +938,7 @@ class ExpenseProvider with ChangeNotifier {
 
   // --- Category Methods ---
 
-  /// Catégories partagées : pool commun à tous les utilisateurs. Une catégorie
+  /// Catégories livrées avec Fimus et catégories personnelles. Une catégorie
   /// créée est insérée en SQLite (is_synced = 0) puis poussée immédiatement si
   /// l'appareil est connecté ; sinon elle reste en file et part au prochain
   /// push. Le nom est normalisé (Title case) avant tout traitement.
@@ -968,18 +968,15 @@ class ExpenseProvider with ChangeNotifier {
     SyncService().push();
   }
 
-  /// Suppression locale uniquement : la catégorie disparaît des listes de cet
-  /// utilisateur mais reste dans le pool partagé (elle ne doit pas être
-  /// supprimée pour les autres). Le tombstones empêche le pull de la
-  /// réinsérer localement.
+  /// La catégorie disparaît des listes et sa suppression part au serveur, qui
+  /// n'efface que les catégories personnelles. Le tombstone empêche le pull de
+  /// réinsérer une catégorie livrée avec Fimus.
   Future<void> deleteCategory(String category, {bool isIncome = false}) async {
     if (category == 'Autre') return;
     final type = isIncome ? 'income' : 'expense';
 
     final db = await DatabaseService.instance.database;
-    await db.delete('categories',
-        where: 'name = ? AND type = ?', whereArgs: [category, type]);
-    await _addTombstone('$type|$category');
+    await _markCategoryDeleted(db, category, type);
 
     if (isIncome) {
       _incomeCategories.remove(category);
@@ -987,6 +984,23 @@ class ExpenseProvider with ChangeNotifier {
       _categories.remove(category);
     }
     notifyListeners();
+    SyncService().push();
+  }
+
+  /// Met la suppression en file d'envoi ; la ligne est effacée une fois reçue
+  /// par le serveur.
+  Future<void> _markCategoryDeleted(
+      Database db, String name, String type) async {
+    await db.update(
+        'categories',
+        {
+          'is_synced': 0,
+          'sync_action': 'deleted',
+          'updated_at': DateTime.now().toIso8601String(),
+        },
+        where: 'name = ? AND type = ?',
+        whereArgs: [name, type]);
+    await _addTombstone('$type|$name');
   }
 
   Future<void> updateCategory(String oldCategory, String newCategory,
@@ -1038,13 +1052,11 @@ class ExpenseProvider with ChangeNotifier {
       }
     }
 
-    // L'ancien nom est retiré localement (tombstones) ; le nouveau est créé
-    // dans le pool partagé.
+    // L'ancien nom est supprimé, le nouveau est créé.
     final type = isIncome ? 'income' : 'expense';
-    await db.delete('categories',
-        where: 'name = ? AND type = ?', whereArgs: [oldCategory, type]);
-    await _addTombstone('$type|$oldCategory');
+    await _markCategoryDeleted(db, oldCategory, type);
     await db.insert('categories', _categoryRow(Uuid().v4(), newName, type));
+    await _removeTombstone('$type|$newName');
 
     _sortCategoryLists();
     notifyListeners();
@@ -1058,7 +1070,7 @@ class ExpenseProvider with ChangeNotifier {
 
   /// Charge les catégories depuis SQLite. À la première ouverture, migre les
   /// anciennes listes personnalisées (SharedPreferences) vers la base — en
-  /// non synchronisées, pour qu'elles rejoignent le pool partagé — sinon
+  /// non synchronisées, pour qu'elles partent au serveur — sinon
   /// insère les catégories par défaut (déjà présentes côté serveur).
   Future<void> _loadCategories(Database db, SharedPreferences prefs) async {
     final tombstones =
@@ -1102,7 +1114,10 @@ class ExpenseProvider with ChangeNotifier {
   List<String> _loadCategoryNames(
       List<Map<String, dynamic>> rows, String type, Set<String> tombstones) {
     return rows
-        .where((r) => r['type'] == type && r['name'] is String)
+        .where((r) =>
+            r['type'] == type &&
+            r['name'] is String &&
+            r['sync_action'] != 'deleted')
         .map((r) => r['name'] as String)
         .where((name) => !tombstones.contains('$type|$name'))
         .toList();

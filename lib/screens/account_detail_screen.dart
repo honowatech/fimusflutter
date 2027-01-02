@@ -370,7 +370,11 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
         actions: [
           IconButton(
             icon: Icon(isOwner ? AppIcons.share : AppIcons.people),
-            onPressed: () => showShareAccountDialog(context, account, isOwner),
+            onPressed: () async {
+              final left = await showShareAccountDialog(context, account, isOwner);
+              // Compte quitté : cet écran n'a plus rien à montrer.
+              if (left && context.mounted) Navigator.pop(context);
+            },
             tooltip: isOwner ? l10n.tooltipShareAccount : l10n.tooltipViewMembers,
           ),
           if (isOwner) ...[
@@ -602,6 +606,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddTransactionDialog(context),
+        tooltip: l10n.addOperation,
         child: const Icon(AppIcons.add),
       ),
     );

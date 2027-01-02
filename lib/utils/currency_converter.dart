@@ -10,8 +10,9 @@ class CurrencyConverter {
     'USD': 1.0,
     'EUR': 0.92,
     'GBP': 0.79,
-    'XAF': 610.0,
-    'XOF': 610.0,
+    // Parité fixe du franc CFA : 1 EUR = 655,957, soit 0,92 x 655,957.
+    'XAF': 603.48,
+    'XOF': 603.48,
     'NGN': 1500.0,
     'JPY': 155.0,
     'GNF': 8600.0,

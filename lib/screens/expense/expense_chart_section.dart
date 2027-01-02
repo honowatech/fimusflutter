@@ -60,12 +60,14 @@ class ExpenseChartSection extends StatelessWidget {
           children: [
             _ChartToggleButton(
               icon: AppIcons.barChart,
+              label: l10n.chartBars,
               isActive: isBarChart,
               onTap: () => onChartTypeChanged(true),
             ),
             const SizedBox(width: AppSpacing.xs),
             _ChartToggleButton(
               icon: AppIcons.lineChart,
+              label: l10n.chartLines,
               isActive: !isBarChart,
               onTap: () => onChartTypeChanged(false),
             ),
@@ -141,11 +143,13 @@ class _LegendItem extends StatelessWidget {
 class _ChartToggleButton extends StatelessWidget {
   const _ChartToggleButton({
     required this.icon,
+    required this.label,
     required this.isActive,
     required this.onTap,
   });
 
   final IconData icon;
+  final String label;
   final bool isActive;
   final VoidCallback onTap;
 
@@ -170,6 +174,7 @@ class _ChartToggleButton extends StatelessWidget {
         ),
         child: Icon(
           icon,
+          semanticLabel: label,
           size: 20,
           color: isActive ? scheme.primary : scheme.onSurfaceVariant,
         ),

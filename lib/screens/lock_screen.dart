@@ -227,10 +227,13 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
 
   Future<void> _logoutAndReturnToLogin() async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    // Pris avant l'attente : cet écran peut être retiré pendant la
+    // déconnexion, et les écrans ouverts dessous doivent se fermer quand même.
+    final navigator = Navigator.of(context);
     await authProvider.logout(context: context);
-    if (!mounted) return;
+    if (!navigator.mounted) return;
     // `_AuthGate` (racine) affiche l'écran voulu selon l'état de connexion.
-    Navigator.popUntil(context, (route) => route.isFirst);
+    navigator.popUntil((route) => route.isFirst);
   }
 
   Future<void> _forgotPin() async {
