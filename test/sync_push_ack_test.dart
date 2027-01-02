@@ -154,27 +154,17 @@ void main() {
     test('noms de tables en snake_case, camelCase ou nom local', () {
       final enSnake = PushAck.parse({
         'rejected': {
-          'ussd_history': ['h-1'],
           'staff_members': ['s-1'],
         },
       });
-      expect(enSnake.isAccepted('ussd_history', 'h-1', wasSent: true), isFalse);
       expect(enSnake.isAccepted('staff_members', 's-1', wasSent: true), isFalse);
 
       // Clés du contrat de synchronisation (camelCase).
       final enCamel = PushAck.parse({
         'rejected': {
-          'ussdHistories': ['h-1'],
-          'ussdOperations': ['o-1'],
-          'telecomOperators': ['t-1'],
           'staffMembers': ['s-1'],
         },
       });
-      expect(enCamel.isAccepted('ussd_history', 'h-1', wasSent: true), isFalse);
-      expect(
-          enCamel.isAccepted('ussd_operations', 'o-1', wasSent: true), isFalse);
-      expect(enCamel.isAccepted('telecom_operators', 't-1', wasSent: true),
-          isFalse);
       expect(enCamel.isAccepted('staff_members', 's-1', wasSent: true), isFalse);
     });
 
@@ -252,17 +242,12 @@ void main() {
         'serveur', () {
       final ack = PushAck.parse({
         'rejected': {
-          'ussd_operations': ['ref_mtn_solde'],
+          'products': ['uuid-1'],
         },
       });
 
-      // Les opérations de référence sont écartées avant l'envoi : le serveur
-      // ne peut pas avoir d'avis sur elles.
-      expect(
-          ack.isAccepted('ussd_operations', 'ref_mtn_solde', wasSent: false),
-          isTrue);
-      expect(ack.isAccepted('ussd_operations', 'ref_mtn_solde', wasSent: true),
-          isFalse);
+      expect(ack.isAccepted('products', 'uuid-1', wasSent: false), isTrue);
+      expect(ack.isAccepted('products', 'uuid-1', wasSent: true), isFalse);
     });
   });
 
@@ -366,42 +351,6 @@ void main() {
       expect(await etatSynchro('dep-1'), 1);
       expect(await etatSynchro('dep-2'), 0);
       expect(SyncService().conflicts.single.rowId, 'dep-2');
-    });
-
-    test('les opérations de référence ne sont pas envoyées mais sont marquées '
-        'synchronisées', () async {
-      await db.insert('ussd_operations', {
-        'id': 'ref_mtn_solde',
-        'name': 'Solde MTN',
-        'provider': 'MTN',
-        'category': 'balance',
-        'defaultTemplate': '*126#',
-        'is_enabled': 1,
-        'is_synced': 0,
-        'sync_action': 'created',
-        'updated_at': '2026-03-01T09:00:00.000',
-      });
-      await db.insert('expenses', depenseLocale('dep-1'));
-
-      Map<String, dynamic>? corpsEnvoye;
-      ApiClient.debugOverride(dioFeint((options) {
-        corpsEnvoye = Map<String, dynamic>.from(options.data as Map);
-        return reponseJson(options, {'message': 'ok'});
-      }));
-
-      final resultat = await SyncService().push();
-
-      expect(corpsEnvoye!['ussdOperations'], isEmpty,
-          reason: 'les opérations `ref_` ne quittent jamais l’appareil');
-      expect(resultat.pushed, 1, reason: 'seule la dépense a été comptée');
-      expect(
-          (await db.query('ussd_operations',
-                  columns: ['is_synced'],
-                  where: 'id = ?',
-                  whereArgs: ['ref_mtn_solde']))
-              .single['is_synced'],
-          1,
-          reason: 'sans verdict serveur possible, la ligne locale est marquée');
     });
 
     test('un statut HTTP non 200 n’acquitte rien', () async {

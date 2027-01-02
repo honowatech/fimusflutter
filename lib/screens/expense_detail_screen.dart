@@ -261,8 +261,8 @@ class _ExpenseDetailScreenState extends State<ExpenseDetailScreen> {
                 _DetailRow(
                   icon: AppIcons.currencyExchange,
                   label: l10n.currency,
-                  value: l10n.amountInCurrency(
-                      MoneyFormatter.label(_expense.currency, currency)),
+                  value: l10n.amountInCurrency(MoneyFormatter.display(
+                      MoneyFormatter.label(_expense.currency, currency))),
                   valueColor: colorScheme.warning,
                 ),
               _DetailRow(

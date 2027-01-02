@@ -4,6 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:monitrack/l10n/app_localizations_en.dart';
+import 'package:monitrack/l10n/app_localizations_fr.dart';
 import 'package:monitrack/providers/auth_provider.dart';
 import 'package:monitrack/services/database_service.dart';
 import 'package:monitrack/services/sync_service.dart';
@@ -64,5 +66,14 @@ void main() {
     ApiClient.debugOverride(
         dioFeint((options) => reponseJson(options, {'message': 'ok'})));
     expect(await deconnexion(), 0);
+  });
+
+  test('le message de déconnexion annonce ces deux comportements', () {
+    final fr = AppLocalizationsFr().logoutConfirmBody;
+    expect(fr, contains('effacées de ce téléphone'));
+    expect(fr, contains('pas encore envoyées restent'));
+    final en = AppLocalizationsEn().logoutConfirmBody;
+    expect(en, contains('removed from this phone'));
+    expect(en, contains('not sent yet stay'));
   });
 }

@@ -116,24 +116,6 @@ abstract class AppLocalizations {
   /// **'Préférences'**
   String get preferences;
 
-  /// No description provided for @operators.
-  ///
-  /// In fr, this message translates to:
-  /// **'Opérateurs'**
-  String get operators;
-
-  /// No description provided for @ussdCodes.
-  ///
-  /// In fr, this message translates to:
-  /// **'Codes USSD'**
-  String get ussdCodes;
-
-  /// No description provided for @ussdCategories.
-  ///
-  /// In fr, this message translates to:
-  /// **'Catégories USSD'**
-  String get ussdCategories;
-
   /// No description provided for @expenseCategories.
   ///
   /// In fr, this message translates to:
@@ -164,35 +146,11 @@ abstract class AppLocalizations {
   /// **'English'**
   String get english;
 
-  /// No description provided for @addOperator.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter un opérateur'**
-  String get addOperator;
-
-  /// No description provided for @addUssdCodeFor.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter un code USSD pour :'**
-  String get addUssdCodeFor;
-
-  /// No description provided for @noOperatorAvailable.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun opérateur disponible. Ajoutez-en un d\'abord.'**
-  String get noOperatorAvailable;
-
   /// No description provided for @addExpenseCategory.
   ///
   /// In fr, this message translates to:
   /// **'Ajouter une catégorie de dépense'**
   String get addExpenseCategory;
-
-  /// No description provided for @addUssdCategory.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouter une catégorie USSD'**
-  String get addUssdCategory;
 
   /// No description provided for @categoryName.
   ///
@@ -218,12 +176,6 @@ abstract class AppLocalizations {
   /// **'Ajouter'**
   String get add;
 
-  /// No description provided for @editOperator.
-  ///
-  /// In fr, this message translates to:
-  /// **'Modifier l\'opérateur'**
-  String get editOperator;
-
   /// No description provided for @country.
   ///
   /// In fr, this message translates to:
@@ -242,47 +194,11 @@ abstract class AppLocalizations {
   /// **'Trier par pays'**
   String get sortByCountry;
 
-  /// No description provided for @operatorName.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nom de l\'opérateur'**
-  String get operatorName;
-
-  /// No description provided for @yourPhoneNumber.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre numéro de téléphone'**
-  String get yourPhoneNumber;
-
   /// No description provided for @save.
   ///
   /// In fr, this message translates to:
   /// **'Enregistrer'**
   String get save;
-
-  /// No description provided for @deleteOperator.
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer l\'opérateur'**
-  String get deleteOperator;
-
-  /// No description provided for @deleteOperatorConfirm.
-  ///
-  /// In fr, this message translates to:
-  /// **'Êtes-vous sûr de vouloir supprimer l\'opérateur {name} ? Toutes les opérations USSD associées seront également supprimées.'**
-  String deleteOperatorConfirm(String name);
-
-  /// No description provided for @deleteOperation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer l\'opération'**
-  String get deleteOperation;
-
-  /// No description provided for @deleteOperationConfirm.
-  ///
-  /// In fr, this message translates to:
-  /// **'Êtes-vous sûr de vouloir supprimer l\'opération {name} ?'**
-  String deleteOperationConfirm(String name);
 
   /// No description provided for @delete.
   ///
@@ -296,35 +212,17 @@ abstract class AppLocalizations {
   /// **'Mon numéro: {number}'**
   String myNumber(String number);
 
-  /// No description provided for @noNumberDefined.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun numéro défini'**
-  String get noNumberDefined;
-
   /// No description provided for @availableVariables.
   ///
   /// In fr, this message translates to:
   /// **'Variables disponibles: {variables}'**
   String availableVariables(String variables);
 
-  /// No description provided for @ussdTemplate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Modèle de code USSD'**
-  String get ussdTemplate;
-
   /// No description provided for @codeUpdatedSuccess.
   ///
   /// In fr, this message translates to:
   /// **'Code mis à jour avec succès'**
   String get codeUpdatedSuccess;
-
-  /// No description provided for @resetToDefault.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réinitialiser'**
-  String get resetToDefault;
 
   /// No description provided for @codeResetSuccess.
   ///
@@ -373,12 +271,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouvelle opération'**
   String get newOperation;
-
-  /// No description provided for @ussdMenu.
-  ///
-  /// In fr, this message translates to:
-  /// **'USSD'**
-  String get ussdMenu;
 
   /// No description provided for @expense.
   ///
@@ -608,131 +500,11 @@ abstract class AppLocalizations {
   /// **'Enregistrer la dépense'**
   String get saveExpense;
 
-  /// No description provided for @finishReorder.
-  ///
-  /// In fr, this message translates to:
-  /// **'Terminer la réorganisation'**
-  String get finishReorder;
-
-  /// No description provided for @reorderOperations.
-  ///
-  /// In fr, this message translates to:
-  /// **'Réorganiser les opérations'**
-  String get reorderOperations;
-
-  /// No description provided for @noOperationForOperator.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune opération pour cet opérateur.'**
-  String get noOperationForOperator;
-
-  /// No description provided for @editOperation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Modifier l\'opération'**
-  String get editOperation;
-
   /// No description provided for @operationName.
   ///
   /// In fr, this message translates to:
   /// **'Nom de l\'opération'**
   String get operationName;
-
-  /// No description provided for @ussdCodeExample.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code USSD (ex: *126#)'**
-  String get ussdCodeExample;
-
-  /// No description provided for @recipientNumber.
-  ///
-  /// In fr, this message translates to:
-  /// **'Numéro du destinataire'**
-  String get recipientNumber;
-
-  /// No description provided for @amountToTransfer.
-  ///
-  /// In fr, this message translates to:
-  /// **'Montant à transférer ({currency})'**
-  String amountToTransfer(String currency);
-
-  /// No description provided for @merchantCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code marchand'**
-  String get merchantCode;
-
-  /// No description provided for @limitPerOperation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Plafond : 500 000 {currency} par opération'**
-  String limitPerOperation(String currency);
-
-  /// No description provided for @feeFlat3333.
-  ///
-  /// In fr, this message translates to:
-  /// **'54 {currency} forfaitaires'**
-  String feeFlat3333(String currency);
-
-  /// No description provided for @feePercent266666.
-  ///
-  /// In fr, this message translates to:
-  /// **'1,5 % + 4 {currency} (droit fixe)'**
-  String feePercent266666(String currency);
-
-  /// No description provided for @feeFlatMax.
-  ///
-  /// In fr, this message translates to:
-  /// **'4 004 {currency} forfaitaires'**
-  String feeFlatMax(String currency);
-
-  /// No description provided for @enterAmountToSeeFees.
-  ///
-  /// In fr, this message translates to:
-  /// **'Saisissez un montant pour voir le détail des frais'**
-  String get enterAmountToSeeFees;
-
-  /// No description provided for @feesBreakdown.
-  ///
-  /// In fr, this message translates to:
-  /// **'Détail des frais'**
-  String get feesBreakdown;
-
-  /// No description provided for @amountToSend.
-  ///
-  /// In fr, this message translates to:
-  /// **'Montant à envoyer'**
-  String get amountToSend;
-
-  /// No description provided for @withdrawalFees.
-  ///
-  /// In fr, this message translates to:
-  /// **'Frais de retrait ({label})'**
-  String withdrawalFees(String label);
-
-  /// No description provided for @ttaTax.
-  ///
-  /// In fr, this message translates to:
-  /// **'TTA (0,2 % — loi finances 2022)'**
-  String get ttaTax;
-
-  /// No description provided for @totalFees.
-  ///
-  /// In fr, this message translates to:
-  /// **'Total frais'**
-  String get totalFees;
-
-  /// No description provided for @amountDebited.
-  ///
-  /// In fr, this message translates to:
-  /// **'Montant débité'**
-  String get amountDebited;
-
-  /// No description provided for @operatorLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Opérateur : {name}'**
-  String operatorLabel(String name);
 
   /// No description provided for @fieldRequired.
   ///
@@ -740,83 +512,11 @@ abstract class AppLocalizations {
   /// **'Ce champ est requis'**
   String get fieldRequired;
 
-  /// No description provided for @pleaseEnterValidAmount.
-  ///
-  /// In fr, this message translates to:
-  /// **'Veuillez saisir un montant valide'**
-  String get pleaseEnterValidAmount;
-
-  /// No description provided for @regulatoryLimitExceeded.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le plafond réglementaire est de 500 000 {currency} par opération'**
-  String regulatoryLimitExceeded(String currency);
-
-  /// No description provided for @includeWithdrawalFees.
-  ///
-  /// In fr, this message translates to:
-  /// **'Inclure les frais de retrait'**
-  String get includeWithdrawalFees;
-
-  /// No description provided for @buyForAnother.
-  ///
-  /// In fr, this message translates to:
-  /// **'Acheter pour un autre'**
-  String get buyForAnother;
-
-  /// No description provided for @executeOperation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Exécuter l\'opération'**
-  String get executeOperation;
-
   /// No description provided for @allLabel.
   ///
   /// In fr, this message translates to:
   /// **'Tous'**
   String get allLabel;
-
-  /// No description provided for @noHistory.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun historique.'**
-  String get noHistory;
-
-  /// No description provided for @noHistoryForOperator.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun historique pour {operator}.'**
-  String noHistoryForOperator(String operator);
-
-  /// No description provided for @sortBy.
-  ///
-  /// In fr, this message translates to:
-  /// **'Trier par'**
-  String get sortBy;
-
-  /// No description provided for @sortByDate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Trier par date'**
-  String get sortByDate;
-
-  /// No description provided for @sortByOperator.
-  ///
-  /// In fr, this message translates to:
-  /// **'Trier par opérateur'**
-  String get sortByOperator;
-
-  /// No description provided for @clearHistoryConfirm.
-  ///
-  /// In fr, this message translates to:
-  /// **'Effacer l\'historique ?'**
-  String get clearHistoryConfirm;
-
-  /// No description provided for @clearLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Effacer'**
-  String get clearLabel;
 
   /// No description provided for @deleteEntryConfirm.
   ///
@@ -829,18 +529,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voulez-vous vraiment supprimer cette ligne de l\'historique ?'**
   String get deleteEntryWarning;
-
-  /// No description provided for @historyDate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Date : {date}'**
-  String historyDate(String date);
-
-  /// No description provided for @historyCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code : {code}'**
-  String historyCode(String code);
 
   /// No description provided for @profile.
   ///
@@ -866,35 +554,11 @@ abstract class AppLocalizations {
   /// **'Nom'**
   String get lastName;
 
-  /// No description provided for @myOperators.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mes Opérateurs'**
-  String get myOperators;
-
   /// No description provided for @statistics.
   ///
   /// In fr, this message translates to:
   /// **'Statistiques'**
   String get statistics;
-
-  /// No description provided for @configuredOperations.
-  ///
-  /// In fr, this message translates to:
-  /// **'Opérations configurées'**
-  String get configuredOperations;
-
-  /// No description provided for @scanMerchantCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Scanner le code marchand'**
-  String get scanMerchantCode;
-
-  /// No description provided for @placeQrCodeInFrame.
-  ///
-  /// In fr, this message translates to:
-  /// **'Placez le QR code dans le cadre'**
-  String get placeQrCodeInFrame;
 
   /// No description provided for @optionalLabel.
   ///
@@ -1058,12 +722,6 @@ abstract class AppLocalizations {
   /// **'Couleur du thème'**
   String get themeColor;
 
-  /// No description provided for @saveAsExpense.
-  ///
-  /// In fr, this message translates to:
-  /// **'Enregistrer comme dépense'**
-  String get saveAsExpense;
-
   /// No description provided for @onboardingWelcome.
   ///
   /// In fr, this message translates to:
@@ -1165,18 +823,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Soyez averti dès qu\'un proche ajoute ou modifie une dépense.'**
   String get onboardingNotifBenefit2Desc;
-
-  /// No description provided for @onboardingNotifBenefit3Title.
-  ///
-  /// In fr, this message translates to:
-  /// **'Sécurité & confirmation USSD'**
-  String get onboardingNotifBenefit3Title;
-
-  /// No description provided for @onboardingNotifBenefit3Desc.
-  ///
-  /// In fr, this message translates to:
-  /// **'Gardez un contrôle total sur la validation de vos transactions.'**
-  String get onboardingNotifBenefit3Desc;
 
   /// No description provided for @home.
   ///
@@ -1700,24 +1346,6 @@ abstract class AppLocalizations {
   /// **'Commentaire (optionnel)'**
   String get commentOptional;
 
-  /// No description provided for @variableAmount.
-  ///
-  /// In fr, this message translates to:
-  /// **'Montant'**
-  String get variableAmount;
-
-  /// No description provided for @variableNumber.
-  ///
-  /// In fr, this message translates to:
-  /// **'Numéro'**
-  String get variableNumber;
-
-  /// No description provided for @variableMerchantCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code Marchand'**
-  String get variableMerchantCode;
-
   /// No description provided for @noTransaction.
   ///
   /// In fr, this message translates to:
@@ -1873,24 +1501,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Veuillez entrer un email valide'**
   String get pleaseEnterValidEmail;
-
-  /// No description provided for @ussdPermissionDenied.
-  ///
-  /// In fr, this message translates to:
-  /// **'Autorisez FIMUS à passer des appels pour lancer un code USSD (réglages du téléphone).'**
-  String get ussdPermissionDenied;
-
-  /// No description provided for @ussdLaunchFailed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le code USSD n\'a pas pu être lancé. Vérifiez la carte SIM et réessayez.'**
-  String get ussdLaunchFailed;
-
-  /// No description provided for @ussdCodeInvalid.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code USSD invalide : chiffres, *, # et variables entre accolades uniquement'**
-  String get ussdCodeInvalid;
 
   /// No description provided for @forgotPassword.
   ///
@@ -2239,114 +1849,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autre'**
   String get catIncomeOther;
-
-  /// No description provided for @catUssdDeposit.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dépôt'**
-  String get catUssdDeposit;
-
-  /// No description provided for @catUssdWithdrawal.
-  ///
-  /// In fr, this message translates to:
-  /// **'Retrait'**
-  String get catUssdWithdrawal;
-
-  /// No description provided for @catUssdTransfer.
-  ///
-  /// In fr, this message translates to:
-  /// **'Transfert'**
-  String get catUssdTransfer;
-
-  /// No description provided for @catUssdMerchantPayment.
-  ///
-  /// In fr, this message translates to:
-  /// **'Paiement marchand'**
-  String get catUssdMerchantPayment;
-
-  /// No description provided for @catUssdCredit.
-  ///
-  /// In fr, this message translates to:
-  /// **'Crédit'**
-  String get catUssdCredit;
-
-  /// No description provided for @catUssdBalance.
-  ///
-  /// In fr, this message translates to:
-  /// **'Solde'**
-  String get catUssdBalance;
-
-  /// No description provided for @catUssdInternet.
-  ///
-  /// In fr, this message translates to:
-  /// **'Internet'**
-  String get catUssdInternet;
-
-  /// No description provided for @catUssdOther.
-  ///
-  /// In fr, this message translates to:
-  /// **'Autre'**
-  String get catUssdOther;
-
-  /// No description provided for @ussdActionCashIn.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dépôt d\'argent (Cash-In)'**
-  String get ussdActionCashIn;
-
-  /// No description provided for @ussdActionCashOutAgent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Retrait client (Cash-Out Agent)'**
-  String get ussdActionCashOutAgent;
-
-  /// No description provided for @ussdActionCashOutClient.
-  ///
-  /// In fr, this message translates to:
-  /// **'Retrait d\'argent (Code client)'**
-  String get ussdActionCashOutClient;
-
-  /// No description provided for @ussdActionTransfer.
-  ///
-  /// In fr, this message translates to:
-  /// **'Transfert d\'argent'**
-  String get ussdActionTransfer;
-
-  /// No description provided for @ussdActionMerchant.
-  ///
-  /// In fr, this message translates to:
-  /// **'Paiement marchand'**
-  String get ussdActionMerchant;
-
-  /// No description provided for @ussdActionBalanceAgent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Solde compte Agent/UV'**
-  String get ussdActionBalanceAgent;
-
-  /// No description provided for @ussdActionCredit.
-  ///
-  /// In fr, this message translates to:
-  /// **'Achat crédit'**
-  String get ussdActionCredit;
-
-  /// No description provided for @ussdActionCashInAgent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dépôt d\'argent (Cash-In Agent)'**
-  String get ussdActionCashInAgent;
-
-  /// No description provided for @ussdActionBalanceFleet.
-  ///
-  /// In fr, this message translates to:
-  /// **'Solde compte Flotte/Agent'**
-  String get ussdActionBalanceFleet;
-
-  /// No description provided for @ussdActionInternet.
-  ///
-  /// In fr, this message translates to:
-  /// **'Achat forfait Internet'**
-  String get ussdActionInternet;
 
   /// No description provided for @resetPasswordBtn.
   ///
@@ -2816,12 +2318,6 @@ abstract class AppLocalizations {
   /// **'Changer de profil ?'**
   String get profileChangeTitle;
 
-  /// No description provided for @profileChangeToProfessionalDesc.
-  ///
-  /// In fr, this message translates to:
-  /// **'En passant au profil Professionnel, vous aurez accès aux codes USSD Marchand / Agent, aux outils de tenue de caisse et de transactions commerciales.'**
-  String get profileChangeToProfessionalDesc;
-
   /// No description provided for @profileChangeToPersonalDesc.
   ///
   /// In fr, this message translates to:
@@ -3137,12 +2633,6 @@ abstract class AppLocalizations {
   /// **'Modifier le revenu'**
   String get editIncome;
 
-  /// No description provided for @operationOptions.
-  ///
-  /// In fr, this message translates to:
-  /// **'Options de l\'opération'**
-  String get operationOptions;
-
   /// No description provided for @detailsTitle.
   ///
   /// In fr, this message translates to:
@@ -3284,7 +2774,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirmBody.
   ///
   /// In fr, this message translates to:
-  /// **'Êtes-vous sûr de vouloir vous déconnecter ? Vos données locales seront préservées.'**
+  /// **'Vos données déjà sauvegardées seront effacées de ce téléphone : vous les retrouverez en vous reconnectant. Les opérations pas encore envoyées restent sur ce téléphone et partiront à votre prochaine connexion.'**
   String get logoutConfirmBody;
 
   /// No description provided for @loginToSync.
@@ -4372,36 +3862,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} opération} other{{count} opérations}}'**
   String operationsCount(int count);
 
-  /// No description provided for @exampleLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Exemple :'**
-  String get exampleLabel;
-
-  /// No description provided for @ussdQuickInsertChips.
-  ///
-  /// In fr, this message translates to:
-  /// **'Puces d\'insertion rapide :'**
-  String get ussdQuickInsertChips;
-
-  /// No description provided for @ussdPreviewTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aperçu de l\'écran d\'exécution'**
-  String get ussdPreviewTitle;
-
-  /// No description provided for @ussdPreviewEmptyHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Saisissez un code USSD contenant des variables comme {first} ou {second} pour générer l\'aperçu.'**
-  String ussdPreviewEmptyHint(String first, String second);
-
-  /// No description provided for @ussdAmountToTransferLabel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Montant à transférer'**
-  String get ussdAmountToTransferLabel;
-
   /// No description provided for @productPhotoTitle.
   ///
   /// In fr, this message translates to:
@@ -4831,7 +4291,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingCountryHint.
   ///
   /// In fr, this message translates to:
-  /// **'FIMUS adapte vos opérateurs et codes USSD en fonction de votre localisation.'**
+  /// **'FIMUS adapte la devise et les réglages à votre pays.'**
   String get onboardingCountryHint;
 
   /// No description provided for @onboardingProfileTypeHint.
@@ -4939,50 +4399,8 @@ abstract class AppLocalizations {
   /// No description provided for @lockForgotPinBody.
   ///
   /// In fr, this message translates to:
-  /// **'Pour des raisons de sécurité, si vous avez oublié votre code PIN, vous devez vous déconnecter et vous reconnecter. Vos données locales synchronisées seront préservées.'**
+  /// **'Si vous avez oublié votre code PIN, déconnectez-vous puis reconnectez-vous. Vous retrouverez vos données sauvegardées, et les opérations pas encore envoyées restent sur ce téléphone.'**
   String get lockForgotPinBody;
-
-  /// No description provided for @ussdLoadingCodes.
-  ///
-  /// In fr, this message translates to:
-  /// **'Chargement des codes USSD…'**
-  String get ussdLoadingCodes;
-
-  /// No description provided for @ussdNoOperatorAvailable.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun opérateur disponible'**
-  String get ussdNoOperatorAvailable;
-
-  /// No description provided for @ussdSelectCountryOrAddOperator.
-  ///
-  /// In fr, this message translates to:
-  /// **'Sélectionnez un pays ou ajoutez un opérateur'**
-  String get ussdSelectCountryOrAddOperator;
-
-  /// No description provided for @ussdAddOperatorSubtitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Configurez un nouvel opérateur télécom pour vos codes USSD'**
-  String get ussdAddOperatorSubtitle;
-
-  /// No description provided for @ussdHiddenBadge.
-  ///
-  /// In fr, this message translates to:
-  /// **'Masqué'**
-  String get ussdHiddenBadge;
-
-  /// No description provided for @ussdHideOperation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Masquer l\'opération'**
-  String get ussdHideOperation;
-
-  /// No description provided for @ussdShowOperation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Afficher l\'opération'**
-  String get ussdShowOperation;
 
   /// No description provided for @navProducts.
   ///
@@ -5029,26 +4447,14 @@ abstract class AppLocalizations {
   /// No description provided for @profileChangeToKioskDesc.
   ///
   /// In fr, this message translates to:
-  /// **'En passant au profil Kiosque, vous aurez accès aux codes USSD Marchand / Agent et aux outils de tenue de caisse Mobile Money.'**
+  /// **'En passant au profil Kiosque, vous aurez accès aux outils de tenue de caisse.'**
   String get profileChangeToKioskDesc;
 
-  /// No description provided for @announcementFallback1.
-  ///
-  /// In fr, this message translates to:
-  /// **'Configurez vos codes USSD préférés pour exécuter vos transactions en un seul clic !'**
-  String get announcementFallback1;
-
-  /// No description provided for @announcementFallback2.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous pouvez désormais ajouter ou supprimer vos opérateurs USSD personnalisés en toute simplicité.'**
-  String get announcementFallback2;
-
-  /// No description provided for @announcementFallback3.
+  /// No description provided for @announcementFallback.
   ///
   /// In fr, this message translates to:
   /// **'Suivi de budget : Suivez vos dépenses quotidiennes et maîtrisez votre budget grâce à nos rapports détaillés.'**
-  String get announcementFallback3;
+  String get announcementFallback;
 
   /// No description provided for @notifyWeeklyDigestPref.
   ///
@@ -5325,12 +4731,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La mise à jour n\'a pas été lancée. Appuyez sur « Mettre à jour » pour réessayer.'**
   String get forceUpdateFailed;
-
-  /// No description provided for @ussdCopiedForManualDial.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code {code} copié. Composez-le sur votre téléphone.'**
-  String ussdCopiedForManualDial(String code);
 
   /// No description provided for @webNotificationsUnavailableTitle.
   ///

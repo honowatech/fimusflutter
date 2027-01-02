@@ -516,7 +516,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                     final balance = expenseProvider.getDebtBalance(contact.name);
                     final balanceText = balance == 0
                         ? l10n.debtOpSettledSuffix
-                        : '(${balance > 0 ? '+' : ''}${balance.toStringAsFixed(0)} $currency)';
+                        : '(${balance > 0 ? '+' : ''}${balance.toStringAsFixed(0)} ${MoneyFormatter.display(currency)})';
                     return AppSelectOption(
                       value: 'contact_${contact.id}',
                       label: contact.displayName,
@@ -528,7 +528,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                     final balance = expenseProvider.getDebtBalance(tag);
                     final balanceText = balance == 0
                         ? l10n.debtOpSettledSuffix
-                        : '(${balance > 0 ? '+' : ''}${balance.toStringAsFixed(0)} $currency)';
+                        : '(${balance > 0 ? '+' : ''}${balance.toStringAsFixed(0)} ${MoneyFormatter.display(currency)})';
                     return AppSelectOption(
                       value: 'tag_$tag',
                       label: tag,
@@ -636,10 +636,11 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                 controller: _amountController,
                 decoration: InputDecoration(
                   labelText: l10n.amount, 
-                  prefixText: '$entryCurrency ',
+                  prefixText: '${MoneyFormatter.display(entryCurrency)} ',
                   helperText: _isCreditSimulation 
                       ? l10n.debtOpTotalToRepay(
-                          _totalDebtAmount.toStringAsFixed(2), entryCurrency)
+                          _totalDebtAmount.toStringAsFixed(2),
+                          MoneyFormatter.display(entryCurrency))
                       : null,
                   helperStyle: textTheme.bodySmall?.copyWith(
                     color: colorScheme.primary,
@@ -666,7 +667,7 @@ class _AddDebtOperationScreenState extends State<AddDebtOperationScreen> {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
-                      l10n.entryCurrencyHint(entryCurrency),
+                      l10n.entryCurrencyHint(MoneyFormatter.display(entryCurrency)),
                       style: textTheme.bodySmall
                           ?.copyWith(color: colorScheme.onSurfaceVariant),
                     ),

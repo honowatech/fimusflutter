@@ -5,8 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:monitrack/l10n/app_localizations.dart';
-import 'providers/ussd_provider.dart';
-import 'providers/history_provider.dart';
 import 'providers/expense_provider.dart';
 import 'providers/profile_provider.dart';
 import 'providers/account_provider.dart';
@@ -194,13 +192,11 @@ void main() async {
       child: EnvironmentScope(
         builder: (_) => MultiProvider(
       providers: [
-        // Capacités de la plateforme (USSD, contacts, biométrie, notifications,
+        // Capacités de la plateforme (biométrie, notifications,
         // photos) : les écrans s'y replient sur web au lieu de tester kIsWeb.
         Provider<PlatformCapabilities>.value(value: PlatformCapabilities.current),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => SecurityProvider()),
-        ChangeNotifierProvider(create: (_) => UssdProvider()),
-        ChangeNotifierProvider(create: (_) => HistoryProvider()),
         // `ExpenseProvider` et `AccountProvider` restent **indépendants**.
         //
         // Un `ChangeNotifierProxyProvider<AccountProvider, ExpenseProvider>`

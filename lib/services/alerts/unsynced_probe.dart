@@ -20,8 +20,9 @@ class UnsyncedProbe {
   ///    pour toujours (`SyncService` ne pousse pas `sync_action = 'delete'`) :
   ///    ces lignes resteraient éternellement `is_synced = 0` et
   ///    déclencheraient une alerte permanente et fausse ;
-  ///  * `ussd_operations` et `telecom_operators` sont exclues — leurs lignes de
-  ///    référence (préfixe `ref_`) ne sont jamais poussées, même motif.
+  ///  * les tables USSD héritées (`ussd_history`, `ussd_operations`,
+  ///    `telecom_operators`) sont exclues — l'app ne les synchronise plus,
+  ///    même motif.
   ///
   /// Restent les tables dont chaque ligne non synchronisée représente bien une
   /// donnée saisie par l'utilisateur et perdue en cas de changement de
@@ -29,7 +30,6 @@ class UnsyncedProbe {
   static const Map<String, List<String>> trackedTables = <String, List<String>>{
     'expenses': <String>['updated_at', 'created_at'],
     'accounts': <String>['updated_at'],
-    'ussd_history': <String>['updated_at'],
     'products': <String>['updated_at', 'created_at'],
     'staff_members': <String>['updated_at', 'created_at'],
   };

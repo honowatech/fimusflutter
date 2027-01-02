@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -19,15 +18,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preferences => 'Preferences';
 
   @override
-  String get operators => 'Operators';
-
-  @override
-  String get ussdCodes => 'USSD Codes';
-
-  @override
-  String get ussdCategories => 'USSD Categories';
-
-  @override
   String get expenseCategories => 'Expense Categories';
 
   @override
@@ -43,19 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get english => 'English';
 
   @override
-  String get addOperator => 'Add an operator';
-
-  @override
-  String get addUssdCodeFor => 'Add a USSD code for:';
-
-  @override
-  String get noOperatorAvailable => 'No operator available. Add one first.';
-
-  @override
   String get addExpenseCategory => 'Add an expense category';
-
-  @override
-  String get addUssdCategory => 'Add a USSD category';
 
   @override
   String get categoryName => 'Category name';
@@ -70,9 +48,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add => 'Add';
 
   @override
-  String get editOperator => 'Edit operator';
-
-  @override
   String get country => 'Country';
 
   @override
@@ -82,29 +57,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortByCountry => 'Sort by country';
 
   @override
-  String get operatorName => 'Operator name';
-
-  @override
-  String get yourPhoneNumber => 'Your phone number';
-
-  @override
   String get save => 'Save';
-
-  @override
-  String get deleteOperator => 'Delete operator';
-
-  @override
-  String deleteOperatorConfirm(String name) {
-    return 'Are you sure you want to delete the operator $name? All associated USSD operations will also be deleted.';
-  }
-
-  @override
-  String get deleteOperation => 'Delete operation';
-
-  @override
-  String deleteOperationConfirm(String name) {
-    return 'Are you sure you want to delete the operation $name?';
-  }
 
   @override
   String get delete => 'Delete';
@@ -115,21 +68,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noNumberDefined => 'No number defined';
-
-  @override
   String availableVariables(String variables) {
     return 'Available variables: $variables';
   }
 
   @override
-  String get ussdTemplate => 'USSD Code Template';
-
-  @override
   String get codeUpdatedSuccess => 'Code updated successfully';
-
-  @override
-  String get resetToDefault => 'Reset';
 
   @override
   String get codeResetSuccess => 'Code reset to default';
@@ -154,9 +98,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newOperation => 'New operation';
-
-  @override
-  String get ussdMenu => 'USSD';
 
   @override
   String get expense => 'Expense';
@@ -275,128 +216,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveExpense => 'Save expense';
 
   @override
-  String get finishReorder => 'Finish reordering';
-
-  @override
-  String get reorderOperations => 'Reorder operations';
-
-  @override
-  String get noOperationForOperator => 'No operation for this operator.';
-
-  @override
-  String get editOperation => 'Edit operation';
-
-  @override
   String get operationName => 'Operation name';
-
-  @override
-  String get ussdCodeExample => 'USSD Code (e.g. *126#)';
-
-  @override
-  String get recipientNumber => 'Recipient number';
-
-  @override
-  String amountToTransfer(String currency) {
-    return 'Amount to transfer ($currency)';
-  }
-
-  @override
-  String get merchantCode => 'Merchant code';
-
-  @override
-  String limitPerOperation(String currency) {
-    return 'Limit: 500,000 $currency per operation';
-  }
-
-  @override
-  String feeFlat3333(String currency) {
-    return '54 $currency flat';
-  }
-
-  @override
-  String feePercent266666(String currency) {
-    return '1.5% + 4 $currency (flat rate)';
-  }
-
-  @override
-  String feeFlatMax(String currency) {
-    return '4,004 $currency flat';
-  }
-
-  @override
-  String get enterAmountToSeeFees =>
-      'Enter an amount to see the fees breakdown';
-
-  @override
-  String get feesBreakdown => 'Fees breakdown';
-
-  @override
-  String get amountToSend => 'Amount to send';
-
-  @override
-  String withdrawalFees(String label) {
-    return 'Withdrawal fees ($label)';
-  }
-
-  @override
-  String get ttaTax => 'TTA (0.2% — finance law 2022)';
-
-  @override
-  String get totalFees => 'Total fees';
-
-  @override
-  String get amountDebited => 'Amount debited';
-
-  @override
-  String operatorLabel(String name) {
-    return 'Operator: $name';
-  }
 
   @override
   String get fieldRequired => 'This field is required';
 
   @override
-  String get pleaseEnterValidAmount => 'Please enter a valid amount';
-
-  @override
-  String regulatoryLimitExceeded(String currency) {
-    return 'The regulatory limit is 500,000 $currency per operation';
-  }
-
-  @override
-  String get includeWithdrawalFees => 'Include withdrawal fees';
-
-  @override
-  String get buyForAnother => 'Buy for someone else';
-
-  @override
-  String get executeOperation => 'Execute operation';
-
-  @override
   String get allLabel => 'All';
-
-  @override
-  String get noHistory => 'No history.';
-
-  @override
-  String noHistoryForOperator(String operator) {
-    return 'No history for $operator.';
-  }
-
-  @override
-  String get sortBy => 'Sort by';
-
-  @override
-  String get sortByDate => 'Sort by date';
-
-  @override
-  String get sortByOperator => 'Sort by operator';
-
-  @override
-  String get clearHistoryConfirm => 'Clear history?';
-
-  @override
-  String get clearLabel => 'Clear';
 
   @override
   String get deleteEntryConfirm => 'Delete entry?';
@@ -404,16 +230,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteEntryWarning =>
       'Are you sure you want to delete this history line?';
-
-  @override
-  String historyDate(String date) {
-    return 'Date: $date';
-  }
-
-  @override
-  String historyCode(String code) {
-    return 'Code: $code';
-  }
 
   @override
   String get profile => 'Profile';
@@ -428,19 +244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastName => 'Last name';
 
   @override
-  String get myOperators => 'My Operators';
-
-  @override
   String get statistics => 'Statistics';
-
-  @override
-  String get configuredOperations => 'Configured operations';
-
-  @override
-  String get scanMerchantCode => 'Scan merchant code';
-
-  @override
-  String get placeQrCodeInFrame => 'Place QR code in frame';
 
   @override
   String get optionalLabel => 'Optional';
@@ -526,9 +330,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeColor => 'Theme Color';
 
   @override
-  String get saveAsExpense => 'Save as an expense';
-
-  @override
   String get onboardingWelcome => 'Welcome to FIMUS';
 
   @override
@@ -582,13 +383,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingNotifBenefit2Desc =>
       'Get notified whenever a contact updates a shared expense.';
-
-  @override
-  String get onboardingNotifBenefit3Title => 'Security & USSD updates';
-
-  @override
-  String get onboardingNotifBenefit3Desc =>
-      'Maintain full control over your transaction validations.';
 
   @override
   String get home => 'Home';
@@ -885,15 +679,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commentOptional => 'Comment (optional)';
 
   @override
-  String get variableAmount => 'Amount';
-
-  @override
-  String get variableNumber => 'Number';
-
-  @override
-  String get variableMerchantCode => 'Merchant Code';
-
-  @override
   String get noTransaction => 'No transactions';
 
   @override
@@ -975,18 +760,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pleaseEnterValidEmail => 'Please enter a valid email';
-
-  @override
-  String get ussdPermissionDenied =>
-      'Allow FIMUS to make calls to launch a USSD code (phone settings).';
-
-  @override
-  String get ussdLaunchFailed =>
-      'The USSD code could not be launched. Check your SIM card and try again.';
-
-  @override
-  String get ussdCodeInvalid =>
-      'Invalid USSD code: digits, *, # and variables in braces only';
 
   @override
   String get forgotPassword => 'Forgot password?';
@@ -1163,60 +936,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catIncomeOther => 'Other';
-
-  @override
-  String get catUssdDeposit => 'Deposit';
-
-  @override
-  String get catUssdWithdrawal => 'Withdrawal';
-
-  @override
-  String get catUssdTransfer => 'Transfer';
-
-  @override
-  String get catUssdMerchantPayment => 'Merchant Payment';
-
-  @override
-  String get catUssdCredit => 'Airtime';
-
-  @override
-  String get catUssdBalance => 'Balance';
-
-  @override
-  String get catUssdInternet => 'Internet';
-
-  @override
-  String get catUssdOther => 'Other';
-
-  @override
-  String get ussdActionCashIn => 'Cash-In';
-
-  @override
-  String get ussdActionCashOutAgent => 'Cash-Out (Agent)';
-
-  @override
-  String get ussdActionCashOutClient => 'Cash-Out (Client code)';
-
-  @override
-  String get ussdActionTransfer => 'Money Transfer';
-
-  @override
-  String get ussdActionMerchant => 'Merchant Payment';
-
-  @override
-  String get ussdActionBalanceAgent => 'Agent/UV Balance';
-
-  @override
-  String get ussdActionCredit => 'Buy Airtime';
-
-  @override
-  String get ussdActionCashInAgent => 'Cash Deposit (Cash-In Agent)';
-
-  @override
-  String get ussdActionBalanceFleet => 'Fleet/Agent Account Balance';
-
-  @override
-  String get ussdActionInternet => 'Buy Internet Bundle';
 
   @override
   String get resetPasswordBtn => 'RESET';
@@ -1466,10 +1185,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileChangeTitle => 'Change profile?';
 
   @override
-  String get profileChangeToProfessionalDesc =>
-      'By switching to the Professional profile, you will gain access to Merchant / Agent USSD codes, cash register tools and commercial transactions.';
-
-  @override
   String get profileChangeToPersonalDesc =>
       'By switching to the Personal profile, your interface will be simplified and focused on your personal finances and expenses.';
 
@@ -1656,9 +1371,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editIncome => 'Edit income';
 
   @override
-  String get operationOptions => 'Transaction options';
-
-  @override
   String get detailsTitle => 'Transaction details';
 
   @override
@@ -1735,7 +1447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutConfirmBody =>
-      'Are you sure you want to log out? Your local data will be preserved.';
+      'Data already backed up will be removed from this phone: you will get it back when you log in again. Operations not sent yet stay on this phone and will be sent the next time you log in.';
 
   @override
   String get loginToSync => 'Log in to sync your data to the cloud.';
@@ -2425,23 +2137,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get exampleLabel => 'Example:';
-
-  @override
-  String get ussdQuickInsertChips => 'Quick insert chips:';
-
-  @override
-  String get ussdPreviewTitle => 'Preview of the run screen';
-
-  @override
-  String ussdPreviewEmptyHint(String first, String second) {
-    return 'Enter a USSD code containing variables such as $first or $second to generate the preview.';
-  }
-
-  @override
-  String get ussdAmountToTransferLabel => 'Amount to transfer';
-
-  @override
   String get productPhotoTitle => 'Product photo';
 
   @override
@@ -2695,7 +2390,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingCountryHint =>
-      'FIMUS adapts your operators and USSD codes to your location.';
+      'FIMUS adapts the currency and settings to your country.';
 
   @override
   String get onboardingProfileTypeHint =>
@@ -2763,30 +2458,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockForgotPinBody =>
-      'For security reasons, if you have forgotten your PIN you must sign out and sign in again. Your synced local data will be kept.';
-
-  @override
-  String get ussdLoadingCodes => 'Loading USSD codes…';
-
-  @override
-  String get ussdNoOperatorAvailable => 'No operator available';
-
-  @override
-  String get ussdSelectCountryOrAddOperator =>
-      'Select a country or add an operator';
-
-  @override
-  String get ussdAddOperatorSubtitle =>
-      'Set up a new mobile operator for your USSD codes';
-
-  @override
-  String get ussdHiddenBadge => 'Hidden';
-
-  @override
-  String get ussdHideOperation => 'Hide this operation';
-
-  @override
-  String get ussdShowOperation => 'Show this operation';
+      'If you have forgotten your PIN, log out and log in again. You will get your backed-up data back, and operations not sent yet stay on this phone.';
 
   @override
   String get navProducts => 'Products';
@@ -2814,18 +2486,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileChangeToKioskDesc =>
-      'Switching to the Kiosk profile gives you Merchant/Agent USSD codes and Mobile Money cash-handling tools.';
+      'Switching to the Kiosk profile gives you cash-handling tools.';
 
   @override
-  String get announcementFallback1 =>
-      'Set up your favourite USSD codes to run your transactions in a single tap!';
-
-  @override
-  String get announcementFallback2 =>
-      'You can now add or remove your own USSD operators with ease.';
-
-  @override
-  String get announcementFallback3 =>
+  String get announcementFallback =>
       'Budget tracking: follow your daily spending and stay in control thanks to our detailed reports.';
 
   @override
@@ -3011,11 +2675,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get forceUpdateFailed =>
       'The update did not start. Tap “Update” to try again.';
-
-  @override
-  String ussdCopiedForManualDial(String code) {
-    return 'Code $code copied. Dial it on your phone.';
-  }
 
   @override
   String get webNotificationsUnavailableTitle =>

@@ -408,7 +408,7 @@ class _AddAccountBottomSheetState extends State<AddAccountBottomSheet> {
                     ? l10n.initialBalance
                     : l10n.currentBalance,
                 prefixIcon: const Icon(AppIcons.money),
-                suffixText: currency,
+                suffixText: MoneyFormatter.display(currency),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [AmountInputFormatter()],

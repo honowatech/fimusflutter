@@ -243,10 +243,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 initialValue: _amount > 0 ? (_amount % 1 == 0 ? _amount.toInt().toString() : _amount.toString()) : '',
                 decoration: InputDecoration(
                   labelText: l10n.amount,
-                  prefixText: '$currency ',
+                  prefixText: '${MoneyFormatter.display(currency)} ',
                   // Rappel explicite : sur un compte en devise étrangère, le
                   // préfixe seul passe inaperçu.
-                  helperText: l10n.entryCurrencyHint(currency),
+                  helperText: l10n.entryCurrencyHint(MoneyFormatter.display(currency)),
                 ),
                 keyboardType: TextInputType.number,
                 inputFormatters: [AmountInputFormatter()],

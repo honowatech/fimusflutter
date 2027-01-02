@@ -276,6 +276,61 @@ void main() {
           reason: 'une migration nominale ne doit journaliser aucun écart');
     });
 
+    test('mise à jour d’une base contenant de l’USSD : rien n’est perdu ni bloqué',
+        () async {
+      const fichier = 'mig_v17_ussd.db';
+      const tables = ['ussd_history', 'ussd_operations', 'telecom_operators'];
+      final avant = <String, List<Map<String, Object?>>>{};
+      await _creerBaseHeritee(fichier, 17, _schemaHeriteV17(),
+          amorcer: (db) async {
+        await db.insert('expenses', _depenseHeritee('dep-ussd'));
+        await db.insert('ussd_history', {
+          'id': 'h-1',
+          'operationName': 'Transfert',
+          'providerName': 'MTN',
+          'ussdCode': '*126*1#',
+          'date': '2025-05-01T08:00:00.000',
+          'is_synced': 0,
+          'sync_action': 'created',
+          'updated_at': '2025-05-01T08:00:00.000',
+        });
+        await db.insert('ussd_operations', {
+          'id': 'op-1',
+          'name': 'Transfert',
+          'provider': 'op-mtn',
+          'category': 'Transfert',
+          'defaultTemplate': '*126*1*{montant}#',
+          'is_synced': 0,
+          'sync_action': 'updated',
+          'updated_at': '2025-05-01T08:00:00.000',
+        });
+        await db.insert('telecom_operators', {
+          'id': 'op-mtn',
+          'name': 'MTN',
+          'country': 'Cameroun',
+          'is_synced': 0,
+          'sync_action': 'delete',
+          'updated_at': '2025-05-01T08:00:00.000',
+        });
+        for (final table in tables) {
+          avant[table] = await db.query(table);
+        }
+      });
+
+      final db = await _ouvrirParLeService(fichier);
+
+      expect(await _versionUtilisateur(db), DatabaseService.schemaVersion);
+      expect(DatabaseService.schemaIssues, isEmpty);
+      expect((await db.query('expenses')).single['id'], 'dep-ussd');
+      for (final table in tables) {
+        final ligne = (await db.query(table)).single;
+        for (final colonne in avant[table]!.single.entries) {
+          expect(ligne[colonne.key], colonne.value,
+              reason: '$table.${colonne.key}');
+        }
+      }
+    });
+
     test(
         'migration v14 → v18 : les tables des paliers 15 à 17 sont créées et '
         'les colonnes orphelines rattrapées', () async {

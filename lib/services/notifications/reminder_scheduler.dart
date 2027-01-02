@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
+import '../../utils/formatters.dart';
 import '../../utils/notification_channels.dart';
 import 'local_notification_settings.dart';
 import 'notification_texts.dart';
@@ -212,9 +213,9 @@ class ReminderScheduler {
           : texts.debtDueNotifTitleReceivable;
       final notifBody = request.isDebt
           ? texts.debtDueNotifBodyDebt(
-              amountLabel, request.currency, labelContact)
+              amountLabel, MoneyFormatter.display(request.currency), labelContact)
           : texts.debtDueNotifBodyReceivable(
-              amountLabel, request.currency, labelContact);
+              amountLabel, MoneyFormatter.display(request.currency), labelContact);
       final spec = androidChannelSpec(NotificationChannels.debts, texts);
 
       await _plugin.zonedSchedule(
@@ -265,7 +266,7 @@ class ReminderScheduler {
         id: planned.id,
         title: texts.scheduledExpenseNotifTitle,
         body: texts.scheduledExpenseNotifBody(
-            request.title, amountLabel, request.currency, timeLabel),
+            request.title, amountLabel, MoneyFormatter.display(request.currency), timeLabel),
         scheduledDate: scheduledDate,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(

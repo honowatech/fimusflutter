@@ -1,8 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission android:name="android.permission.CALL_PHONE" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -14,10 +11,6 @@
          AndroidScheduleMode.inexactAllowWhileIdle. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <uses-feature android:name="android.hardware.telephony" android:required="false" tools:node="replace" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" tools:node="replace" />
-    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" tools:node="replace" />
-    <uses-feature android:name="android.hardware.camera.front" android:required="false" tools:node="replace" />
     <!-- Application financière : aucune sauvegarde (la base SQLite des
          opérations et les préférences ne doivent pas être extractibles) et
          trafic en clair interdit hors hôtes de développement

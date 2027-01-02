@@ -10,7 +10,6 @@ import 'package:monitrack/providers/app_config_provider.dart';
 import 'package:monitrack/providers/auth_provider.dart';
 import 'package:monitrack/providers/contact_provider.dart';
 import 'package:monitrack/providers/expense_provider.dart';
-import 'package:monitrack/providers/history_provider.dart';
 import 'package:monitrack/providers/locale_provider.dart';
 import 'package:monitrack/providers/notification_preferences_provider.dart';
 import 'package:monitrack/providers/notification_provider.dart';
@@ -19,7 +18,6 @@ import 'package:monitrack/providers/profile_provider.dart';
 import 'package:monitrack/providers/security_provider.dart';
 import 'package:monitrack/providers/staff_provider.dart';
 import 'package:monitrack/providers/theme_provider.dart';
-import 'package:monitrack/providers/ussd_provider.dart';
 import 'package:monitrack/screens/add_expense_screen.dart';
 import 'package:monitrack/screens/debt_screen.dart';
 import 'package:monitrack/screens/expense_screen.dart';
@@ -34,7 +32,6 @@ import 'package:monitrack/screens/profile_screen.dart';
 import 'package:monitrack/screens/register_screen.dart';
 import 'package:monitrack/screens/scheduled_expenses_screen.dart';
 import 'package:monitrack/screens/staff_screen.dart';
-import 'package:monitrack/screens/ussd_screen.dart';
 import 'package:monitrack/screens/welcome_screen.dart';
 import 'package:monitrack/services/database_service.dart';
 import 'package:monitrack/services/notification_permission_service.dart';
@@ -501,8 +498,6 @@ void main() {
                 value: PlatformCapabilities.current),
             ChangeNotifierProvider.value(value: AuthProvider()),
             ChangeNotifierProvider.value(value: SecurityProvider()),
-            ChangeNotifierProvider.value(value: UssdProvider()),
-            ChangeNotifierProvider.value(value: HistoryProvider()),
             ChangeNotifierProvider.value(value: ExpenseProvider()),
             ChangeNotifierProvider.value(value: ProfileProvider()),
             ChangeNotifierProvider.value(value: AccountProvider()),
@@ -541,7 +536,6 @@ void main() {
       'dépenses': () => ExpenseScreen(),
       'ajout de dépense': () => const AddExpenseScreen(),
       'dettes': () => DebtScreen(),
-      'USSD': () => const UssdScreen(),
       'produits': () => const ProductsScreen(),
       'équipe': () => const StaffScreen(),
       'dépenses programmées': () => const ScheduledExpensesScreen(),

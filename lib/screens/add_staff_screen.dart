@@ -7,6 +7,7 @@ import '../providers/profile_provider.dart';
 import '../utils/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_icons.dart';
+import '../utils/formatters.dart';
 import '../widgets/submit_on_enter.dart';
 
 class AddStaffScreen extends StatefulWidget {
@@ -216,14 +217,14 @@ class _AddStaffScreenState extends State<AddStaffScreen> {
               const SizedBox(height: AppSpacing.lg),
 
               // Rémunération / Salaire optionnel
-              Text(l10n.staffSalaryLabel(currency), style: labelStyle),
+              Text(l10n.staffSalaryLabel(MoneyFormatter.display(currency)), style: labelStyle),
               const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _salaryController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                   hintText: l10n.optionalLabel,
-                  suffixText: currency,
+                  suffixText: MoneyFormatter.display(currency),
                   prefixIcon: const Icon(AppIcons.payments),
                 ),
               ),

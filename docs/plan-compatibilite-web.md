@@ -149,6 +149,11 @@ par Provider, avec des booléens : `canDialUssd`, `canPickContact`, `canUseBiome
 `canScheduleLocalReminders`, `canReceivePush`, `supportsInAppUpdate`, `hasFileSystem`. Une seule
 source de vérité, injectable dans les tests (on ne peut pas basculer `kIsWeb` sous `flutter test`).
 
+> **Décision du 1er janvier 2027** : le module USSD est supprimé de toute l'application, Android et iPhone
+> compris. Le mode consultation ci-dessous (§3.1), le sélecteur de contacts (§3.2) et le lecteur de QR, qui ne
+> servaient qu'à lui, n'existent plus, pas plus que `canDialUssd` et `canPickContact`. Les passages de ce
+> document qui en parlent décrivent l'état antérieur.
+
 - **3.1 USSD — mode consultation** (`operation_screen.dart:288`, `ussd_screen.dart:853`,
   `history_screen.dart:232`, `lib/services/ussd_service.dart`)
   - `UssdService.executeUssd` : sur web, copier le code final dans le presse-papiers et ouvrir
@@ -340,8 +345,7 @@ de bureau, Safari iOS si possible :
    un canal majeur.
 2. **Google Sign-In web** dépend d'une action manuelle (console Google Cloud + `.env` serveurs) :
    prévoir la connexion e-mail comme chemin principal tant que ce n'est pas fait.
-3. **USSD impossible** : le mode consultation doit être clairement expliqué à l'utilisateur, sinon le
-   web paraîtra « cassé ».
+3. **USSD impossible** : réglé le 1er janvier 2027, le module est supprimé de toute l'application (§3).
 4. **iOS Safari** : IndexedDB et WebAssembly y sont plus fragiles (éviction du stockage après 7 jours
    sans visite). À documenter plutôt qu'à corriger en v1.
 5. **Production déployée manuellement** : prévoir la procédure (copie de `public/app/`) dans la

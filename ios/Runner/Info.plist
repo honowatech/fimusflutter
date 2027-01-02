@@ -3,7 +3,7 @@
 <plist version="1.0">
 	<dict>
 		<key>NSCameraUsageDescription</key>
-		<string>L'application nécessite l'accès à la caméra pour scanner les QR codes des marchands.</string>
+		<string>L'application nécessite l'accès à la caméra pour photographier vos produits.</string>
 		<key>NSFaceIDUsageDescription</key>
 		<string>Cette application utilise Face ID pour sécuriser l'accès à vos données financières.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>

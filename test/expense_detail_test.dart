@@ -104,7 +104,7 @@ void main() {
     // passage par MoneyFormatter, il est normalisé en code ISO à l'affichage.
     // Le montant est rendu par `AmountText` (un `Text.rich` : devise atténuée).
     expect(
-      find.text('-25 000.00 XAF', findRichText: true),
+      find.text('-25 000.00 FCFA', findRichText: true),
       findsOneWidget,
     );
 

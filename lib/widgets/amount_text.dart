@@ -20,7 +20,8 @@ enum AmountSize { small, regular, large }
 class AmountText extends StatelessWidget {
   final num amount;
 
-  /// Libellé de devise déjà résolu (voir `MoneyFormatter.label`).
+  /// Code de devise déjà résolu (voir `MoneyFormatter.label`) ; son nom affiché
+  /// dépend de la langue.
   final String currency;
   final AmountTone tone;
   final AmountSize size;
@@ -88,6 +89,11 @@ class AmountText extends StatelessWidget {
         : amount.abs().formatAmountDouble(decimalPlaces: decimalPlaces!);
     final sign = amount < 0 ? '-' : (signed && amount > 0 ? '+' : '');
 
+    final currencyName = MoneyFormatter.display(
+      currency,
+      languageCode: Localizations.maybeLocaleOf(context)?.languageCode,
+    );
+
     final text = Text.rich(
       TextSpan(
         style: base?.copyWith(
@@ -106,7 +112,7 @@ class AmountText extends StatelessWidget {
             ),
           TextSpan(text: '$sign$body'),
           TextSpan(
-            text: ' $currency',
+            text: ' $currencyName',
             style: TextStyle(
               fontSize: (base?.fontSize ?? 16) * 0.7,
               fontWeight: FontWeight.w500,

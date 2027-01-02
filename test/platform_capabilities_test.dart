@@ -8,8 +8,6 @@ void main() {
   group('PlatformCapabilities', () {
     test('le web est un mode consultation : rien de natif', () {
       const web = PlatformCapabilities.web;
-      expect(web.canDialUssd, isFalse);
-      expect(web.canPickContact, isFalse);
       expect(web.canUseBiometrics, isFalse);
       expect(web.canScheduleLocalReminders, isFalse);
       expect(web.canReceivePush, isFalse);
@@ -20,7 +18,6 @@ void main() {
 
     test('le mobile a tout, et les tests tournent en mobile', () {
       const native = PlatformCapabilities.native;
-      expect(native.canDialUssd, isTrue);
       expect(native.supportsNotifications, isTrue);
       expect(PlatformCapabilities.current, same(native));
     });

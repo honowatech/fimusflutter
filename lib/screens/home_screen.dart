@@ -45,11 +45,13 @@ class HomeScreen extends StatelessWidget {
     // annoncer l'écran qu'elle ouvre.
     final (hasProducts, hasStaff) = context.select<ProfileProvider, (bool, bool)>(
         (p) => (p.profile.hasProducts, p.profile.hasStaff));
-    final (specializedLabel, specializedIcon) = hasProducts
+    // Les profils Personnel et Kiosque n'ont pas d'écran spécialisé, donc pas
+    // de tuile non plus.
+    final (String, IconData)? specialized = hasProducts
         ? (l10n.navProducts, AppIcons.productsSelected)
         : hasStaff
             ? (l10n.navStaff, AppIcons.badge)
-            : (l10n.ussdMenu, AppIcons.ussd);
+            : null;
 
     return Scaffold(
       body: RefreshIndicator(
@@ -192,18 +194,20 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               _actionRow(
                 [
-                  Expanded(
-                    child: _buildActionCard(
-                      context,
-                      title: specializedLabel,
-                      icon: specializedIcon,
-                      iconColor: theme.colorScheme.primary,
-                      onTap: () {
-                        MainScreen.of(context)?.setSelectedIndex(3);
-                      },
+                  if (specialized case (final label, final icon)) ...[
+                    Expanded(
+                      child: _buildActionCard(
+                        context,
+                        title: label,
+                        icon: icon,
+                        iconColor: theme.colorScheme.primary,
+                        onTap: () {
+                          MainScreen.of(context)?.setSelectedIndex(3);
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
                   Expanded(
                     child: _buildActionCard(
                       context,
@@ -392,7 +396,7 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
         });
       }
       debugPrint('Error fetching announcements: $e');
-      // If error, start timer with default slides count (3)
+      // If error, start timer with default slides count (1)
       if (!isRefresh && _config == null) {
         _startTimer();
       }
@@ -401,7 +405,7 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
 
   void _startTimer() {
     _timer?.cancel();
-    final slidesCount = _config?.slides.length ?? 3; // Fallback to 3 if config is null
+    final slidesCount = _config?.slides.length ?? 1; // Fallback to 1 if config is null
     if (slidesCount <= 1) return;
 
     final durationSeconds = _config?.slideDuration ?? 4; // Fallback to 4 if config is null
@@ -466,9 +470,7 @@ class AnnouncementCarouselState extends State<AnnouncementCarousel> {
     }
 
     final List<AnnouncementSlide> slides = _config?.slides ?? [
-      AnnouncementSlide(text: l10n.announcementFallback1),
-      AnnouncementSlide(text: l10n.announcementFallback2),
-      AnnouncementSlide(text: l10n.announcementFallback3),
+      AnnouncementSlide(text: l10n.announcementFallback),
     ];
 
     if (slides.isEmpty) {

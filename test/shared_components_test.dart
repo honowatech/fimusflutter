@@ -134,7 +134,7 @@ void main() {
 
     testWidgets('arrondit à l\'unité et affiche la devise', (tester) async {
       await tester.pumpWidget(app(const AmountText(19000, currency: 'XAF')));
-      expect(texte(tester), '19 000 XAF');
+      expect(texte(tester), '19 000 FCFA');
     });
 
     testWidgets('signe les montants', (tester) async {
@@ -146,7 +146,7 @@ void main() {
           .widgetList<RichText>(find.byType(RichText))
           .map((t) => t.text.toPlainText())
           .toList();
-      expect(textes, ['+500 XAF', '-500 XAF']);
+      expect(textes, ['+500 FCFA', '-500 FCFA']);
     });
 
     testWidgets('colore selon le signe', (tester) async {

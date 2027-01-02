@@ -447,6 +447,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
             child: Row(
               children: [
                 Expanded(
+                  flex: 3,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -460,12 +461,17 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                       const SizedBox(height: AppSpacing.xs),
                       // Le solde est tenu dans la devise du compte : c'est dans
                       // celle-là qu'il se lit, l'équivalent profil vient dessous.
-                      AmountText(
-                        account.balance,
-                        currency: MoneyFormatter.label(account.currency, currency),
-                        size: AmountSize.large,
-                        color: balanceColor,
-                        decimalPlaces: 2,
+                      // Réduit plutôt que coupé : la devise doit rester lisible.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: AmountText(
+                          account.balance,
+                          currency: MoneyFormatter.label(account.currency, currency),
+                          size: AmountSize.large,
+                          color: balanceColor,
+                          decimalPlaces: 2,
+                        ),
                       ),
                       if (MoneyFormatter.isForeign(account.currency, currency))
                         Text(
@@ -486,6 +492,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> with SingleTi
                 if (account.isShared) ...[
                   const SizedBox(width: AppSpacing.md),
                   Flexible(
+                    flex: 2,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.sm,

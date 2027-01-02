@@ -106,7 +106,7 @@ seul celui des langues est désactivé. Raison : l'application gère ses propres
 traductions via les fichiers ARB de `lib/l10n/`, qui vivent dans les assets
 Flutter et ne sont **pas** des ressources Android. Le split de langue ne
 gagnerait donc rien côté application, mais découperait les ressources des
-bibliothèques Android embarquées (Play Services, AndroidX, ML Kit) selon la
+bibliothèques Android embarquées (Play Services, AndroidX) selon la
 locale système de l'appareil : un utilisateur qui change de langue dans
 l'application obtiendrait des libellés système manquants ou en anglais. Coût
 du réglage : quelques centaines de kilo-octets.
@@ -129,12 +129,10 @@ réglage n'a d'intérêt que pour un APK universel distribué directement.
 ## 5. Ce qui reste, après
 
 Les ~9 Mio non attribuables à une ABI, et surtout les ~24-30 Mio de code natif
-par ABI, viennent des dépendances : ML Kit (`mobile_scanner`), Firebase, Play
-Services. Deux pistes, hors périmètre de ce sprint :
+par ABI, viennent des dépendances. Le plus gros poste isolable, ML Kit
+(`mobile_scanner`), a disparu en janvier 2027 avec le module USSD : les mesures
+ci-dessus datent d'avant. Reste une piste :
 
-- `mobile_scanner` propose une variante « unbundled » où le modèle ML Kit est
-  téléchargé à la demande par Play Services au lieu d'être embarqué : c'est le
-  plus gros poste isolable.
 - `google_fonts` télécharge les polices à l'exécution ; vérifier qu'aucune
   police n'est en plus embarquée dans les assets.
 

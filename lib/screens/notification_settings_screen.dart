@@ -22,6 +22,7 @@ import '../widgets/app_pickers.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/notification_preferences_card.dart';
 import '../widgets/settings_section_card.dart';
+import '../utils/formatters.dart';
 import '../widgets/app_icons.dart';
 
 /// Écran « Profil → Notifications ».
@@ -980,7 +981,7 @@ class _AmountPromptDialogState extends State<_AmountPromptDialog> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(
           labelText: widget.fieldLabel,
-          suffixText: widget.currency,
+          suffixText: MoneyFormatter.display(widget.currency),
           errorText: _error,
         ),
         onSubmitted: (_) => _submit(),

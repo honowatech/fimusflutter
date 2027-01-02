@@ -12,6 +12,7 @@ import '../widgets/app_list_row.dart';
 import '../widgets/product_photo.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/submit_on_enter.dart';
+import '../utils/formatters.dart';
 import '../widgets/app_tappable.dart';
 
 class AddProductScreen extends StatefulWidget {
@@ -335,14 +336,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
               const SizedBox(height: AppSpacing.lg),
 
               // Product Price
-              Text(l10n.productPriceLabel(currency), style: labelStyle),
+              Text(l10n.productPriceLabel(MoneyFormatter.display(currency)), style: labelStyle),
               const SizedBox(height: AppSpacing.sm),
               TextFormField(
                 controller: _priceController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                   hintText: '0',
-                  suffixText: currency,
+                  suffixText: MoneyFormatter.display(currency),
                   prefixIcon: const Icon(AppIcons.category),
                 ),
                 validator: (value) {

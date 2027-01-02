@@ -38,7 +38,10 @@ class NotificationTexts {
 
   /// Code de langue courant. Toujours normalisé à la lecture par
   /// [forLocaleCode] : une valeur inattendue retombe sur [fallbackLocaleCode].
-  static String localeCode = fallbackLocaleCode;
+  ///
+  /// Partagé avec [MoneyFormatter], dont le nom de devise dépend de la langue.
+  static String get localeCode => MoneyFormatter.languageCode;
+  static set localeCode(String code) => MoneyFormatter.languageCode = code;
 
   /// Normalise un code stocké (`fr`, `en_US`, `EN-gb`, `null`…) vers une
   /// locale réellement supportée. Fonction pure, testable sans plugin.
